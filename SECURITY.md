@@ -30,5 +30,7 @@
 
 ---
 
-## Upcoming Controls (Phase 12)
-- **Phase 12:** Comprehensive security review, dependency audit, and hardened Docker/CI/CD deployment baseline.
+## Implemented Controls (Phase 12 — Production Readiness)
+- **Global API Rate Limiting & Reverse Proxy Awareness:** Configured `app.set("trust proxy", 1)` and global `apiRateLimiter` across `/api/v1` alongside tighter auth, login, and ingestion rate limiters.
+- **NoSQL Injection & Prototype Pollution Defense:** Added `sanitizeInputMiddleware` to strip `$`-prefixed MongoDB operator keys and prototype properties (`__proto__`, `constructor`, `prototype`) from JSON request bodies and query parameters before route handlers run.
+- **Explicit CORS Rejection & Nginx Hardening:** Untrusted CORS origins receive explicit `403` responses, while static Nginx deployments enforce `X-Content-Type-Options`, `X-Frame-Options`, and `Referrer-Policy`.

@@ -2,6 +2,13 @@
 
 All notable changes to Adminex will be documented in this file.
 
+## [1.0.0] - 2026-12-13 (Phase 12 — Production Readiness)
+### Added
+- **Security Hardening & Readiness:** Added `sanitizeInputMiddleware` (blocking `$` operator injection & prototype pollution), global `apiRateLimiter`, reverse-proxy `trust proxy`, `403` CORS rejection, and `GET /api/v1/health/ready`.
+- **Frontend Performance Optimization:** Configured `vite.config.ts` `manualChunks` (`vendor-charts`, `vendor-icons`, `vendor-query`, `vendor-react`) to split large runtime chunks.
+- **Deployment & CI/CD Baseline:** Added `backend/Dockerfile`, `frontend/Dockerfile`, `frontend/nginx.conf`, `docker-compose.yml`, `.dockerignore`, `frontend/vercel.json`, `.github/workflows/ci.yml`, and `docs/DEPLOYMENT_GUIDE.md`.
+- **Production Verification Suite:** Added `backend/tests/phase12.production-readiness.test.ts` testing readiness, security headers, CORS, NoSQL sanitization, E2E telemetry-to-automation flow, and full cross-tenant isolation across all 13 protected workspace endpoints.
+
 ## [0.12.0] - 2026-12-13 (Phase 11 — Multi-Tenant SaaS & Commercialization)
 ### Added
 - **Centralized Entitlements (`plans.ts`, `Subscription.ts`, `UsageRecord.ts`, `billing.service.ts`):** Defined `free`, `pro`, `team`, and `enterprise` tiers with retention windows, trial lengths, and quota limits enforced server-side (`403 PLAN_LIMIT_EXCEEDED`) across application creation, member invitations, integrations, and automations.

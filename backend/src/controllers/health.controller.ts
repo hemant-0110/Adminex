@@ -9,10 +9,28 @@ export function getHealth(req: Request, res: Response): void {
   sendSuccess(res, req, {
     service: "adminex-api",
     status: database.status === "connected" ? "ok" : "degraded",
-    version: "0.12.0",
+    version: "1.0.0",
     environment: env.NODE_ENV,
     uptimeSeconds: Math.floor(process.uptime()),
     database,
+  });
+}
+
+export function getReadiness(req: Request, res: Response): void {
+  const database = getDatabaseHealth();
+  const ready = database.status === "connected";
+
+  res.status(ready ? 200 : 503).json({
+    success: ready,
+    data: {
+      ready,
+      databaseStatus: database.status,
+      uptimeSeconds: Math.floor(process.uptime()),
+    },
+    meta: {
+      requestId: req.requestId,
+      timestamp: new Date().toISOString(),
+    },
   });
 }
 
@@ -21,8 +39,8 @@ export function getPlatformMeta(req: Request, res: Response): void {
     product: "Adminex",
     tagline: "Your entire digital ecosystem. One control center.",
     currentPhase: {
-      number: 11,
-      name: "Multi-Tenant SaaS & Commercialization",
+      number: 12,
+      name: "Production Readiness",
       status: "active",
     },
     capabilities: {
@@ -41,6 +59,7 @@ export function getPlatformMeta(req: Request, res: Response): void {
       integrations: true,
       automations: true,
       billing: true,
+      productionReady: true,
     },
   });
 }

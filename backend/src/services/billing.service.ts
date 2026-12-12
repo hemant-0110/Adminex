@@ -112,7 +112,7 @@ export async function measureWorkspaceUsage(workspaceId: mongoose.Types.ObjectId
     }),
     Integration.countDocuments({ workspaceId }),
     AutomationRule.countDocuments({ workspaceId }),
-    ApplicationEvent.countDocuments({ workspaceId, occurredAt: { $gte: monthStart } }),
+    ApplicationEvent.countDocuments({ workspaceId, recordedAt: { $gte: monthStart } }),
     ApiMetric.countDocuments({ workspaceId, recordedAt: { $gte: monthStart } }),
     AiUsageRecord.countDocuments({ workspaceId, recordedAt: { $gte: monthStart } }),
   ]);

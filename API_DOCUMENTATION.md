@@ -37,9 +37,10 @@
 
 ---
 
-## 2. System Endpoints (Phase 0)
+## 2. System Endpoints (Phases 0 & 12)
 
-- `GET /api/v1/health` — Backend service status, uptime, and database state.
+- `GET /api/v1/health` — Backend service status, uptime, version, and database state.
+- `GET /api/v1/health/ready` — Readiness probe returning `200` when MongoDB is connected or `503` otherwise.
 - `GET /api/v1/meta` — Active phase metadata and capability flags.
 
 ---

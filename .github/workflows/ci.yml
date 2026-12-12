@@ -1,0 +1,40 @@
+name: Adminex CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies across monorepo
+        run: |
+          npm ci
+          npm --prefix sdk ci
+          npm --prefix backend ci
+          npm --prefix frontend ci
+
+      - name: Typecheck SDK, Backend, and Frontend
+        run: npm run typecheck
+
+      - name: Lint Frontend
+        run: npm run lint
+
+      - name: Production Build (SDK, Backend, Frontend)
+        run: npm run build
+
+      - name: Run SDK & Backend Test Suites
+        run: npm test

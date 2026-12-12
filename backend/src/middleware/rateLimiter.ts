@@ -42,3 +42,17 @@ export const ingestRateLimiter = rateLimit({
     },
   },
 });
+
+export const apiRateLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  limit: env.isTest ? 5000 : 600,
+  standardHeaders: "draft-7",
+  legacyHeaders: false,
+  message: {
+    success: false,
+    error: {
+      code: "RATE_LIMIT_EXCEEDED",
+      message: "API rate limit exceeded. Please slow down and retry shortly.",
+    },
+  },
+});

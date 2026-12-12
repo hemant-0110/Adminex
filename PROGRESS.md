@@ -1,7 +1,7 @@
 # Adminex — Implementation Progress
 
-**Current Phase:** Phase 11 — Multi-Tenant SaaS and Commercialization  
-**Overall Status:** Phase 11 implemented and verified; awaiting user approval to begin Phase 12 (Production Readiness).
+**Current Phase:** Phase 12 — Production Readiness (Complete — `v1.0.0`)  
+**Overall Status:** All Phases 0–12 implemented, verified, and documented.
 
 ---
 
@@ -20,15 +20,14 @@
 | Phase 8 | Notifications & Incident Management | Completed & Approved | In-app/email/Slack/Discord/webhook alerts, probe-triggered incidents & triage |
 | Phase 9 | Security & Audit Management | Completed & Approved | Append-only AuditLog, LoginEvent anomaly alerts, session governance, credential inventory |
 | Phase 10 | Integrations & Automation | Completed & Approved | Verified 11-provider integration registry + rule-based WHEN/IF/THEN automation engine |
-| Phase 11 | Multi-Tenant SaaS & Commercialization | Completed (Pending Approval) | Public SaaS website, centralized entitlements, metered usage, trials, billing portal |
-| Phase 12 | Production Readiness | Not Started | Full test suite, security audit, Docker/CI/CD |
+| Phase 11 | Multi-Tenant SaaS & Commercialization | Completed & Approved | Public SaaS website, centralized entitlements, metered usage, trials, billing portal |
+| Phase 12 | Production Readiness | Completed (Pending Final Sign-Off) | Security hardening, chunk splitting, Docker/Nginx/Vercel/CI configs, E2E suite, deployment runbooks |
 
 ---
 
-## Phase 11 Deliverables Completed
-- [x] Centralized `PLAN_CATALOG` (`free`, `pro`, `team`, `enterprise`) defining tier limits, retention windows, trials, and feature flags in `backend/src/config/plans.ts`.
-- [x] `Subscription` and `UsageRecord` models tracking active/trialing/cancelled states, monthly/yearly billing cycles, history logs, and metered resource snapshots.
-- [x] Server-side entitlement guard (`assertWorkspaceEntitlement`) enforcing plan quotas across Application creation, Workspace Invitations, Integration connections, and Automation rules (`403 PLAN_LIMIT_EXCEEDED`).
-- [x] Self-serve Billing Portal API (`/api/v1/workspaces/:workspaceId/billing`) supporting plan upgrades, downgrades, 14-day trials, immediate/period-end cancellation, and `AuditLog` tracking.
-- [x] Public Commercial Website (`LandingPage`, `FeaturesPage`, `PublicIntegrationsPage`, `PricingPage`, `DocsPage`, `ContactPage` backed by `/api/v1/public/plans` & `/api/v1/public/contact`) plus adaptive root route (`/`).
-- [x] Integrated `BillingPortalPanel` inside `SettingsPage` and `/billing`, plus Phase 11 automated entitlement/billing tests.
+## Phase 12 Deliverables Completed
+- [x] Security hardening: global `apiRateLimiter`, `trust proxy`, `sanitizeInputMiddleware` blocking MongoDB `$` operators & prototype pollution, `403` CORS rejection, and `/api/v1/health/ready` readiness probe.
+- [x] Performance optimization: Vite `manualChunks` splitting (`vendor-charts`, `vendor-icons`, `vendor-query`, `vendor-react`) eliminating oversized bundle warnings.
+- [x] Production deployment baseline: `backend/Dockerfile`, `frontend/Dockerfile`, `frontend/nginx.conf`, `docker-compose.yml`, `.dockerignore`, `frontend/vercel.json`, and `.github/workflows/ci.yml`.
+- [x] Complete documentation & runbooks: `docs/DEPLOYMENT_GUIDE.md` plus updated `README.md`, `API_DOCUMENTATION.md`, `SECURITY.md`, and `CHANGELOG.md`.
+- [x] Full regression & E2E verification (`phase12.production-readiness.test.ts` validating readiness, security headers, CORS, NoSQL sanitization, E2E telemetry/outage/billing flow, and strict cross-tenant isolation across all 13 workspace routes).

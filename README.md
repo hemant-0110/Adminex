@@ -79,22 +79,23 @@ npm run dev
 | Location | Command | Purpose |
 | --- | --- | --- |
 | Root | `npm run dev` | Start backend and frontend concurrently |
-| Root | `npm run build` | Type-check and build both backend and frontend |
+| Root | `npm run typecheck` | Type-check `sdk`, `backend`, and `frontend` |
+| Root | `npm run lint` | Run ESLint on `frontend` |
+| Root | `npm run build` | Build `sdk`, `backend`, and production `frontend` bundle |
+| Root | `npm test` | Run Vitest suites across `@adminex/sdk` and `@adminex/backend` |
 | Backend | `npm --prefix backend run dev` | Start Express API with hot reload (`tsx watch`) |
-| Backend | `npm --prefix backend run build` | Compile TypeScript to `backend/dist` |
-| Backend | `npm --prefix backend run typecheck` | Run `tsc --noEmit` |
 | Frontend | `npm --prefix frontend run dev` | Start Vite dev server |
-| Frontend | `npm --prefix frontend run build` | Type-check (`tsc -b`) and build production bundle |
-| Frontend | `npm --prefix frontend run lint` | Run ESLint |
 
 ---
 
 ## Project Documentation
 
-- [PROJECT_PLAN.md](./PROJECT_PLAN.md) — Complete 12-phase roadmap & Phase 1 execution plan
+- [PROJECT_PLAN.md](./PROJECT_PLAN.md) — Complete 12-phase roadmap & execution plan
 - [ARCHITECTURE.md](./ARCHITECTURE.md) — System boundaries, stack choices, and design patterns
 - [PROGRESS.md](./PROGRESS.md) — Live phase-by-phase implementation status
 - [DATABASE_SCHEMA.md](./DATABASE_SCHEMA.md) — Multi-tenant MongoDB/Mongoose schema design
 - [API_DOCUMENTATION.md](./API_DOCUMENTATION.md) — Versioned REST API conventions and endpoints
 - [SECURITY.md](./SECURITY.md) — Security architecture, threat mitigations, and policies
 - [CHANGELOG.md](./CHANGELOG.md) — Release and phase milestone history
+- [docs/SDK_INTEGRATION_GUIDE.md](./docs/SDK_INTEGRATION_GUIDE.md) — Connecting React, Node.js, and REST apps via `@adminex/sdk`
+- [docs/DEPLOYMENT_GUIDE.md](./docs/DEPLOYMENT_GUIDE.md) — Docker, Vercel, MongoDB backup, and rollback guide
