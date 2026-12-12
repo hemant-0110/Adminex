@@ -1,5 +1,6 @@
 import type { Request, Response } from "express";
 import { z } from "zod";
+import * as auditService from "../services/audit.service.js";
 import * as revenueService from "../services/revenue.service.js";
 import { sendSuccess } from "../utils/apiResponse.js";
 
@@ -44,10 +45,19 @@ export async function createPaymentIntegration(req: Request, res: Response): Pro
 }
 
 export async function deletePaymentIntegration(req: Request, res: Response): Promise<void> {
-  await revenueService.deletePaymentIntegration(
-    req.workspace!._id,
-    getParam(req, "integrationId")
-  );
+  const integrationId = getParam(req, "integrationId");
+  await revenueService.deletePaymentIntegration(req.workspace!._id, integrationId);
+  await auditService.recordAuditEvent({
+    workspaceId: req.workspace!._id,
+    actorId: req.auth!.userId,
+    actorEmail: req.auth!.email,
+    actorName: req.auth!.name,
+    action: "integration.payment_deleted",
+    resource: "payment_integration",
+    resourceId: integrationId,
+    severity: "warning",
+    summary: `Removed payment integration (${integrationId})`,
+  });
   sendSuccess(res, req, { deleted: true });
 }
 

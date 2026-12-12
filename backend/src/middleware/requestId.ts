@@ -1,5 +1,6 @@
 import crypto from "node:crypto";
 import type { NextFunction, Request, Response } from "express";
+import { runWithRequestContext } from "../utils/requestContext.js";
 
 declare global {
   namespace Express {
@@ -16,5 +17,11 @@ export function requestIdMiddleware(req: Request, res: Response, next: NextFunct
 
   req.requestId = requestId;
   res.setHeader("X-Request-Id", requestId);
-  next();
+
+  const ipAddress = (req.ip ?? req.socket.remoteAddress ?? "unknown").slice(0, 64);
+  const userAgent = (req.header("user-agent") ?? "Unknown client").slice(0, 300);
+
+  runWithRequestContext({ requestId, ipAddress, userAgent }, () => {
+    next();
+  });
 }

@@ -10,6 +10,7 @@ import {
   WorkspaceMember,
   type WorkspaceMemberDocument,
 } from "../models/WorkspaceMember.js";
+import { recordAuditEvent } from "../services/audit.service.js";
 import { BadRequestError, ForbiddenError, NotFoundError, UnauthorizedError } from "../utils/AppError.js";
 
 declare global {
@@ -51,6 +52,19 @@ export async function requireWorkspaceMember(
     }
 
     if (!membership) {
+      void recordAuditEvent({
+        workspaceId: workspace._id,
+        actorId: req.auth.userId,
+        actorEmail: req.auth.email,
+        actorName: req.auth.name,
+        action: "security.access_denied",
+        resource: "workspace",
+        resourceId: workspace._id.toString(),
+        outcome: "blocked",
+        severity: "warning",
+        summary: `Blocked non-member access to workspace endpoint ${req.method} ${req.originalUrl}`,
+        metadata: { method: req.method, path: req.originalUrl },
+      });
       throw new ForbiddenError("You do not have access to this workspace");
     }
 
@@ -72,6 +86,21 @@ export function requireWorkspacePermission(permission: WorkspacePermission) {
 
     const role = membership.role as WorkspaceRole;
     if (!hasWorkspacePermission(role, permission)) {
+      if (req.workspace && req.auth) {
+        void recordAuditEvent({
+          workspaceId: req.workspace._id,
+          actorId: req.auth.userId,
+          actorEmail: req.auth.email,
+          actorName: req.auth.name,
+          action: "security.rbac_denied",
+          resource: "rbac_permission",
+          resourceId: permission,
+          outcome: "blocked",
+          severity: "warning",
+          summary: `Blocked ${role} from executing "${permission}" on ${req.method} ${req.originalUrl}`,
+          metadata: { role, permission, method: req.method, path: req.originalUrl },
+        });
+      }
       next(new ForbiddenError(`Role '${role}' lacks '${permission}' permission`));
       return;
     }

@@ -86,10 +86,16 @@
 26. **`incidents`**
     - `_id`, `workspaceId` (indexed), `applicationId` (indexed), `environment`, `title`, `description`, `severity` (`low` | `medium` | `high` | `critical`), `status` (`open` | `investigating` | `identified` | `resolved`), `source` (`manual` | `health_probe` | `alert_rule`), `assigneeId`, `resolutionSummary`, `notes` (`authorId`, `authorName`, `body`, `createdAt`), `timeline` (`actorName`, `event`, `createdAt`), `createdBy`, `resolvedAt`, `createdAt`, `updatedAt`.
 
-### Phase 9–10 — Audit & Automation
-27. **`auditLogs`** (append-only; indexed on `{ workspaceId: 1, createdAt: -1 }`, `{ actorId: 1 }`)
-28. **`integrations`** (encrypted provider tokens/config)
-29. **`automationRules`** & **`automationExecutions`**
+### Phase 9 — Security & Audit Management Collections
+27. **`auditLogs`** *(append-only; pre-hooks reject update/delete/replace operations)*
+    - `_id`, `workspaceId` (indexed), `applicationId` (indexed), `actorId` (indexed), `actorEmail`, `actorName`, `action` (indexed), `resource` (indexed), `resourceId`, `outcome` (`success` | `failure` | `blocked`), `severity` (`info` | `warning` | `critical`), `summary`, `metadata` (scrubbed), `requestContext` (`ipAddress`, `userAgent`, `requestId`), `createdAt`.
+    - Indexes: `{ workspaceId: 1, createdAt: -1 }`, `{ workspaceId: 1, action: 1, createdAt: -1 }`, `{ workspaceId: 1, resource: 1, createdAt: -1 }`, `{ workspaceId: 1, severity: 1, createdAt: -1 }`.
+28. **`loginEvents`**
+    - `_id`, `userId` (indexed), `email` (indexed), `outcome` (`success` | `failed` | `blocked`), `failureReason`, `ipAddress`, `userAgent`, `requestId`, `isSuspicious` (indexed), `suspiciousReason`, `createdAt` (90-day TTL index).
+
+### Phase 10 — Integrations & Automation
+29. **`integrations`** (encrypted provider tokens/config)
+30. **`automationRules`** & **`automationExecutions`**
 
 ### Phase 11 — Platform SaaS Billing
-30. **`subscriptions`** & **`usageRecords`**
+31. **`subscriptions`** & **`usageRecords`**

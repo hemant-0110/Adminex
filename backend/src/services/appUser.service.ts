@@ -13,6 +13,7 @@ import {
 import { type WorkspaceDocument } from "../models/Workspace.js";
 import { WorkspaceActivity } from "../models/WorkspaceActivity.js";
 import { AppError, BadRequestError, NotFoundError } from "../utils/AppError.js";
+import { recordAuditEvent } from "./audit.service.js";
 
 export async function listExternalAppUsers(
   workspaceId: mongoose.Types.ObjectId,
@@ -271,6 +272,22 @@ export async function executeExternalUserAction(
       metadata: {
         applicationId: app._id.toString(),
         externalUserId: extUser.externalUserId,
+      },
+    }),
+    recordAuditEvent({
+      workspaceId: workspace._id,
+      applicationId: app._id,
+      actorId,
+      actorName,
+      action: `app_user.${action}`,
+      resource: "external_user",
+      resourceId: extUser._id.toString(),
+      severity: action === "suspend" ? "warning" : "info",
+      summary: `Executed "${action}" on external user ${extUser.displayName} (${extUser.externalUserId}) for "${app.name}"`,
+      metadata: {
+        externalUserId: extUser.externalUserId,
+        reason: reason?.trim() || null,
+        webhookStatus: responseStatus,
       },
     }),
   ]);

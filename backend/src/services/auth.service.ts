@@ -20,6 +20,11 @@ import {
   sendVerificationEmail,
   type EmailDispatchResult,
 } from "./email.service.js";
+import {
+  recordAuditEvent,
+  recordLoginAttempt,
+  recordUserWorkspaceAuditEvents,
+} from "./audit.service.js";
 
 const BCRYPT_ROUNDS = 12;
 
@@ -215,6 +220,17 @@ export async function registerUser(
     summary: `Created personal workspace "${workspace.name}"`,
   });
 
+  await recordAuditEvent({
+    workspaceId: workspace._id,
+    actorId: user._id,
+    actorEmail: user.email,
+    actorName: user.name,
+    action: "workspace.created",
+    resource: "workspace",
+    resourceId: workspace._id.toString(),
+    summary: `Created personal workspace "${workspace.name}" on account registration`,
+  });
+
   const { accessToken, refreshToken } = await createSessionWithTokens(user, meta);
   const emailDelivery = await sendVerificationEmail(user.email, user.name, rawVerificationToken);
   const workspaces = await getUserWorkspaces(user._id.toString());
@@ -241,15 +257,42 @@ export async function loginUser(
   const user = await User.findOne({ email: normalizedEmail }).select("+passwordHash");
 
   if (!user) {
+    await recordLoginAttempt({
+      userId: null,
+      email: normalizedEmail,
+      actorName: normalizedEmail,
+      outcome: "failed",
+      failureReason: "Unknown account email",
+      ipAddress: meta.ipAddress,
+      userAgent: meta.userAgent,
+    });
     throw new UnauthorizedError("Invalid email or password");
   }
 
   const passwordMatches = await bcrypt.compare(input.password, user.passwordHash);
   if (!passwordMatches) {
+    await recordLoginAttempt({
+      userId: user._id,
+      email: user.email,
+      actorName: user.name,
+      outcome: "failed",
+      failureReason: "Incorrect password",
+      ipAddress: meta.ipAddress,
+      userAgent: meta.userAgent,
+    });
     throw new UnauthorizedError("Invalid email or password");
   }
 
   if (user.status === "suspended") {
+    await recordLoginAttempt({
+      userId: user._id,
+      email: user.email,
+      actorName: user.name,
+      outcome: "blocked",
+      failureReason: "Account suspended",
+      ipAddress: meta.ipAddress,
+      userAgent: meta.userAgent,
+    });
     throw new ForbiddenError("Your account has been suspended");
   }
 
@@ -257,6 +300,14 @@ export async function loginUser(
   await user.save();
 
   const { accessToken, refreshToken } = await createSessionWithTokens(user, meta);
+  await recordLoginAttempt({
+    userId: user._id,
+    email: user.email,
+    actorName: user.name,
+    outcome: "success",
+    ipAddress: meta.ipAddress,
+    userAgent: meta.userAgent,
+  });
   const workspaces = await getUserWorkspaces(user._id.toString());
 
   return {
@@ -334,10 +385,21 @@ export async function refreshSession(
 
 export async function logoutCurrentSession(sessionId: string | undefined): Promise<void> {
   if (!sessionId) return;
-  await Session.updateOne(
+  const session = await Session.findOneAndUpdate(
     { _id: sessionId, revokedAt: null },
     { $set: { revokedAt: new Date() } }
   );
+  if (session) {
+    const user = await User.findById(session.userId).select("name email").lean();
+    if (user) {
+      await recordUserWorkspaceAuditEvents(session.userId, user.name, user.email, {
+        action: "user.logout",
+        resource: "auth_session",
+        resourceId: sessionId,
+        summary: `Signed out session for ${user.email}`,
+      });
+    }
+  }
 }
 
 export async function logoutByRefreshToken(rawRefreshToken: string | undefined): Promise<void> {
@@ -458,6 +520,14 @@ export async function resetPasswordWithToken(rawToken: string, newPassword: stri
     { userId: user._id, revokedAt: null },
     { $set: { revokedAt: new Date() } }
   );
+
+  await recordUserWorkspaceAuditEvents(user._id, user.name, user.email, {
+    action: "user.password_reset",
+    resource: "user_account",
+    resourceId: user._id.toString(),
+    severity: "warning",
+    summary: `Reset password and revoked all active sessions for ${user.email}`,
+  });
 }
 
 export async function listActiveSessions(userId: string, currentSessionId: string) {
@@ -489,6 +559,17 @@ export async function revokeSessionById(userId: string, sessionId: string): Prom
   if (result.matchedCount === 0) {
     throw new NotFoundError("Active session not found");
   }
+
+  const user = await User.findById(userId).select("name email").lean();
+  if (user) {
+    await recordUserWorkspaceAuditEvents(userId, user.name, user.email, {
+      action: "session.revoked",
+      resource: "auth_session",
+      resourceId: sessionId,
+      severity: "info",
+      summary: `Revoked active session for ${user.email}`,
+    });
+  }
 }
 
 export async function revokeAllUserSessions(userId: string): Promise<number> {
@@ -496,5 +577,15 @@ export async function revokeAllUserSessions(userId: string): Promise<number> {
     { userId, revokedAt: null },
     { $set: { revokedAt: new Date() } }
   );
+  const user = await User.findById(userId).select("name email").lean();
+  if (user) {
+    await recordUserWorkspaceAuditEvents(userId, user.name, user.email, {
+      action: "session.revoked_all",
+      resource: "auth_session",
+      resourceId: userId,
+      severity: "warning",
+      summary: `Revoked all active sessions (${result.modifiedCount}) for ${user.email}`,
+    });
+  }
   return result.modifiedCount;
 }

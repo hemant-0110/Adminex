@@ -1,7 +1,7 @@
 # Adminex — Implementation Progress
 
-**Current Phase:** Phase 8 — Notifications and Incident Management  
-**Overall Status:** Phase 8 implemented and verified; awaiting user approval to begin Phase 9.
+**Current Phase:** Phase 9 — Security and Audit Management  
+**Overall Status:** Phase 9 implemented and verified; awaiting user approval to begin Phase 10.
 
 ---
 
@@ -17,19 +17,18 @@
 | Phase 5 | AI & API Cost Intelligence | Completed & Approved | AI usage ingestion, estimated vs verified cost analytics, budgets, grounded assistant |
 | Phase 6 | Centralized User Management | Completed & Approved | App-scoped external users, search/pagination, HMAC-signed suspend/reactivate/revoke |
 | Phase 7 | Revenue & Subscription Analytics | Completed & Approved | Stripe & Razorpay webhook verification, idempotency, MRR/ARR/LTV, SDK `trackRevenue` |
-| Phase 8 | Notifications & Incident Management | Completed (Pending Approval) | In-app/email/Slack/Discord/webhook alerts, probe-triggered incidents & triage |
-| Phase 9 | Security & Audit Management | Not Started | Append-only audit trails & login history |
+| Phase 8 | Notifications & Incident Management | Completed & Approved | In-app/email/Slack/Discord/webhook alerts, probe-triggered incidents & triage |
+| Phase 9 | Security & Audit Management | Completed (Pending Approval) | Append-only AuditLog, LoginEvent anomaly alerts, session governance, credential inventory |
 | Phase 10 | Integrations & Automation | Not Started | Integration registry & event-driven rules |
 | Phase 11 | Multi-Tenant SaaS & Commercialization | Not Started | Public site, plans, entitlements, billing |
 | Phase 12 | Production Readiness | Not Started | Full test suite, security audit, Docker/CI/CD |
 
 ---
 
-## Phase 8 Deliverables Completed
-- [x] `Notification`, `NotificationChannel` (`email`, `slack`, `discord`, `webhook`), and `Incident` (`open`, `investigating`, `identified`, `resolved`) schemas and indexes.
-- [x] `incident:read` and `incident:manage` RBAC permissions enforced server-side.
-- [x] Multi-channel alert dispatcher (`notification.service.ts` + `sendAlertNotificationEmail`) triggered automatically by health probe failures/recoveries, alert rule threshold breaches, and incident opens/resolutions.
-- [x] Incident REST APIs (`/api/v1/workspaces/:workspaceId/incidents`) supporting filtering, assignment, severity updates, investigation notes, resolution summaries, and immutable timeline logs.
-- [x] Notification Center & Delivery Channel APIs (`/api/v1/workspaces/:workspaceId/notifications`) supporting per-user unread counters, read/mark-all-read, and channel management.
-- [x] Live Notification Center popover in `TopBar`, live incident & notification summaries in `OverviewPage`, and full `IncidentsPage` triage and alert channel management UI.
-- [x] Phase 8 integration tests (`16/16` backend tests + `4/4` SDK tests passing), typecheck, lint, and builds passing.
+## Phase 9 Deliverables Completed
+- [x] `AuditLog` append-only model protected by Mongoose mutation-blocking hooks (`update*`, `delete*`, `replaceOne`) and `403 AUDIT_LOG_IMMUTABLE` HTTP route guards.
+- [x] `LoginEvent` authentication ledger + suspicious activity detector flagging repeated failed login attempts (`>=3` in 15m) and unrecognized client/IP sign-ins, emitting `security_event` notifications.
+- [x] `AsyncLocalStorage` `requestContext` middleware capturing real `requestId`, `ipAddress`, and `userAgent` into every audit entry across auth, workspaces, members, applications, credentials, external user actions, integrations, incidents, notification channels, and RBAC/tenant access denials.
+- [x] `security:read` and `security:manage` permissions restricted strictly to `owner` and `admin`.
+- [x] `/api/v1/workspaces/:workspaceId/audit` and `/api/v1/workspaces/:workspaceId/security` APIs + `SecurityAuditPage.tsx` (Audit Trail inspector, Active Member Sessions & Admin Revocation, Login History, Credential Age Inventory, Posture Checklist, RBAC Matrix).
+- [x] Phase 9 integration tests verifying tamper protection, suspicious login detection, RBAC/tenant denial audit records, and immediate admin session revocation.

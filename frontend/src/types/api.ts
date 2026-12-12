@@ -713,3 +713,106 @@ export interface NotificationChannelInfo {
   createdAt: string;
 }
 
+export type AuditOutcome = "success" | "failure" | "blocked";
+export type AuditSeverity = "info" | "warning" | "critical";
+
+export interface AuditLogEntry {
+  id: string;
+  workspaceId: string;
+  applicationId: string | null;
+  applicationName: string | null;
+  actorId: string | null;
+  actorName: string;
+  actorEmail: string;
+  action: string;
+  resource: string;
+  resourceId: string | null;
+  outcome: AuditOutcome;
+  severity: AuditSeverity;
+  summary: string;
+  metadata: Record<string, unknown>;
+  requestContext: {
+    ipAddress: string;
+    userAgent: string;
+    requestId: string | null;
+  };
+  createdAt: string;
+}
+
+export interface AuditLogsResponse {
+  logs: AuditLogEntry[];
+  pagination: {
+    page: number;
+    limit: number;
+    total: number;
+    totalPages: number;
+  };
+  facets: {
+    actions: string[];
+    resources: string[];
+    applications: Array<{ id: string; name: string }>;
+  };
+}
+
+export interface SecurityOverviewData {
+  summary: {
+    auditEvents24h: number;
+    auditEventsTotal: number;
+    blockedOrFailed7d: number;
+    suspiciousEvents7d: number;
+    activeSessionsCount: number;
+    activeCredentialsCount: number;
+    staleCredentialsCount: number;
+    verifiedMembersCount: number;
+    totalMembersCount: number;
+  };
+  posture: {
+    httpOnlyCookies: boolean;
+    tlsCookieSecure: boolean;
+    rateLimitingEnabled: boolean;
+    helmetHeadersEnabled: boolean;
+    rbacEnforced: boolean;
+    immutableAuditLogs: boolean;
+  };
+  activeSessions: Array<{
+    id: string;
+    userId: string;
+    userName: string;
+    userEmail: string;
+    role: WorkspaceRole;
+    ipAddress: string;
+    userAgent: string;
+    lastUsedAt: string;
+    expiresAt: string;
+    createdAt: string;
+    isCurrentSession: boolean;
+  }>;
+  loginHistory: Array<{
+    id: string;
+    email: string;
+    outcome: "success" | "failed" | "blocked";
+    failureReason: string | null;
+    ipAddress: string;
+    userAgent: string;
+    isSuspicious: boolean;
+    suspiciousReason: string | null;
+    createdAt: string;
+  }>;
+  credentials: Array<{
+    id: string;
+    applicationId: string;
+    applicationName: string;
+    environment: EnvironmentName;
+    label: string;
+    publicKey: string;
+    maskedSecret: string;
+    status: CredentialStatus;
+    ageDays: number;
+    lastUsedAt: string | null;
+    revokedAt: string | null;
+    createdAt: string;
+  }>;
+  rbacMatrix: Record<WorkspaceRole, readonly string[]>;
+}
+
+

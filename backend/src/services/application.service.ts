@@ -23,6 +23,7 @@ import {
   NotFoundError,
 } from "../utils/AppError.js";
 import { generateRandomToken, hashToken } from "../utils/crypto.js";
+import { recordAuditEvent } from "./audit.service.js";
 
 const ENV_SHORT_CODE: Record<EnvironmentName, string> = {
   development: "dev",
@@ -275,6 +276,18 @@ export async function createApplication(
     metadata: { applicationId: app._id.toString(), publicAppId: app.publicAppId },
   });
 
+  await recordAuditEvent({
+    workspaceId: workspace._id,
+    applicationId: app._id,
+    actorId,
+    actorName,
+    action: "application.created",
+    resource: "application",
+    resourceId: app._id.toString(),
+    summary: `Registered application "${app.name}" (${app.type})`,
+    metadata: { publicAppId: app.publicAppId, type: app.type },
+  });
+
   return {
     application: {
       id: app._id.toString(),
@@ -407,6 +420,17 @@ export async function updateApplication(
     metadata: { applicationId: app._id.toString() },
   });
 
+  await recordAuditEvent({
+    workspaceId: workspace._id,
+    applicationId: app._id,
+    actorId,
+    actorName,
+    action: "application.updated",
+    resource: "application",
+    resourceId: app._id.toString(),
+    summary: `Updated application configuration for "${app.name}"`,
+  });
+
   return app;
 }
 
@@ -432,6 +456,18 @@ export async function archiveApplication(
     action: "application.archived",
     summary: `Archived application "${app.name}"`,
     metadata: { applicationId: app._id.toString() },
+  });
+
+  await recordAuditEvent({
+    workspaceId: workspace._id,
+    applicationId: app._id,
+    actorId,
+    actorName,
+    action: "application.archived",
+    resource: "application",
+    resourceId: app._id.toString(),
+    severity: "warning",
+    summary: `Archived application "${app.name}"`,
   });
 
   return app;
@@ -461,6 +497,17 @@ export async function restoreApplication(
     metadata: { applicationId: app._id.toString() },
   });
 
+  await recordAuditEvent({
+    workspaceId: workspace._id,
+    applicationId: app._id,
+    actorId,
+    actorName,
+    action: "application.restored",
+    resource: "application",
+    resourceId: app._id.toString(),
+    summary: `Restored archived application "${app.name}"`,
+  });
+
   return app;
 }
 
@@ -485,6 +532,18 @@ export async function deleteApplication(
     action: "application.deleted",
     summary: `Permanently deleted application "${app.name}"`,
     metadata: { publicAppId: app.publicAppId },
+  });
+
+  await recordAuditEvent({
+    workspaceId: workspace._id,
+    actorId,
+    actorName,
+    action: "application.deleted",
+    resource: "application",
+    resourceId: app._id.toString(),
+    severity: "critical",
+    summary: `Permanently deleted application "${app.name}" (${app.publicAppId})`,
+    metadata: { publicAppId: app.publicAppId, appName: app.name },
   });
 }
 
@@ -576,6 +635,18 @@ export async function createEnvironmentCredential(
     metadata: { applicationId: app._id.toString(), environment: envDoc.name },
   });
 
+  await recordAuditEvent({
+    workspaceId: workspace._id,
+    applicationId: app._id,
+    actorId,
+    actorName,
+    action: "credential.created",
+    resource: "credential",
+    resourceId: cred._id.toString(),
+    summary: `Generated new ${envDoc.name} API key (${cred.keyPrefix}••••${cred.lastFour}) for "${app.name}"`,
+    metadata: { environment: envDoc.name, publicKey: cred.publicKey },
+  });
+
   return {
     credential: serializeCredentialMetadata(cred),
     secretKey: keys.rawSecret,
@@ -640,6 +711,23 @@ export async function rotateEnvironmentCredential(
     metadata: { applicationId: app._id.toString(), environment: envDoc.name },
   });
 
+  await recordAuditEvent({
+    workspaceId: workspace._id,
+    applicationId: app._id,
+    actorId,
+    actorName,
+    action: "credential.rotated",
+    resource: "credential",
+    resourceId: replacement._id.toString(),
+    severity: "warning",
+    summary: `Rotated ${envDoc.name} API key for "${app.name}" (revoked ${existing.keyPrefix}••••${existing.lastFour})`,
+    metadata: {
+      environment: envDoc.name,
+      revokedCredentialId: existing._id.toString(),
+      newCredentialId: replacement._id.toString(),
+    },
+  });
+
   return {
     revokedCredentialId: existing._id.toString(),
     credential: serializeCredentialMetadata(replacement),
@@ -684,6 +772,19 @@ export async function revokeEnvironmentCredential(
     action: "credential.revoked",
     summary: `Revoked API key (${cred.keyPrefix}••••${cred.lastFour}) for "${app.name}"`,
     metadata: { applicationId: app._id.toString() },
+  });
+
+  await recordAuditEvent({
+    workspaceId: workspace._id,
+    applicationId: app._id,
+    actorId,
+    actorName,
+    action: "credential.revoked",
+    resource: "credential",
+    resourceId: cred._id.toString(),
+    severity: "warning",
+    summary: `Revoked API key (${cred.keyPrefix}••••${cred.lastFour}) for "${app.name}"`,
+    metadata: { publicKey: cred.publicKey },
   });
 
   return serializeCredentialMetadata(cred);
@@ -732,6 +833,21 @@ export async function updateApplicationManagementConfig(
       ? `Configured management webhook for "${app.name}"`
       : `Disabled management webhook for "${app.name}"`,
     metadata: { applicationId: app._id.toString() },
+  });
+
+  await recordAuditEvent({
+    workspaceId: workspace._id,
+    applicationId: app._id,
+    actorId,
+    actorName,
+    action: "integration.management_webhook_updated",
+    resource: "integration",
+    resourceId: app._id.toString(),
+    severity: "warning",
+    summary: input.managementWebhookUrl
+      ? `Updated app user management webhook for "${app.name}"`
+      : `Disabled app user management webhook for "${app.name}"`,
+    metadata: { configured: Boolean(app.managementWebhookUrl), rotatedSecret: Boolean(newSigningSecret) },
   });
 
   return {

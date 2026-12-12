@@ -14,6 +14,7 @@ import { MonitoringPage } from "./pages/MonitoringPage";
 import { NotFoundPage } from "./pages/NotFoundPage";
 import { OverviewPage } from "./pages/OverviewPage";
 import { RevenuePage } from "./pages/RevenuePage";
+import { SecurityAuditPage } from "./pages/SecurityAuditPage";
 import { SettingsPage } from "./pages/SettingsPage";
 import { UsersAccessPage } from "./pages/UsersAccessPage";
 import { AcceptInvitePage } from "./pages/auth/AcceptInvitePage";
@@ -61,6 +62,7 @@ export default function App() {
                   <Route path="/ai-intelligence" element={<AiIntelligencePage />} />
                   <Route path="/revenue" element={<RevenuePage />} />
                   <Route path="/incidents" element={<IncidentsPage />} />
+                  <Route path="/security" element={<SecurityAuditPage />} />
                   <Route path="/users" element={<UsersAccessPage />} />
                   <Route path="/settings" element={<SettingsPage />} />
 

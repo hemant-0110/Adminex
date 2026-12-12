@@ -1,5 +1,6 @@
 import type { Request, Response } from "express";
 import { z } from "zod";
+import * as auditService from "../services/audit.service.js";
 import * as incidentService from "../services/incident.service.js";
 import * as notificationService from "../services/notification.service.js";
 import { sendSuccess } from "../utils/apiResponse.js";
@@ -138,13 +139,33 @@ export async function createChannel(req: Request, res: Response): Promise<void> 
     req.auth!.userId,
     input
   );
+  await auditService.recordAuditEvent({
+    workspaceId: req.workspace!._id,
+    actorId: req.auth!.userId,
+    actorEmail: req.auth!.email,
+    actorName: req.auth!.name,
+    action: "notification_channel.created",
+    resource: "notification_channel",
+    resourceId: channel.id,
+    summary: `Configured ${channel.type} notification channel "${channel.name}"`,
+    metadata: { type: channel.type, minSeverity: channel.minSeverity },
+  });
   sendSuccess(res, req, { channel }, 201);
 }
 
 export async function deleteChannel(req: Request, res: Response): Promise<void> {
-  await notificationService.deleteNotificationChannel(
-    req.workspace!._id,
-    getParam(req, "channelId")
-  );
+  const channelId = getParam(req, "channelId");
+  await notificationService.deleteNotificationChannel(req.workspace!._id, channelId);
+  await auditService.recordAuditEvent({
+    workspaceId: req.workspace!._id,
+    actorId: req.auth!.userId,
+    actorEmail: req.auth!.email,
+    actorName: req.auth!.name,
+    action: "notification_channel.deleted",
+    resource: "notification_channel",
+    resourceId: channelId,
+    severity: "warning",
+    summary: `Deleted notification delivery channel (${channelId})`,
+  });
   sendSuccess(res, req, { deleted: true });
 }

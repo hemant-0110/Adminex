@@ -19,6 +19,7 @@ import {
 } from "../utils/AppError.js";
 import { generateRandomToken, hashToken } from "../utils/crypto.js";
 import { getUserWorkspaces, type WorkspaceSummary } from "./auth.service.js";
+import { recordAuditEvent } from "./audit.service.js";
 import { sendWorkspaceInvitationEmail, type EmailDispatchResult } from "./email.service.js";
 
 function generateUniqueSlug(name: string): string {
@@ -56,6 +57,17 @@ export async function createWorkspace(
     actorName,
     action: "workspace.created",
     summary: `Created ${workspace.type} workspace "${workspace.name}"`,
+  });
+
+  await recordAuditEvent({
+    workspaceId: workspace._id,
+    actorId: userId,
+    actorName,
+    action: "workspace.created",
+    resource: "workspace",
+    resourceId: workspace._id.toString(),
+    summary: `Created ${workspace.type} workspace "${workspace.name}"`,
+    metadata: { type: workspace.type, slug: workspace.slug },
   });
 
   return {
@@ -96,6 +108,17 @@ export async function updateWorkspace(
     actorName,
     action: "workspace.updated",
     summary: `Updated workspace settings for "${workspace.name}"`,
+  });
+
+  await recordAuditEvent({
+    workspaceId: workspace._id,
+    actorId,
+    actorName,
+    action: "workspace.updated",
+    resource: "workspace",
+    resourceId: workspace._id.toString(),
+    summary: `Updated workspace settings for "${workspace.name}"`,
+    metadata: { name: workspace.name, type: workspace.type },
   });
 
   return workspace;
@@ -197,6 +220,18 @@ export async function updateMemberRole(
     summary: `Changed ${targetUser?.name ?? "member"}'s role from ${previousRole} to ${nextRole}`,
   });
 
+  await recordAuditEvent({
+    workspaceId: workspace._id,
+    actorId,
+    actorName,
+    action: "member.role_updated",
+    resource: "member",
+    resourceId: target.userId.toString(),
+    severity: "warning",
+    summary: `Changed ${targetUser?.name ?? targetUser?.email ?? "member"}'s role from ${previousRole} to ${nextRole}`,
+    metadata: { previousRole, nextRole, targetEmail: targetUser?.email ?? null },
+  });
+
   return {
     id: target._id.toString(),
     userId: target.userId.toString(),
@@ -241,6 +276,18 @@ export async function removeWorkspaceMember(
     actorName,
     action: "member.removed",
     summary: `Removed ${targetUser?.name ?? targetUser?.email ?? "member"} from workspace`,
+  });
+
+  await recordAuditEvent({
+    workspaceId: workspace._id,
+    actorId,
+    actorName,
+    action: "member.removed",
+    resource: "member",
+    resourceId: target.userId.toString(),
+    severity: "warning",
+    summary: `Removed ${targetUser?.name ?? targetUser?.email ?? "member"} from workspace`,
+    metadata: { removedEmail: targetUser?.email ?? null, removedRole: target.role },
   });
 }
 
@@ -300,6 +347,17 @@ export async function createWorkspaceInvitation(
     actorName: inviterName,
     action: "member.invited",
     summary: `Invited ${normalizedEmail} as ${input.role}`,
+  });
+
+  await recordAuditEvent({
+    workspaceId: workspace._id,
+    actorId: inviterId,
+    actorName: inviterName,
+    action: "member.invited",
+    resource: "workspace_invitation",
+    resourceId: invitation._id.toString(),
+    summary: `Invited ${normalizedEmail} as ${input.role}`,
+    metadata: { email: normalizedEmail, role: input.role },
   });
 
   const emailDelivery = await sendWorkspaceInvitationEmail(
@@ -370,6 +428,17 @@ export async function revokeWorkspaceInvitation(
     action: "invitation.revoked",
     summary: `Revoked pending invitation for ${invite.email}`,
   });
+
+  await recordAuditEvent({
+    workspaceId: workspace._id,
+    actorId,
+    actorName,
+    action: "invitation.revoked",
+    resource: "workspace_invitation",
+    resourceId: invite._id.toString(),
+    summary: `Revoked pending invitation for ${invite.email}`,
+    metadata: { email: invite.email },
+  });
 }
 
 export async function acceptWorkspaceInvitation(
@@ -424,6 +493,18 @@ export async function acceptWorkspaceInvitation(
     actorName: userName,
     action: "member.joined",
     summary: `${userName} joined the workspace as ${invite.role}`,
+  });
+
+  await recordAuditEvent({
+    workspaceId: workspace._id,
+    actorId: userId,
+    actorEmail: userEmail,
+    actorName: userName,
+    action: "member.joined",
+    resource: "member",
+    resourceId: userId,
+    summary: `${userName} (${userEmail}) accepted invitation as ${invite.role}`,
+    metadata: { role: invite.role, invitationId: invite._id.toString() },
   });
 
   return {
@@ -512,6 +593,7 @@ export async function getWorkspaceOverview(
       healthMonitoring: { enabled: true, phase: 4 },
       incidents: { enabled: true, phase: 8 },
       notifications: { enabled: true, phase: 8 },
+      security: { enabled: true, phase: 9 },
     },
     recentActivity: recentActivities.map((a) => ({
       id: a._id.toString(),

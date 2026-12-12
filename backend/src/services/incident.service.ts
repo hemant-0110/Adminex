@@ -10,6 +10,7 @@ import { User } from "../models/User.js";
 import { WorkspaceActivity } from "../models/WorkspaceActivity.js";
 import { WorkspaceMember } from "../models/WorkspaceMember.js";
 import { BadRequestError, NotFoundError } from "../utils/AppError.js";
+import { recordAuditEvent } from "./audit.service.js";
 import { emitWorkspaceNotification } from "./notification.service.js";
 
 export async function listIncidents(
@@ -151,6 +152,18 @@ export async function createIncident(
       action: "incident.created",
       summary: `Opened incident "${incident.title}" (${incident.severity})`,
       metadata: { incidentId: incident._id.toString() },
+    }),
+    recordAuditEvent({
+      workspaceId,
+      applicationId: appObjId,
+      actorId,
+      actorName,
+      action: "incident.created",
+      resource: "incident",
+      resourceId: incident._id.toString(),
+      severity: input.severity === "critical" || input.severity === "high" ? "warning" : "info",
+      summary: `Opened incident "${incident.title}" (${incident.severity})`,
+      metadata: { environment: input.environment ?? null, severity: input.severity },
     }),
   ]);
 
@@ -306,6 +319,18 @@ export async function updateIncident(
     action: "incident.updated",
     summary: `Updated incident "${incident.title}" (${incident.status})`,
     metadata: { incidentId: incident._id.toString() },
+  });
+
+  await recordAuditEvent({
+    workspaceId,
+    applicationId: incident.applicationId,
+    actorId,
+    actorName,
+    action: "incident.updated",
+    resource: "incident",
+    resourceId: incident._id.toString(),
+    summary: `Updated incident "${incident.title}" to status "${incident.status}"`,
+    metadata: { status: incident.status, severity: incident.severity },
   });
 
   return {

@@ -2,6 +2,14 @@
 
 All notable changes to Adminex will be documented in this file.
 
+## [0.10.0] - 2026-12-13 (Phase 9 — Security & Audit Management)
+### Added
+- **Append-Only Audit Trails (`AuditLog`, `requestContext.ts`):** Added `AuditLog` schema protected against updates and deletions via Mongoose mutation hooks and `403 AUDIT_LOG_IMMUTABLE` endpoints, enriched via `AsyncLocalStorage` (`requestId`, `ipAddress`, `userAgent`) with recursive secret scrubbing.
+- **Login History & Suspicious Activity Detection (`LoginEvent`, `audit.service.ts`):** Tracked successful, failed, and blocked authentication attempts, flagging repeated failed logins (`>=3` in 15m) and unfamiliar IP/client logins while emitting `security_event` notifications.
+- **RBAC Access Denial & Administrative Auditing:** Instrumented auth/session changes, workspace/member mutations, application/credential rotations, external user suspensions, integrations, incidents, notification channels, plus automatic `security.rbac_denied` and `security.access_denied` logging.
+- **Security Governance APIs & UI (`SecurityAuditPage.tsx`):** Added `/api/v1/workspaces/:workspaceId/audit` and `/api/v1/workspaces/:workspaceId/security` (`security:read` / `security:manage` restricted to `owner` and `admin`), live member session revocation, credential age inventory, posture checklist, and RBAC matrix.
+- **Tests:** Added `backend/tests/phase9.security-audit.test.ts` verifying audit trails, request context capture, immutability enforcement, suspicious login alerts, session revocation, and RBAC/tenant blocking.
+
 ## [0.9.0] - 2026-12-13 (Phase 8 — Notifications & Incident Management)
 ### Added
 - **Incident & Notification Models:** Added `Notification`, `NotificationChannel` (`email`, `slack`, `discord`, `webhook`), and `Incident` (`open` | `investigating` | `identified` | `resolved`) schemas with RBAC permissions (`incident:read`, `incident:manage`).

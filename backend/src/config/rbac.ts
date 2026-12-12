@@ -25,7 +25,9 @@ export type WorkspacePermission =
   | "revenue:read"
   | "revenue:manage"
   | "incident:read"
-  | "incident:manage";
+  | "incident:manage"
+  | "security:read"
+  | "security:manage";
 
 export const WORKSPACE_ROLE_PERMISSIONS: Record<WorkspaceRole, readonly WorkspacePermission[]> = {
   owner: [
@@ -54,6 +56,8 @@ export const WORKSPACE_ROLE_PERMISSIONS: Record<WorkspaceRole, readonly Workspac
     "revenue:manage",
     "incident:read",
     "incident:manage",
+    "security:read",
+    "security:manage",
   ],
   admin: [
     "workspace:read",
@@ -80,6 +84,8 @@ export const WORKSPACE_ROLE_PERMISSIONS: Record<WorkspaceRole, readonly Workspac
     "revenue:manage",
     "incident:read",
     "incident:manage",
+    "security:read",
+    "security:manage",
   ],
   member: [
     "workspace:read",

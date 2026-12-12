@@ -201,7 +201,19 @@ Mounted at `/api/v1/workspaces/:workspaceId/incidents` and `/api/v1/workspaces/:
 
 ---
 
-## 12. Upcoming Namespaces (Phases 9–11)
-- `/api/v1/audit` *(Phase 9)*
+## 12. Security & Audit Management (Phase 9)
+
+Mounted at `/api/v1/workspaces/:workspaceId/audit` and `/api/v1/workspaces/:workspaceId/security`. Protected by `requireAuth`, `requireWorkspaceMember`, and `security:read` / `security:manage` (restricted to `owner` and `admin`).
+
+| Method | Path | Permission | Description |
+| --- | --- | --- | --- |
+| `GET` | `/audit` | `security:read` | Paginated, filterable, searchable immutable audit ledger (`?page=&limit=&action=&resource=&outcome=&severity=&applicationId=&search=`) |
+| `PATCH` / `DELETE` | `/audit/:auditId` | `security:manage` | Explicitly blocked (`403 AUDIT_LOG_IMMUTABLE`) to enforce append-only integrity |
+| `GET` | `/security/overview` | `security:read` | Security posture checklist, active member sessions, login & suspicious event history, credential age inventory, and RBAC matrix |
+| `DELETE` | `/security/sessions/:sessionId` | `security:manage` | Admin revocation of an active session belonging to a workspace member |
+
+---
+
+## 13. Upcoming Namespaces (Phases 10–11)
 - `/api/v1/integrations` & `/api/v1/automations` *(Phase 10)*
 - `/api/v1/billing` *(Phase 11)*

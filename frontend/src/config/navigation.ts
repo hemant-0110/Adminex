@@ -134,7 +134,7 @@ export const WORKSPACE_MODULES: WorkspaceModule[] = [
     path: "/security",
     icon: ShieldCheck,
     phase: 9,
-    implemented: false,
+    implemented: true,
     description:
       "Immutable audit trails, active session governance, login history, and workspace security posture.",
     plannedFeatures: [

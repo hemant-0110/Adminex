@@ -20,10 +20,10 @@
 - **SDK & Ingestion Data Hygiene (Phase 3):** `requireSdkAuth` verifies active credentials and rejects mismatched application IDs or environment claims (`403`). Sensitive keys (`password`, `token`, `secret`, `apiKey`, `authorization`, `cookie`, `ssn`, `cardNumber`) are scrubbed both inside `@adminex/sdk` prior to transport and again server-side before persistence.
 - **External User Management Isolation (Phase 6):** Connected application end-users are stored in `externalAppUsers` completely isolated from Adminex `users`, keyed by `(applicationId, externalUserId)` without cross-application email merging. Remote administrative actions (`suspend`, `reactivate`, `revoke_sessions`) require explicit per-application webhook configuration, `app_user:manage` RBAC authorization, `HMAC-SHA256` payload signing (`X-Adminex-Signature`), and immutable `ExternalUserAction` audit records.
 - **Payment Webhook Verification & PCI Hygiene (Phase 7):** Incoming Stripe (`Stripe-Signature`) and Razorpay (`X-Razorpay-Signature`) webhooks are verified against raw request bodies via `HMAC-SHA256` and `crypto.timingSafeEqual`, deduplicated via unique `{ provider, externalEventId }`, and never store raw payment card details.
+- **Immutable Audit Logs, Anomaly Detection & Governance (Phase 9):** All security-sensitive operations record scrubbed, append-only `AuditLog` entries enriched with `AsyncLocalStorage` request context (`requestId`, `ipAddress`, `userAgent`). Mongoose `pre` hooks and `403 AUDIT_LOG_IMMUTABLE` route guards prevent modification or deletion. Authentication monitoring records `LoginEvent` outcomes, flags repeated failed attempts (`>=3` in 15m) and unfamiliar IP/client sign-ins with `security_event` notifications, audits RBAC/cross-tenant denials (`403`), restricts `/audit` and `/security` to `owner` and `admin` roles (`security:read` / `security:manage`), and lets admins immediately revoke workspace member sessions.
 
 ---
 
-## Planned Security Controls (Phase 4+)
-- **Phase 3–4:** SDK payload PII/secret scrubbing; ingestion rate limiting per application credential.
-- **Phase 6–7:** Cryptographic webhook signature verification (Stripe/Razorpay); zero raw card data storage; auditable external user management actions.
-- **Phase 9:** Append-only audit logging protected from modification/deletion via normal API routes.
+## Upcoming Controls (Phases 10–12)
+- **Phase 10:** Encrypted third-party integration credentials and sandboxed rule-based automation without arbitrary code execution.
+- **Phase 12:** Comprehensive security review, dependency audit, and hardened Docker/CI/CD deployment baseline.

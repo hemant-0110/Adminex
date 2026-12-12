@@ -20,6 +20,7 @@ import {
   UnauthorizedError,
 } from "../utils/AppError.js";
 import { generateRandomToken } from "../utils/crypto.js";
+import { recordAuditEvent } from "./audit.service.js";
 
 export type RevenueRange = "7d" | "30d" | "90d";
 
@@ -362,6 +363,18 @@ export async function createPaymentIntegration(
     action: "payment_integration.created",
     summary: `Connected ${input.provider} webhook "${integration.label}" for "${app.name}"`,
     metadata: { applicationId: app._id.toString(), provider: input.provider },
+  });
+
+  await recordAuditEvent({
+    workspaceId: workspace._id,
+    applicationId: app._id,
+    actorId,
+    actorName,
+    action: "integration.payment_created",
+    resource: "payment_integration",
+    resourceId: integration._id.toString(),
+    summary: `Connected ${input.provider} payment webhook "${integration.label}" for "${app.name}"`,
+    metadata: { provider: input.provider, webhookEndpointId: integration.webhookEndpointId },
   });
 
   return {
