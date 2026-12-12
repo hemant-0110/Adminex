@@ -70,6 +70,21 @@ const aiUsagePayloadSchema = z.union([
   z.object({ records: z.array(aiUsageItemSchema).min(1).max(100) }),
 ]);
 
+const externalUserItemSchema = z.object({
+  externalUserId: z.string().trim().min(1).max(160),
+  displayName: z.string().trim().min(1).max(120),
+  email: z.string().trim().email().nullable().optional(),
+  status: z.enum(["active", "suspended", "pending", "disabled"]).optional(),
+  metadata: z.record(z.unknown()).optional(),
+  registeredAt: z.string().optional(),
+  lastActivityAt: z.string().optional(),
+});
+
+const externalUsersPayloadSchema = z.union([
+  externalUserItemSchema,
+  z.object({ users: z.array(externalUserItemSchema).min(1).max(100) }),
+]);
+
 const batchSchema = z.object({
   health: healthSchema.optional(),
   events: z.array(eventItemSchema).max(100).optional(),
@@ -127,6 +142,13 @@ export async function ingestAiUsage(req: Request, res: Response): Promise<void> 
   const parsed = aiUsagePayloadSchema.parse(req.body);
   const records = "records" in parsed ? parsed.records : [parsed];
   const result = await ingestionService.recordAiUsage(req.sdkContext!, records);
+  sendSuccess(res, req, result, 202);
+}
+
+export async function ingestUsers(req: Request, res: Response): Promise<void> {
+  const parsed = externalUsersPayloadSchema.parse(req.body);
+  const users = "users" in parsed ? parsed.users : [parsed];
+  const result = await ingestionService.syncExternalUsers(req.sdkContext!, users);
   sendSuccess(res, req, result, 202);
 }
 

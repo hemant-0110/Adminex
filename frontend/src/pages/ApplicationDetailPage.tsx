@@ -33,6 +33,7 @@ import {
   revokeEnvironmentCredential,
   rotateEnvironmentCredential,
   updateApplication,
+  updateApplicationManagementConfig,
   updateEnvironmentConfig,
 } from "../services/applicationService";
 import type { ApplicationType, EnvironmentName } from "../types/api";
@@ -84,6 +85,10 @@ export function ApplicationDetailPage() {
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [confirmDeleteName, setConfirmDeleteName] = useState("");
 
+  // Management webhook integration
+  const [mgmtWebhookUrl, setMgmtWebhookUrl] = useState("");
+  const [revealedMgmtSecret, setRevealedMgmtSecret] = useState<string | null>(null);
+
   const detail = detailQuery.data;
 
   useEffect(() => {
@@ -112,6 +117,7 @@ export function ApplicationDetailPage() {
       setEditUrl(detail.application.appUrl ?? "");
       setEditVersion(detail.application.version);
       setEditTech(detail.application.techStack.join(", "));
+      setMgmtWebhookUrl(detail.application.managementIntegration?.webhookUrl ?? "");
     }
   }, [detail]);
 
@@ -267,6 +273,32 @@ export function ApplicationDetailPage() {
       setFeedback({
         type: "error",
         text: err instanceof ApiClientError ? err.message : "Failed to revoke credential.",
+      });
+    },
+  });
+
+  const mgmtMutation = useMutation({
+    mutationFn: (rotateSecret: boolean) =>
+      updateApplicationManagementConfig(workspaceId!, applicationId!, {
+        managementWebhookUrl: mgmtWebhookUrl.trim() || null,
+        rotateSecret,
+      }),
+    onSuccess: async (res) => {
+      if (res.signingSecret) {
+        setRevealedMgmtSecret(res.signingSecret);
+      }
+      setFeedback({
+        type: "success",
+        text: res.configured
+          ? "External user management webhook configured."
+          : "External user management webhook disabled.",
+      });
+      await invalidateAll();
+    },
+    onError: (err) => {
+      setFeedback({
+        type: "error",
+        text: err instanceof ApiClientError ? err.message : "Failed to save management webhook.",
       });
     },
   });
@@ -1006,6 +1038,63 @@ adminex.captureError(new Error("Example error"));`}
           </CardBody>
         ) : null}
       </Card>
+
+      {/* External User Management Webhook (Phase 6) */}
+      {canManageCredentials ? (
+        <Card>
+          <CardHeader
+            title="External User Management Integration"
+            description="Configure an HMAC-signed webhook endpoint on this application to authorize Suspend, Reactivate, and Session Revocation actions from Adminex."
+          />
+          <CardBody className="space-y-4">
+            {revealedMgmtSecret ? (
+              <div className="rounded-md border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200">
+                <div className="font-semibold">
+                  Webhook Signing Secret (Shown Once):
+                </div>
+                <code className="mt-1 block break-all text-emerald-700 dark:text-emerald-300">
+                  {revealedMgmtSecret}
+                </code>
+              </div>
+            ) : null}
+
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+              <div className="flex-1">
+                <label className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
+                  Management Webhook URL
+                </label>
+                <input
+                  type="url"
+                  value={mgmtWebhookUrl}
+                  onChange={(e) => setMgmtWebhookUrl(e.target.value)}
+                  placeholder="https://api.yourapp.com/adminex/user-actions"
+                  className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm dark:border-[#233a63] dark:bg-[#071124] dark:text-white"
+                />
+              </div>
+              <div className="flex gap-2">
+                <Button
+                  variant="primary"
+                  size="sm"
+                  onClick={() => mgmtMutation.mutate(false)}
+                  disabled={mgmtMutation.isPending}
+                >
+                  Save Webhook
+                </Button>
+                {application.managementIntegration?.configured ? (
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => mgmtMutation.mutate(true)}
+                    disabled={mgmtMutation.isPending}
+                  >
+                    Rotate Secret
+                  </Button>
+                ) : null}
+              </div>
+            </div>
+          </CardBody>
+        </Card>
+      ) : null}
 
       {/* Delete Confirmation Modal */}
       {deleteOpen ? (

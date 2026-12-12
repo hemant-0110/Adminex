@@ -71,6 +71,16 @@ export interface QueuedAiUsage {
   timestamp: string;
 }
 
+export interface AppUserIdentifyInput {
+  externalUserId: string;
+  displayName: string;
+  email?: string | null;
+  status?: "active" | "suspended" | "pending" | "disabled";
+  metadata?: Record<string, unknown>;
+  registeredAt?: string;
+  lastActivityAt?: string;
+}
+
 export interface QueuedEvent {
   name: string;
   externalUserId?: string;

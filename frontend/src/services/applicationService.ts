@@ -186,5 +186,20 @@ export async function fetchApplicationTelemetry(
   return payload.data;
 }
 
+export async function updateApplicationManagementConfig(
+  workspaceId: string,
+  applicationId: string,
+  input: { managementWebhookUrl: string | null; rotateSecret?: boolean }
+): Promise<{ configured: boolean; webhookUrl: string | null; signingSecret?: string }> {
+  const { payload } = await apiPatch<{
+    managementIntegration: {
+      configured: boolean;
+      webhookUrl: string | null;
+      signingSecret?: string;
+    };
+  }>(`/workspaces/${workspaceId}/applications/${applicationId}/management`, input);
+  return payload.data.managementIntegration;
+}
+
 // Keep apiDelete referenced if needed cleanly in future
 export { apiDelete };

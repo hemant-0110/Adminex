@@ -8,6 +8,7 @@ export type {
   AiProviderName,
   AiUsageInput,
   ApiMetricInput,
+  AppUserIdentifyInput,
   ErrorContextOptions,
   EventContextOptions,
   FlushResult,

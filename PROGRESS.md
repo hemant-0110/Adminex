@@ -1,7 +1,7 @@
 # Adminex — Implementation Progress
 
-**Current Phase:** Phase 5 — AI and API Cost Intelligence  
-**Overall Status:** Phase 5 implemented and verified; awaiting user approval to begin Phase 6.
+**Current Phase:** Phase 6 — Centralized User Management  
+**Overall Status:** Phase 6 implemented and verified; awaiting user approval to begin Phase 7.
 
 ---
 
@@ -14,8 +14,8 @@
 | Phase 2 | Application Management System | Completed & Approved | App registry, environments, one-time secret keys, rotation/revocation, lifecycle |
 | Phase 3 | Application Connectivity & SDK | Completed & Approved | `@adminex/sdk`, `/api/v1/ingest/*`, scrubbing, retry/sampling, live dashboard feed |
 | Phase 4 | Monitoring & Observability | Completed & Approved | Active health probes, latency P95/P99, Recharts dashboard, error triage, alert rules |
-| Phase 5 | AI & API Cost Intelligence | Completed (Pending Approval) | AI usage ingestion, estimated vs verified cost analytics, budgets, grounded assistant |
-| Phase 6 | Centralized User Management | Not Started | External app user directory & audit actions |
+| Phase 5 | AI & API Cost Intelligence | Completed & Approved | AI usage ingestion, estimated vs verified cost analytics, budgets, grounded assistant |
+| Phase 6 | Centralized User Management | Completed (Pending Approval) | App-scoped external users, search/pagination, HMAC-signed suspend/reactivate/revoke |
 | Phase 7 | Revenue & Subscription Analytics | Not Started | Stripe / Razorpay webhooks & MRR analytics |
 | Phase 8 | Notifications & Incident Management | Not Started | In-app/email alerts & incident lifecycle |
 | Phase 9 | Security & Audit Management | Not Started | Append-only audit trails & login history |
@@ -25,12 +25,11 @@
 
 ---
 
-## Phase 5 Deliverables Completed
-- [x] `AiUsageRecord` and `AiBudget` MongoDB schemas with 90-day retention TTL and workspace/app indexes.
-- [x] `ai:read` and `ai:manage` RBAC permissions.
-- [x] `@adminex/sdk` `trackAiUsage(...)` method + `POST /api/v1/ingest/ai-usage` and `/ingest/batch` support.
-- [x] Reference pricing table (`aiPricing.ts`) for OpenAI, Google Gemini, Anthropic, and Groq, clearly distinguishing `estimated`, `app_reported`, and `provider_verified` costs.
-- [x] AI cost analytics API (`GET /api/v1/workspaces/:workspaceId/ai/analytics`) and month-to-date budget evaluation (`workspace`, `application`, `provider` scopes).
-- [x] Grounded AI Operational Assistant (`POST /api/v1/workspaces/:workspaceId/ai/assistant`) answering real workspace queries with metric citations while blocking destructive requests.
-- [x] `AiIntelligencePage` with Recharts daily spend chart, breakdown tables, budget progress manager, and interactive AI assistant panel.
-- [x] Automated SDK (`4/4`) and backend (`12/12`) tests, typecheck, lint, and production builds passing.
+## Phase 6 Deliverables Completed
+- [x] `ExternalAppUser` and `ExternalUserAction` collections strictly separated from Adminex `users`, enforcing app-scoped uniqueness `{ applicationId, externalUserId }`.
+- [x] `app_user:read` and `app_user:manage` RBAC permissions.
+- [x] `@adminex/sdk` `identifyUser(...)` and `POST /api/v1/ingest/users` upsert endpoint with automatic sensitive metadata scrubbing.
+- [x] Application Management Webhook integration (`PATCH /applications/:applicationId/management`) generating one-time `whsec_*` HMAC-SHA256 signing secrets.
+- [x] Centralized `/app-users` API supporting search, filtering, pagination, user activity/metadata inspection, and audited HMAC-signed `suspend`, `reactivate`, and `revoke_sessions` actions.
+- [x] Frontend `ConnectedAppUsersPanel` inside `Users & Access`, user inspection modal, and Management Webhook settings inside `ApplicationDetailPage`.
+- [x] Phase 6 integration tests (`13/13` backend tests + `4/4` SDK tests passing), typecheck, lint, and production builds passing.

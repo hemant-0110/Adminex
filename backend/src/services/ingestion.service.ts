@@ -12,11 +12,12 @@ import { Application } from "../models/Application.js";
 import { ApplicationCredential } from "../models/ApplicationCredential.js";
 import { ApplicationEnvironment, type EnvironmentName } from "../models/ApplicationEnvironment.js";
 import { ApplicationEvent } from "../models/ApplicationEvent.js";
-import {
-  ApplicationHealthCheck,
-  type HealthReportStatus,
-} from "../models/ApplicationHealthCheck.js";
+import { ApplicationHealthCheck, type HealthReportStatus } from "../models/ApplicationHealthCheck.js";
 import { ErrorEvent, type ErrorSeverity } from "../models/ErrorEvent.js";
+import {
+  ExternalAppUser,
+  type ExternalUserStatus,
+} from "../models/ExternalAppUser.js";
 import type { SdkAuthContext } from "../middleware/sdkAuth.js";
 import { BadRequestError, NotFoundError } from "../utils/AppError.js";
 import { scrubSensitiveData } from "../utils/scrubber.js";
@@ -66,6 +67,16 @@ export interface AiUsageIngestInput {
   status?: AiRequestStatus;
   latencyMs?: number | null;
   timestamp?: string;
+}
+
+export interface ExternalUserSyncInput {
+  externalUserId: string;
+  displayName: string;
+  email?: string | null;
+  status?: ExternalUserStatus;
+  metadata?: Record<string, unknown>;
+  registeredAt?: string;
+  lastActivityAt?: string;
 }
 
 function parseTimestamp(value?: string): Date {
@@ -250,6 +261,46 @@ export async function recordAiUsage(ctx: SdkAuthContext, records: AiUsageIngestI
   const inserted = await AiUsageRecord.insertMany(docs);
   await touchApplicationActivity(ctx);
   return { accepted: inserted.length };
+}
+
+export async function syncExternalUsers(
+  ctx: SdkAuthContext,
+  users: ExternalUserSyncInput[]
+) {
+  if (users.length === 0) return { synced: 0 };
+
+  for (const item of users) {
+    const extId = item.externalUserId.trim();
+    const updateDoc: Record<string, unknown> = {
+      workspaceId: ctx.workspaceId,
+      applicationId: ctx.application._id,
+      environment: ctx.environment.name,
+      displayName: item.displayName.trim(),
+      email: item.email ? item.email.trim().toLowerCase() : null,
+      lastActivityAt: item.lastActivityAt ? parseTimestamp(item.lastActivityAt) : new Date(),
+    };
+    if (item.status) {
+      updateDoc.status = item.status;
+    }
+    if (item.metadata !== undefined) {
+      updateDoc.metadata = scrubSensitiveData(item.metadata);
+    }
+
+    await ExternalAppUser.findOneAndUpdate(
+      { applicationId: ctx.application._id, externalUserId: extId },
+      {
+        $set: updateDoc,
+        $setOnInsert: {
+          registeredAt: item.registeredAt ? parseTimestamp(item.registeredAt) : new Date(),
+          ...(item.status ? {} : { status: "active" }),
+        },
+      },
+      { upsert: true, new: true }
+    );
+  }
+
+  await touchApplicationActivity(ctx);
+  return { synced: users.length };
 }
 
 export async function recordBatch(

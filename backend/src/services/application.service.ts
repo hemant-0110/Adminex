@@ -334,6 +334,10 @@ export async function getApplicationDetail(
       },
       archivedAt: app.archivedAt,
       lastActivityAt: app.lastActivityAt,
+      managementIntegration: {
+        configured: Boolean(app.managementWebhookUrl),
+        webhookUrl: app.managementWebhookUrl,
+      },
       createdAt: app.createdAt,
       updatedAt: app.updatedAt,
     },
@@ -683,4 +687,56 @@ export async function revokeEnvironmentCredential(
   });
 
   return serializeCredentialMetadata(cred);
+}
+
+export async function updateApplicationManagementConfig(
+  workspace: WorkspaceDocument,
+  applicationId: string,
+  actorId: string,
+  actorName: string,
+  input: {
+    managementWebhookUrl: string | null;
+    rotateSecret?: boolean;
+  }
+) {
+  if (!mongoose.Types.ObjectId.isValid(applicationId)) {
+    throw new BadRequestError("Invalid application ID");
+  }
+  const app = await Application.findOne({ _id: applicationId, workspaceId: workspace._id }).select(
+    "+managementSigningSecret"
+  );
+  if (!app) {
+    throw new NotFoundError("Application not found in this workspace");
+  }
+
+  app.managementWebhookUrl = input.managementWebhookUrl;
+  let newSigningSecret: string | null = null;
+
+  if (input.managementWebhookUrl && (!app.managementSigningSecret || input.rotateSecret)) {
+    newSigningSecret = `whsec_${generateRandomToken(24)}`;
+    app.managementSigningSecret = newSigningSecret;
+  }
+
+  if (!input.managementWebhookUrl) {
+    app.managementSigningSecret = null;
+  }
+
+  await app.save();
+
+  await WorkspaceActivity.create({
+    workspaceId: workspace._id,
+    actorId,
+    actorName,
+    action: "application.management_updated",
+    summary: input.managementWebhookUrl
+      ? `Configured management webhook for "${app.name}"`
+      : `Disabled management webhook for "${app.name}"`,
+    metadata: { applicationId: app._id.toString() },
+  });
+
+  return {
+    configured: Boolean(app.managementWebhookUrl),
+    webhookUrl: app.managementWebhookUrl,
+    ...(newSigningSecret ? { signingSecret: newSigningSecret } : {}),
+  };
 }

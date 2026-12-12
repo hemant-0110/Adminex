@@ -61,6 +61,11 @@ const deleteApplicationSchema = z.object({
   confirmName: z.string().trim().min(1, "Confirmation name is required"),
 });
 
+const updateManagementSchema = z.object({
+  managementWebhookUrl: optionalUrlSchema.transform((v) => v ?? null),
+  rotateSecret: z.boolean().optional(),
+});
+
 function getParam(req: Request, key: string): string {
   const val = req.params[key];
   return Array.isArray(val) ? (val[0] ?? "") : (val ?? "");
@@ -235,4 +240,16 @@ export async function getApplicationTelemetry(req: Request, res: Response): Prom
     envParse.success ? envParse.data : undefined
   );
   sendSuccess(res, req, telemetry);
+}
+
+export async function updateApplicationManagement(req: Request, res: Response): Promise<void> {
+  const input = updateManagementSchema.parse(req.body);
+  const config = await applicationService.updateApplicationManagementConfig(
+    req.workspace!,
+    getParam(req, "applicationId"),
+    req.auth!.userId,
+    req.auth!.name,
+    input
+  );
+  sendSuccess(res, req, { managementIntegration: config });
 }

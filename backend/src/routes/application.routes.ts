@@ -84,4 +84,10 @@ router.get(
   asyncHandler(applicationController.getApplicationTelemetry)
 );
 
+router.patch(
+  "/:applicationId/management",
+  requireWorkspacePermission("credential:manage"),
+  asyncHandler(applicationController.updateApplicationManagement)
+);
+
 export default router;

@@ -61,8 +61,12 @@
 18. **`aiBudgets`**
     - `_id`, `workspaceId` (indexed), `name`, `scope` (`workspace` | `application` | `provider`), `applicationId`, `provider`, `monthlyLimitUsd`, `warningThresholdPct`, `enabled`, `createdBy`, `createdAt`, `updatedAt`.
 
-### Phase 6 — Centralized External User Management (Upcoming)
-19. **`externalAppUsers`** (strictly separate from `users`: `workspaceId`, `applicationId`, `externalUserId`, `email`, `displayName`, `status`, `metadata`, `lastSeenAt` — compound unique index `{ applicationId: 1, externalUserId: 1 }`)
+### Phase 6 — Centralized External User Management Collections
+19. **`externalAppUsers`** (strictly separate from Adminex platform `users`)
+    - `_id`, `workspaceId` (indexed), `applicationId` (indexed), `environment`, `externalUserId`, `displayName`, `email`, `status` (`active` | `suspended` | `pending` | `disabled`), `metadata` (scrubbed), `registeredAt`, `lastActivityAt`, `sessionsRevokedAt`, `createdAt`, `updatedAt`.
+    - Compound unique index `{ applicationId: 1, externalUserId: 1 }`; query index `{ workspaceId: 1, status: 1, lastActivityAt: -1 }`.
+20. **`externalUserActions`**
+    - `_id`, `workspaceId` (indexed), `applicationId` (indexed), `externalAppUserId` (indexed), `externalUserId`, `actorId`, `actorName`, `action` (`suspend` | `reactivate` | `revoke_sessions`), `reason`, `webhookStatus`, `createdAt`.
 
 ### Phase 7 — Revenue & Subscriptions (Connected Apps)
 16. **`revenueEvents`** (`workspaceId`, `applicationId`, `provider`, `externalEventId` unique per provider for webhook idempotency, `amount`, `currency`, `verificationLevel`: `'app_reported'` | `'provider_confirmed'` | `'estimated'`)

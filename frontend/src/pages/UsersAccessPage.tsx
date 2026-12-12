@@ -13,6 +13,7 @@ import { Badge } from "../components/ui/Badge";
 import { Button } from "../components/ui/Button";
 import { Card, CardBody, CardHeader } from "../components/ui/Card";
 import { StatePanel } from "../components/ui/StatePanel";
+import { ConnectedAppUsersPanel } from "../components/users/ConnectedAppUsersPanel";
 import { useAuth } from "../context/AuthContext";
 import { ApiClientError } from "../services/apiClient";
 import {
@@ -34,6 +35,7 @@ export function UsersAccessPage() {
   const canUpdateRole = hasPermission("member:update_role");
   const canRemoveMember = hasPermission("member:remove");
 
+  const [activeTab, setActiveTab] = useState<"app_users" | "workspace_team">("app_users");
   const [inviteOpen, setInviteOpen] = useState(false);
   const [inviteEmail, setInviteEmail] = useState("");
   const [inviteRole, setInviteRole] = useState<Exclude<WorkspaceRole, "owner">>("member");
@@ -149,13 +151,43 @@ export function UsersAccessPage() {
           </p>
         </div>
 
-        {canInvite ? (
-          <Button variant="primary" size="sm" onClick={() => setInviteOpen(true)}>
-            <UserPlus className="h-3.5 w-3.5" />
-            <span>Invite Member</span>
-          </Button>
-        ) : null}
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="flex items-center rounded-md border border-slate-200 bg-white p-0.5 dark:border-[#233a63] dark:bg-[#0b162c]">
+            <button
+              type="button"
+              onClick={() => setActiveTab("app_users")}
+              className={`cursor-pointer rounded px-3 py-1.5 text-xs font-medium ${
+                activeTab === "app_users"
+                  ? "bg-[#2563eb] text-white"
+                  : "text-slate-600 dark:text-slate-400"
+              }`}
+            >
+              Connected App Users
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab("workspace_team")}
+              className={`cursor-pointer rounded px-3 py-1.5 text-xs font-medium ${
+                activeTab === "workspace_team"
+                  ? "bg-[#2563eb] text-white"
+                  : "text-slate-600 dark:text-slate-400"
+              }`}
+            >
+              Workspace Team
+            </button>
+          </div>
+
+          {activeTab === "workspace_team" && canInvite ? (
+            <Button variant="primary" size="sm" onClick={() => setInviteOpen(true)}>
+              <UserPlus className="h-3.5 w-3.5" />
+              <span>Invite Member</span>
+            </Button>
+          ) : null}
+        </div>
       </div>
+
+      {activeTab === "app_users" ? <ConnectedAppUsersPanel /> : (
+        <>
 
       {feedback ? (
         <div
@@ -445,6 +477,8 @@ export function UsersAccessPage() {
           </div>
         </div>
       ) : null}
+        </>
+      )}
     </div>
   );
 }

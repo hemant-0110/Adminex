@@ -244,7 +244,12 @@ export interface CreateApplicationResult {
 }
 
 export interface ApplicationDetailData {
-  application: Omit<ApplicationSummary, "environments" | "activeCredentialCount">;
+  application: Omit<ApplicationSummary, "environments" | "activeCredentialCount"> & {
+    managementIntegration?: {
+      configured: boolean;
+      webhookUrl: string | null;
+    };
+  };
   environments: ApplicationEnvironmentInfo[];
   credentials: ApplicationCredentialMetadata[];
   monitoringSummary: {
@@ -496,4 +501,58 @@ export interface AiAssistantReply {
   actionBlocked: boolean;
   providerMode: "grounded_deterministic";
   citations: Array<{ label: string; value: string }>;
+}
+
+export type ExternalUserStatus = "active" | "suspended" | "pending" | "disabled";
+
+export interface ExternalAppUserInfo {
+  id: string;
+  applicationId: string;
+  applicationName: string;
+  publicAppId: string;
+  managementConfigured: boolean;
+  environment: EnvironmentName;
+  externalUserId: string;
+  displayName: string;
+  email: string | null;
+  status: ExternalUserStatus;
+  registeredAt: string;
+  lastActivityAt: string | null;
+  sessionsRevokedAt: string | null;
+}
+
+export interface ExternalAppUsersListData {
+  users: ExternalAppUserInfo[];
+  pagination: {
+    page: number;
+    limit: number;
+    total: number;
+    totalPages: number;
+  };
+  applications: Array<{
+    id: string;
+    name: string;
+    managementConfigured: boolean;
+  }>;
+}
+
+export interface ExternalAppUserDetailData {
+  user: ExternalAppUserInfo & {
+    metadata: Record<string, unknown>;
+  };
+  recentEvents: Array<{
+    id: string;
+    name: string;
+    properties: Record<string, unknown>;
+    environment: EnvironmentName;
+    recordedAt: string;
+  }>;
+  adminActions: Array<{
+    id: string;
+    action: "suspend" | "reactivate" | "revoke_sessions";
+    actorName: string;
+    reason: string | null;
+    webhookStatus: number;
+    createdAt: string;
+  }>;
 }

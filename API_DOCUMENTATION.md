@@ -104,6 +104,7 @@ Mounted at `/api/v1/workspaces/:workspaceId/applications`. Every route enforces 
 | `POST` | `/:applicationId/credentials/:credentialId/rotate` | `credential:manage` | Revoke existing key and issue replacement secret **once** |
 | `POST` | `/:applicationId/credentials/:credentialId/revoke` | `credential:manage` | Permanently revoke an active API key |
 | `GET` | `/:applicationId/telemetry` | `application:read` | Fetch ingested health reports, events, grouped errors & API metrics (`?environment=`) |
+| `PATCH` | `/:applicationId/management` | `credential:manage` | Configure HMAC-signed external user management webhook (`{ managementWebhookUrl, rotateSecret? }`) |
 
 ---
 
@@ -120,6 +121,7 @@ Mounted at `/api/v1/ingest`. Authenticated via application secret API key (`X-Ad
 | `POST` | `/api/v1/ingest/errors` | App API Key | Ingest single error or `{ errors: [...] }` batch (auto-grouped by fingerprint) |
 | `POST` | `/api/v1/ingest/metrics` | App API Key | Ingest API metric or `{ metrics: [...] }` batch |
 | `POST` | `/api/v1/ingest/ai-usage` | App API Key | Ingest AI model/token/cost record or `{ records: [...] }` batch |
+| `POST` | `/api/v1/ingest/users` | App API Key | Sync connected application user profiles (`{ externalUserId, displayName, email?, status?, metadata? }`) |
 | `POST` | `/api/v1/ingest/batch` | App API Key | Combined batch ingestion (`{ health?, events?, errors?, metrics?, aiUsage? }`) |
 
 ---
@@ -152,8 +154,22 @@ Mounted at `/api/v1/workspaces/:workspaceId/ai`. Protected by `requireAuth`, `re
 
 ---
 
-## 9. Upcoming Namespaces (Phases 6–11)
-- `/api/v1/app-users` *(Phase 6)*
+## 9. Centralized External User Management Endpoints (Phase 6)
+
+Mounted at `/api/v1/workspaces/:workspaceId/app-users`. Protected by `requireAuth`, `requireWorkspaceMember`, and `app_user:read` / `app_user:manage`.
+
+| Method | Path | Permission | Description |
+| --- | --- | --- | --- |
+| `GET` | `/` | `app_user:read` | Paginated, searchable, filterable list of external connected app users (`?page=&limit=&applicationId=&status=&search=`) |
+| `GET` | `/:appUserId` | `app_user:read` | User profile, scrubbed metadata, attributed events & admin action audit trail |
+| `POST` | `/:appUserId/suspend` | `app_user:manage` | Dispatch signed `suspend` action to app management webhook & update status |
+| `POST` | `/:appUserId/reactivate` | `app_user:manage` | Dispatch signed `reactivate` action to app management webhook & update status |
+| `POST` | `/:appUserId/revoke-sessions` | `app_user:manage` | Dispatch signed `revoke_sessions` action to app management webhook |
+
+---
+
+## 10. Upcoming Namespaces (Phases 7–11)
+- `/api/v1/revenue` *(Phase 7)*
 - `/api/v1/ai-usage` *(Phase 5)*
 - `/api/v1/app-users` *(Phase 6)*
 - `/api/v1/revenue` *(Phase 7)*

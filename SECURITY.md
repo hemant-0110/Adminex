@@ -18,6 +18,7 @@
 - **Multi-Tenant Isolation & RBAC:** `requireWorkspaceMember` validates workspace membership server-side and `requireWorkspacePermission` enforces `owner`, `admin`, `member`, and `viewer` permissions across workspaces and applications.
 - **Application Credential Protection (Phase 2):** Secret API keys (`sk_dev_*`, `sk_stg_*`, `sk_prd_*`) are displayed only once at generation/rotation and stored exclusively as SHA-256 hashes (`secretHash` with `select: false`) alongside safe `keyPrefix` + `lastFour` metadata.
 - **SDK & Ingestion Data Hygiene (Phase 3):** `requireSdkAuth` verifies active credentials and rejects mismatched application IDs or environment claims (`403`). Sensitive keys (`password`, `token`, `secret`, `apiKey`, `authorization`, `cookie`, `ssn`, `cardNumber`) are scrubbed both inside `@adminex/sdk` prior to transport and again server-side before persistence.
+- **External User Management Isolation (Phase 6):** Connected application end-users are stored in `externalAppUsers` completely isolated from Adminex `users`, keyed by `(applicationId, externalUserId)` without cross-application email merging. Remote administrative actions (`suspend`, `reactivate`, `revoke_sessions`) require explicit per-application webhook configuration, `app_user:manage` RBAC authorization, `HMAC-SHA256` payload signing (`X-Adminex-Signature`), and immutable `ExternalUserAction` audit records.
 
 ---
 

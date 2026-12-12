@@ -2,6 +2,14 @@
 
 All notable changes to Adminex will be documented in this file.
 
+## [0.7.0] - 2026-12-13 (Phase 6 — Centralized User Management)
+### Added
+- **App-Scoped External User Directory:** Added `ExternalAppUser` and `ExternalUserAction` schemas strictly separated from Adminex `users`, keyed uniquely by `(applicationId, externalUserId)`.
+- **SDK & Ingestion Support:** Added `adminex.identifyUser(...)` to `@adminex/sdk` and `POST /api/v1/ingest/users` endpoint with automatic sensitive metadata scrubbing.
+- **HMAC-Signed Management Actions:** Added `PATCH /applications/:id/management` to configure per-application management webhooks with one-time `whsec_*` signing secrets, and `POST /app-users/:id/{suspend,reactivate,revoke-sessions}` executing signed requests and recording `ExternalUserAction` audit trails.
+- **Frontend Console:** Added `ConnectedAppUsersPanel` (search, app/status filters, pagination, metadata & activity inspection modal, audited admin actions) in `UsersAccessPage` and webhook configuration in `ApplicationDetailPage`.
+- **Tests:** Added `backend/tests/phase6.app-users.test.ts` verifying cross-app identity isolation, scrubbed metadata, signed webhook verification, and viewer RBAC enforcement.
+
 ## [0.6.0] - 2026-12-13 (Phase 5 — AI & API Cost Intelligence)
 ### Added
 - **AI Usage Ingestion & Pricing:** Added `AiUsageRecord` model, `aiPricing.ts` reference estimator (OpenAI, Google Gemini, Anthropic, Groq), `@adminex/sdk` `trackAiUsage()`, and `/api/v1/ingest/ai-usage` endpoint.

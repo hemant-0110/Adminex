@@ -3,6 +3,7 @@ import type {
   AdminexConfig,
   AiUsageInput,
   ApiMetricInput,
+  AppUserIdentifyInput,
   ErrorContextOptions,
   EventContextOptions,
   FlushResult,
@@ -166,6 +167,27 @@ export class Adminex {
     });
 
     this.triggerFlushIfFull();
+  }
+
+  public identifyUser(user: AppUserIdentifyInput): Promise<boolean> {
+    if (!this.enabled || !user.externalUserId?.trim()) return Promise.resolve(false);
+
+    const payload = {
+      externalUserId: user.externalUserId.trim(),
+      displayName: user.displayName.trim(),
+      ...(user.email !== undefined ? { email: user.email } : {}),
+      ...(user.status ? { status: user.status } : {}),
+      metadata: scrubRecord(user.metadata),
+      ...(user.registeredAt ? { registeredAt: user.registeredAt } : {}),
+      lastActivityAt: user.lastActivityAt ?? new Date().toISOString(),
+    };
+
+    return this.sendWithRetry("/ingest/users", "POST", payload)
+      .then(() => true)
+      .catch((err) => {
+        this.handleInternalError(err);
+        return false;
+      });
   }
 
   public expressMiddleware() {

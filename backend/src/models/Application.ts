@@ -24,6 +24,8 @@ export interface ApplicationDocument extends Document {
   version: string;
   status: ApplicationStatus;
   ownerId: mongoose.Types.ObjectId;
+  managementWebhookUrl: string | null;
+  managementSigningSecret: string | null;
   archivedAt: Date | null;
   lastActivityAt: Date | null;
   createdAt: Date;
@@ -99,6 +101,16 @@ const applicationSchema = new Schema<ApplicationDocument>(
       type: Schema.Types.ObjectId,
       ref: "User",
       required: true,
+    },
+    managementWebhookUrl: {
+      type: String,
+      default: null,
+      trim: true,
+    },
+    managementSigningSecret: {
+      type: String,
+      default: null,
+      select: false,
     },
     archivedAt: {
       type: Date,

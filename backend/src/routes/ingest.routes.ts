@@ -16,6 +16,7 @@ router.post("/events", asyncHandler(ingestController.ingestEvents));
 router.post("/errors", asyncHandler(ingestController.ingestErrors));
 router.post("/metrics", asyncHandler(ingestController.ingestMetrics));
 router.post("/ai-usage", asyncHandler(ingestController.ingestAiUsage));
+router.post("/users", asyncHandler(ingestController.ingestUsers));
 router.post("/batch", asyncHandler(ingestController.ingestBatch));
 
 export default router;
