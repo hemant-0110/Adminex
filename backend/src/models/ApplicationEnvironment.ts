@@ -1,6 +1,7 @@
 import mongoose, { type Document, Schema } from "mongoose";
 
 export type EnvironmentName = "development" | "staging" | "production";
+export type EnvironmentHealthState = "unknown" | "healthy" | "degraded" | "unhealthy";
 
 export interface ApplicationEnvironmentDocument extends Document {
   _id: mongoose.Types.ObjectId;
@@ -10,6 +11,13 @@ export interface ApplicationEnvironmentDocument extends Document {
   healthCheckUrl: string | null;
   healthCheckIntervalSec: number;
   allowedOrigins: string[];
+  healthStatus: EnvironmentHealthState;
+  consecutiveFailures: number;
+  lastCheckedAt: Date | null;
+  lastSuccessAt: Date | null;
+  lastStatusCode: number | null;
+  lastLatencyMs: number | null;
+  lastError: string | null;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -47,6 +55,36 @@ const applicationEnvironmentSchema = new Schema<ApplicationEnvironmentDocument>(
     allowedOrigins: {
       type: [String],
       default: [],
+    },
+    healthStatus: {
+      type: String,
+      enum: ["unknown", "healthy", "degraded", "unhealthy"],
+      default: "unknown",
+    },
+    consecutiveFailures: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+    lastCheckedAt: {
+      type: Date,
+      default: null,
+    },
+    lastSuccessAt: {
+      type: Date,
+      default: null,
+    },
+    lastStatusCode: {
+      type: Number,
+      default: null,
+    },
+    lastLatencyMs: {
+      type: Number,
+      default: null,
+    },
+    lastError: {
+      type: String,
+      default: null,
     },
   },
   {

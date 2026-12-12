@@ -1,7 +1,7 @@
 # Adminex — Implementation Progress
 
-**Current Phase:** Phase 3 — Application Connectivity and Developer SDK  
-**Overall Status:** Phase 3 implemented and verified; awaiting user approval to begin Phase 4.
+**Current Phase:** Phase 4 — Monitoring and Observability  
+**Overall Status:** Phase 4 implemented and verified; awaiting user approval to begin Phase 5.
 
 ---
 
@@ -12,8 +12,8 @@
 | Phase 0 | Repository Audit & Initialization | Completed & Approved | Structure, design system, docs, health API, and shell verified |
 | Phase 1 | Adminex Core Platform | Completed & Approved | Auth, sessions, multi-tenant workspaces, RBAC, Users & Access, Settings, Overview |
 | Phase 2 | Application Management System | Completed & Approved | App registry, environments, one-time secret keys, rotation/revocation, lifecycle |
-| Phase 3 | Application Connectivity & SDK | Completed (Pending Approval) | `@adminex/sdk`, `/api/v1/ingest/*`, scrubbing, retry/sampling, live dashboard feed |
-| Phase 4 | Monitoring & Observability | Not Started | Active health checks, latency percentiles, alert rules |
+| Phase 3 | Application Connectivity & SDK | Completed & Approved | `@adminex/sdk`, `/api/v1/ingest/*`, scrubbing, retry/sampling, live dashboard feed |
+| Phase 4 | Monitoring & Observability | Completed (Pending Approval) | Active health probes, latency P95/P99, Recharts dashboard, error triage, alert rules |
 | Phase 5 | AI & API Cost Intelligence | Not Started | AI usage tracking, budgets, operational assistant |
 | Phase 6 | Centralized User Management | Not Started | External app user directory & audit actions |
 | Phase 7 | Revenue & Subscription Analytics | Not Started | Stripe / Razorpay webhooks & MRR analytics |
@@ -25,11 +25,10 @@
 
 ---
 
-## Phase 3 Deliverables Completed
-- [x] Telemetry Mongoose models (`ApplicationHealthCheck`, `ApplicationEvent`, `ErrorEvent`, `ApiMetric`) with 30-day TTL indexes and error fingerprint grouping.
-- [x] App-Key authentication middleware (`requireSdkAuth`) validating hashed API keys, active app status, and environment scoping (`X-Adminex-App-Id`, `X-Adminex-Api-Key`, `X-Adminex-Environment`).
-- [x] Public ingestion REST API (`/api/v1/ingest/metadata`, `/stats`, `/health`, `/events`, `/errors`, `/metrics`, `/batch`) with rate limiting and server-side sensitive data scrubbing.
-- [x] Dashboard telemetry query endpoint (`GET /api/v1/workspaces/:workspaceId/applications/:applicationId/telemetry`).
-- [x] Standalone `@adminex/sdk` TypeScript package (`sdk/`) with async batching, sampling, exponential backoff retries, sensitive key scrubbing, Express middleware, and zero runtime dependencies.
-- [x] Frontend `ApplicationDetailPage` wired to real ingested events, grouped errors, API metrics, health status, and SDK setup snippet; `OverviewPage` wired to live SDK-connected app count.
-- [x] Integration guide (`docs/SDK_INTEGRATION_GUIDE.md`) and full test verification (`sdk`: 3/3 passing, `backend`: 9/9 passing, `typecheck`, `lint`, and `build` passing).
+## Phase 4 Deliverables Completed
+- [x] Active health probe runner (`healthProbe.service.ts`) tracking availability, HTTP status codes, latency, consecutive failures, and recovery transitions (`health.failed` / `health.recovered`).
+- [x] Monitoring aggregation service (`monitoring.service.ts`) calculating uptime %, 5xx error rates, slow requests (`>500ms`), Avg/P95/P99 latencies, time-series buckets (`1h`, `24h`, `7d`), and endpoint breakdowns.
+- [x] Error resolution workflow (`open` -> `acknowledged` -> `resolved`) with server-side RBAC (`monitoring:manage`).
+- [x] Configurable threshold alerting (`AlertRule`, `AlertEvent`) for `downtime`, `error_rate`, `high_latency`, and `traffic_spike`.
+- [x] `MonitoringPage` featuring Recharts visualizations (`AreaChart` & `LineChart`), environment probe controls, endpoint performance table, error triage with stack traces, and alert rule management.
+- [x] Phase 4 automated tests simulating service outage, consecutive failure alert triggering, recovery detection, P95/P99 aggregation, and viewer RBAC boundaries (all 11 backend tests + 3 SDK tests passing).

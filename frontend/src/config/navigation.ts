@@ -74,7 +74,7 @@ export const WORKSPACE_MODULES: WorkspaceModule[] = [
     path: "/monitoring",
     icon: Activity,
     phase: 4,
-    implemented: false,
+    implemented: true,
     description:
       "Real-time uptime checks, API throughput, P95/P99 latency distributions, and grouped error tracking.",
     plannedFeatures: [

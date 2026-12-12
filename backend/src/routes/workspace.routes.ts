@@ -1,6 +1,7 @@
 import { Router } from "express";
 import * as workspaceController from "../controllers/workspace.controller.js";
 import applicationRoutes from "./application.routes.js";
+import monitoringRoutes from "./monitoring.routes.js";
 import { requireAuth } from "../middleware/auth.js";
 import { requireDatabaseMiddleware } from "../middleware/requireDatabase.js";
 import {
@@ -88,5 +89,6 @@ router.delete(
 );
 
 router.use("/:workspaceId/applications", applicationRoutes);
+router.use("/:workspaceId/monitoring", monitoringRoutes);
 
 export default router;

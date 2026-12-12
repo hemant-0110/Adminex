@@ -15,7 +15,9 @@ export type WorkspacePermission =
   | "application:archive"
   | "application:delete"
   | "credential:read"
-  | "credential:manage";
+  | "credential:manage"
+  | "monitoring:read"
+  | "monitoring:manage";
 
 export const WORKSPACE_ROLE_PERMISSIONS: Record<WorkspaceRole, readonly WorkspacePermission[]> = {
   owner: [
@@ -34,6 +36,8 @@ export const WORKSPACE_ROLE_PERMISSIONS: Record<WorkspaceRole, readonly Workspac
     "application:delete",
     "credential:read",
     "credential:manage",
+    "monitoring:read",
+    "monitoring:manage",
   ],
   admin: [
     "workspace:read",
@@ -50,6 +54,8 @@ export const WORKSPACE_ROLE_PERMISSIONS: Record<WorkspaceRole, readonly Workspac
     "application:delete",
     "credential:read",
     "credential:manage",
+    "monitoring:read",
+    "monitoring:manage",
   ],
   member: [
     "workspace:read",
@@ -59,12 +65,14 @@ export const WORKSPACE_ROLE_PERMISSIONS: Record<WorkspaceRole, readonly Workspac
     "application:create",
     "application:update",
     "credential:read",
+    "monitoring:read",
   ],
   viewer: [
     "workspace:read",
     "member:read",
     "overview:read",
     "application:read",
+    "monitoring:read",
   ],
 };
 

@@ -123,8 +123,23 @@ Mounted at `/api/v1/ingest`. Authenticated via application secret API key (`X-Ad
 
 ---
 
-## 7. Upcoming Namespaces (Phases 4–11)
-- `/api/v1/monitoring` *(Phase 4)*
+## 7. Monitoring & Alerting Endpoints (Phase 4)
+
+Mounted at `/api/v1/workspaces/:workspaceId/monitoring`. Protected by `requireAuth`, `requireWorkspaceMember`, and `monitoring:read` / `monitoring:manage`.
+
+| Method | Path | Permission | Description |
+| --- | --- | --- | --- |
+| `GET` | `/` | `monitoring:read` | Fetch uptime, API metrics, time-series, endpoints, errors & alerts (`?range=1h\|24h\|7d&applicationId=&environment=`) |
+| `PATCH` | `/errors/:errorId` | `monitoring:manage` | Update error group resolution status (`open` \| `acknowledged` \| `resolved`) |
+| `POST` | `/alerts` | `monitoring:manage` | Create alert rule (`downtime` \| `error_rate` \| `high_latency` \| `traffic_spike`) |
+| `PATCH` | `/alerts/:ruleId` | `monitoring:manage` | Enable or pause an alert rule |
+| `DELETE` | `/alerts/:ruleId` | `monitoring:manage` | Delete an alert rule |
+| `POST` | `/probes/:environmentId/run` | `monitoring:manage` | Trigger an immediate active HTTP health probe for an environment |
+
+---
+
+## 8. Upcoming Namespaces (Phases 5–11)
+- `/api/v1/ai-usage` *(Phase 5)*
 - `/api/v1/ai-usage` *(Phase 5)*
 - `/api/v1/app-users` *(Phase 6)*
 - `/api/v1/revenue` *(Phase 7)*

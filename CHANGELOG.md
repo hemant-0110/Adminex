@@ -2,6 +2,14 @@
 
 All notable changes to Adminex will be documented in this file.
 
+## [0.5.0] - 2026-12-13 (Phase 4 — Monitoring & Observability)
+### Added
+- **Active Health Probe Runner:** Implemented `healthProbe.service.ts` with configurable environment intervals, failure/recovery tracking (`consecutiveFailures`, `lastSuccessAt`, `health.failed`, `health.recovered`), and manual "Probe Now" triggers.
+- **Monitoring Aggregations & Error Triage:** Built `monitoring.service.ts` computing uptime %, request throughput, 5xx error rates, slow requests, Avg/P95/P99 latency, time-series buckets (`1h`, `24h`, `7d`), endpoint breakdowns, and error group resolution transitions (`open`, `acknowledged`, `resolved`).
+- **Threshold Alerting:** Added `AlertRule` and `AlertEvent` models with evaluation for `downtime`, `error_rate`, `high_latency`, and `traffic_spike`.
+- **Monitoring Dashboard (`MonitoringPage.tsx`):** Added interactive Recharts `AreaChart` and `LineChart` visualizations, environment probe controls, endpoint performance table, error stack inspection & triage, and alert rule management.
+- **Automated Tests:** Added `backend/tests/phase4.monitoring.test.ts` simulating service outage, consecutive failure alert triggering, recovery detection, and P95/P99 metric aggregation.
+
 ## [0.4.0] - 2026-12-13 (Phase 3 — Application Connectivity & Developer SDK)
 ### Added
 - **Telemetry Models & Ingestion API:** Added `ApplicationHealthCheck`, `ApplicationEvent`, `ErrorEvent` (fingerprint-grouped), and `ApiMetric` collections with 30-day TTL indexes and `/api/v1/ingest/*` endpoints authenticated via `requireSdkAuth` and protected by `ingestRateLimiter`.

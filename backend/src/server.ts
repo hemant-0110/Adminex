@@ -2,9 +2,14 @@ import { createApp } from "./app.js";
 import { connectDatabase, disconnectDatabase } from "./config/database.js";
 import { env } from "./config/env.js";
 import { logger } from "./config/logger.js";
+import {
+  startHealthProbeScheduler,
+  stopHealthProbeScheduler,
+} from "./services/healthProbe.service.js";
 
 async function bootstrap(): Promise<void> {
   await connectDatabase();
+  startHealthProbeScheduler();
 
   const app = createApp();
   const server = app.listen(env.PORT, () => {
@@ -17,6 +22,7 @@ async function bootstrap(): Promise<void> {
 
   const shutdown = async (signal: string) => {
     logger.info(`Received ${signal}; shutting down gracefully`);
+    stopHealthProbeScheduler();
     server.close(async () => {
       await disconnectDatabase();
       process.exit(0);

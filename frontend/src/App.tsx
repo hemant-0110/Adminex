@@ -8,6 +8,7 @@ import { AppShell } from "./layouts/AppShell";
 import { ApplicationDetailPage } from "./pages/ApplicationDetailPage";
 import { ApplicationsPage } from "./pages/ApplicationsPage";
 import { ModulePlaceholderPage } from "./pages/ModulePlaceholderPage";
+import { MonitoringPage } from "./pages/MonitoringPage";
 import { NotFoundPage } from "./pages/NotFoundPage";
 import { OverviewPage } from "./pages/OverviewPage";
 import { SettingsPage } from "./pages/SettingsPage";
@@ -53,6 +54,7 @@ export default function App() {
                   <Route path="/" element={<OverviewPage />} />
                   <Route path="/applications" element={<ApplicationsPage />} />
                   <Route path="/applications/:applicationId" element={<ApplicationDetailPage />} />
+                  <Route path="/monitoring" element={<MonitoringPage />} />
                   <Route path="/users" element={<UsersAccessPage />} />
                   <Route path="/settings" element={<SettingsPage />} />
 

@@ -47,8 +47,13 @@
     - `_id`, `workspaceId` (indexed), `applicationId` (indexed), `environmentId` (indexed), `environment`, `endpoint`, `method`, `statusCode`, `durationMs`, `recordedAt`.
     - Compound index `{ applicationId: 1, recordedAt: -1 }`; 30-day TTL index on `recordedAt`.
 
-### Phase 4 — Monitoring & Alert Rules (Upcoming)
-- **`alertRules`** & aggregated monitoring rollups.
+### Phase 4 — Monitoring, Probe State & Alerting Collections
+14. **`applicationEnvironments` (Extended)**
+    - Added probe tracking fields: `healthStatus` (`unknown` | `healthy` | `degraded` | `unhealthy`), `consecutiveFailures`, `lastCheckedAt`, `lastSuccessAt`, `lastStatusCode`, `lastLatencyMs`, `lastError`.
+15. **`alertRules`**
+    - `_id`, `workspaceId` (indexed), `applicationId`, `environment`, `name`, `metric` (`downtime` | `error_rate` | `high_latency` | `traffic_spike`), `threshold`, `windowMinutes`, `enabled`, `lastTriggeredAt`, `createdBy`, `createdAt`, `updatedAt`.
+16. **`alertEvents`**
+    - `_id`, `workspaceId` (indexed), `ruleId` (indexed), `applicationId` (indexed), `environment`, `metric`, `state` (`triggered` | `resolved`), `observedValue`, `threshold`, `message`, `recordedAt` (30-day TTL index).
 
 ### Phase 5 — AI & API Cost Intelligence
 13. **`aiUsageRecords`** (`workspaceId`, `applicationId`, `provider`, `model`, `inputTokens`, `outputTokens`, `estimatedCostUsd`, `billingSource`: `'estimated'` | `'verified'`, `latencyMs`, `status`, `timestamp`)

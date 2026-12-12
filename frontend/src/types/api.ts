@@ -314,3 +314,110 @@ export interface ApplicationTelemetryData {
     recordedAt: string;
   }>;
 }
+
+export type MonitoringTimeRange = "1h" | "24h" | "7d";
+export type AlertRuleMetric = "downtime" | "error_rate" | "high_latency" | "traffic_spike";
+export type ErrorResolutionStatus = "open" | "acknowledged" | "resolved";
+
+export interface MonitoringOverviewData {
+  range: MonitoringTimeRange;
+  applications: Array<{ id: string; name: string; publicAppId: string }>;
+  summary: {
+    totalRequests: number;
+    clientErrorRequests4xx: number;
+    errorRequests5xx: number;
+    errorRatePct: number;
+    slowRequestsCount: number;
+    avgLatencyMs: number | null;
+    p95LatencyMs: number | null;
+    p99LatencyMs: number | null;
+    uptimePct: number | null;
+    totalHealthChecks: number;
+    openErrorGroupsCount: number;
+    activeAlertRulesCount: number;
+    recentAlertTriggersCount: number;
+  };
+  timeSeries: Array<{
+    label: string;
+    requests: number;
+    errors: number;
+    errorRatePct: number;
+    avgLatencyMs: number;
+    p95LatencyMs: number;
+  }>;
+  endpoints: Array<{
+    method: string;
+    endpoint: string;
+    requests: number;
+    errors: number;
+    errorRatePct: number;
+    avgLatencyMs: number;
+    p95LatencyMs: number;
+  }>;
+  environmentsHealth: Array<{
+    environmentId: string;
+    applicationId: string;
+    applicationName: string;
+    environment: EnvironmentName;
+    healthCheckUrl: string | null;
+    healthCheckIntervalSec: number;
+    healthStatus: "unknown" | "healthy" | "degraded" | "unhealthy";
+    consecutiveFailures: number;
+    lastCheckedAt: string | null;
+    lastSuccessAt: string | null;
+    lastStatusCode: number | null;
+    lastLatencyMs: number | null;
+    lastError: string | null;
+  }>;
+  recentHealthChecks: Array<{
+    id: string;
+    applicationId: string;
+    applicationName: string;
+    environment: EnvironmentName;
+    source: "sdk" | "probe";
+    status: "healthy" | "degraded" | "unhealthy";
+    latencyMs: number | null;
+    recordedAt: string;
+  }>;
+  errors: Array<{
+    id: string;
+    applicationId: string;
+    applicationName: string;
+    environment: EnvironmentName;
+    name: string;
+    message: string;
+    category: string;
+    severity: "low" | "medium" | "high" | "critical";
+    stack: string | null;
+    occurrenceCount: number;
+    resolutionStatus: ErrorResolutionStatus;
+    firstSeenAt: string;
+    lastSeenAt: string;
+  }>;
+  alertRules: Array<{
+    id: string;
+    applicationId: string | null;
+    applicationName: string;
+    environment: EnvironmentName | "all";
+    name: string;
+    metric: AlertRuleMetric;
+    threshold: number;
+    windowMinutes: number;
+    enabled: boolean;
+    lastTriggeredAt: string | null;
+    createdAt: string;
+  }>;
+  recentAlertEvents: Array<{
+    id: string;
+    ruleId: string;
+    applicationId: string;
+    applicationName: string;
+    environment: EnvironmentName;
+    metric: AlertRuleMetric;
+    state: "triggered" | "resolved";
+    observedValue: number;
+    threshold: number;
+    message: string;
+    recordedAt: string;
+  }>;
+}

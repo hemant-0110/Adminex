@@ -180,7 +180,9 @@ export function OverviewPage() {
               </Badge>
             </div>
             <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
-              Apps sending SDK telemetry (active probing arrives in Phase 4).
+              <Link to="/monitoring" className="text-blue-600 hover:underline dark:text-blue-400">
+                View health probes &amp; API metrics
+              </Link>
             </p>
           </CardBody>
         </Card>
