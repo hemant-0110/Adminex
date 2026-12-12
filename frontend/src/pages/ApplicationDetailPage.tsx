@@ -28,6 +28,7 @@ import {
   createEnvironmentCredential,
   deleteApplication,
   fetchApplicationDetail,
+  fetchApplicationTelemetry,
   restoreApplication,
   revokeEnvironmentCredential,
   rotateEnvironmentCredential,
@@ -93,6 +94,15 @@ export function ApplicationDetailPage() {
   }, [detail, selectedEnvId]);
 
   const activeEnv = detail?.environments.find((e) => e.id === selectedEnvId) ?? detail?.environments[0];
+
+  const telemetryQuery = useQuery({
+    queryKey: ["workspace", workspaceId, "application", applicationId, "telemetry", activeEnv?.name],
+    queryFn: () => fetchApplicationTelemetry(workspaceId!, applicationId!, activeEnv?.name),
+    enabled: Boolean(workspaceId && applicationId),
+    refetchInterval: 15_000,
+  });
+  const telemetry = telemetryQuery.data;
+  const [telemetryTab, setTelemetryTab] = useState<"events" | "errors" | "metrics" | "sdk">("events");
 
   useEffect(() => {
     if (detail) {
@@ -552,13 +562,30 @@ export function ApplicationDetailPage() {
             <div className="text-xs font-medium text-slate-500 dark:text-slate-400">
               SDK Connectivity
             </div>
-            <div className="mt-2 text-base font-semibold text-slate-900 dark:text-white">
-              {application.lastActivityAt ? "Connected" : "Awaiting SDK"}
+            <div className="mt-2 flex items-center justify-between">
+              <span className="text-base font-semibold text-slate-900 dark:text-white">
+                {telemetry?.sdkConnected || application.lastActivityAt
+                  ? "Connected"
+                  : "Awaiting SDK"}
+              </span>
+              {telemetry?.latestHealth ? (
+                <Badge
+                  variant={
+                    telemetry.latestHealth.status === "healthy"
+                      ? "success"
+                      : telemetry.latestHealth.status === "degraded"
+                        ? "warning"
+                        : "danger"
+                  }
+                >
+                  {telemetry.latestHealth.status}
+                </Badge>
+              ) : null}
             </div>
             <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
               {application.lastActivityAt
                 ? `Last activity: ${new Date(application.lastActivityAt).toLocaleString()}`
-                : "Telemetry ingestion launches in Phase 3."}
+                : "Send a health report or event via @adminex/sdk."}
             </p>
           </CardBody>
         </Card>
@@ -585,14 +612,22 @@ export function ApplicationDetailPage() {
         <Card>
           <CardBody>
             <div className="text-xs font-medium text-slate-500 dark:text-slate-400">
-              Recent Errors
+              Open Error Groups
             </div>
             <div className="mt-2 flex items-center justify-between">
-              <span className="text-xl font-semibold text-slate-900 dark:text-white">0</span>
-              <Badge variant="neutral">Phase 4</Badge>
+              <span className="text-xl font-semibold text-slate-900 dark:text-white">
+                {telemetry?.summary24h.openErrorGroupsCount ?? 0}
+              </span>
+              <Badge
+                variant={
+                  (telemetry?.summary24h.openErrorGroupsCount ?? 0) > 0 ? "danger" : "neutral"
+                }
+              >
+                {activeEnv?.name ?? "all"}
+              </Badge>
             </div>
             <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-              Error tracking activates in Phase 4.
+              Grouped errors captured via SDK ingestion.
             </p>
           </CardBody>
         </Card>
@@ -600,18 +635,181 @@ export function ApplicationDetailPage() {
         <Card>
           <CardBody>
             <div className="text-xs font-medium text-slate-500 dark:text-slate-400">
-              API Activity (24h)
+              API &amp; Event Activity (24h)
             </div>
             <div className="mt-2 flex items-center justify-between">
-              <span className="text-xl font-semibold text-slate-900 dark:text-white">0</span>
-              <Badge variant="neutral">Phase 3–4</Badge>
+              <span className="text-xl font-semibold text-slate-900 dark:text-white">
+                {telemetry?.summary24h.apiRequestsCount ?? 0} req
+              </span>
+              <Badge variant="accent">
+                {telemetry?.summary24h.eventsCount ?? 0} events
+              </Badge>
             </div>
             <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-              Metrics populate once SDK events arrive.
+              {telemetry?.summary24h.avgLatencyMs !== null &&
+              telemetry?.summary24h.avgLatencyMs !== undefined
+                ? `Avg ${telemetry.summary24h.avgLatencyMs}ms · P95 ${telemetry.summary24h.p95LatencyMs}ms`
+                : "No API metrics recorded in the last 24h."}
             </p>
           </CardBody>
         </Card>
       </div>
+
+      {/* Live Telemetry & SDK Quickstart */}
+      <Card>
+        <CardHeader
+          title={`Live Telemetry (${activeEnv?.name ?? "All Environments"})`}
+          description="Real events, grouped errors, API metrics, and SDK integration snippet."
+          action={
+            <div className="flex items-center gap-1 rounded-md border border-slate-200 bg-slate-50 p-1 dark:border-[#182949] dark:bg-[#060d1b]">
+              {(
+                [
+                  { id: "events", label: `Events (${telemetry?.recentEvents.length ?? 0})` },
+                  { id: "errors", label: `Errors (${telemetry?.recentErrors.length ?? 0})` },
+                  { id: "metrics", label: `Metrics (${telemetry?.recentMetrics.length ?? 0})` },
+                  { id: "sdk", label: "SDK Setup" },
+                ] as const
+              ).map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setTelemetryTab(tab.id)}
+                  className={`cursor-pointer rounded px-2.5 py-1 text-xs font-medium transition-colors ${
+                    telemetryTab === tab.id
+                      ? "bg-[#2563eb] text-white"
+                      : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+          }
+        />
+        <CardBody>
+          {telemetryTab === "sdk" ? (
+            <div className="space-y-3">
+              <p className="text-xs text-slate-600 dark:text-slate-300">
+                Install <code>@adminex/sdk</code> and initialize it with your{" "}
+                <strong>{activeEnv?.name}</strong> API key:
+              </p>
+              <pre className="overflow-x-auto rounded-md border border-slate-200 bg-slate-50 p-3.5 text-xs leading-relaxed text-slate-800 dark:border-[#182949] dark:bg-[#060d1b] dark:text-slate-200">
+{`import Adminex from "@adminex/sdk";
+
+const adminex = new Adminex({
+  appId: "${application.publicAppId}",
+  apiKey: process.env.ADMINEX_API_KEY!,
+  environment: "${activeEnv?.name ?? "production"}",
+  baseUrl: "${window.location.origin}/api/v1"
+});
+
+await adminex.reportHealth({ status: "healthy" });
+adminex.trackEvent("user_registered", { plan: "pro" });
+adminex.captureError(new Error("Example error"));`}
+              </pre>
+            </div>
+          ) : telemetryTab === "events" ? (
+            (telemetry?.recentEvents ?? []).length === 0 ? (
+              <p className="py-4 text-center text-xs text-slate-500 dark:text-slate-400">
+                No custom events ingested yet for this environment.
+              </p>
+            ) : (
+              <div className="divide-y divide-slate-100 dark:divide-[#182949]">
+                {telemetry!.recentEvents.map((ev) => (
+                  <div key={ev.id} className="flex items-start justify-between gap-4 py-2.5 text-xs">
+                    <div>
+                      <div className="font-semibold text-slate-900 dark:text-slate-100">
+                        <code>{ev.name}</code>
+                      </div>
+                      {Object.keys(ev.properties).length > 0 ? (
+                        <div className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
+                          <code>{JSON.stringify(ev.properties)}</code>
+                        </div>
+                      ) : null}
+                    </div>
+                    <span className="shrink-0 text-[11px] text-slate-400">
+                      {new Date(ev.recordedAt).toLocaleString()}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )
+          ) : telemetryTab === "errors" ? (
+            (telemetry?.recentErrors ?? []).length === 0 ? (
+              <p className="py-4 text-center text-xs text-slate-500 dark:text-slate-400">
+                No error events captured yet for this environment.
+              </p>
+            ) : (
+              <div className="divide-y divide-slate-100 dark:divide-[#182949]">
+                {telemetry!.recentErrors.map((err) => (
+                  <div key={err.id} className="flex items-start justify-between gap-4 py-2.5 text-xs">
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2">
+                        <Badge
+                          variant={
+                            err.severity === "critical" || err.severity === "high"
+                              ? "danger"
+                              : "warning"
+                          }
+                        >
+                          {err.severity}
+                        </Badge>
+                        <span className="font-semibold text-slate-900 dark:text-slate-100">
+                          {err.name}: {err.message}
+                        </span>
+                      </div>
+                      <div className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
+                        Category: {err.category} · Occurrences: {err.occurrenceCount} · Status:{" "}
+                        {err.resolutionStatus}
+                      </div>
+                    </div>
+                    <span className="shrink-0 text-[11px] text-slate-400">
+                      {new Date(err.lastSeenAt).toLocaleString()}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )
+          ) : (telemetry?.recentMetrics ?? []).length === 0 ? (
+            <p className="py-4 text-center text-xs text-slate-500 dark:text-slate-400">
+              No API performance metrics recorded yet for this environment.
+            </p>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead className="border-b border-slate-100 text-[11px] text-slate-500 uppercase dark:border-[#182949]">
+                  <tr>
+                    <th className="py-2">Method</th>
+                    <th className="py-2">Endpoint</th>
+                    <th className="py-2">Status</th>
+                    <th className="py-2">Latency</th>
+                    <th className="py-2 text-right">Time</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100 dark:divide-[#182949]">
+                  {telemetry!.recentMetrics.map((m) => (
+                    <tr key={m.id}>
+                      <td className="py-2 font-semibold">{m.method}</td>
+                      <td className="py-2">
+                        <code>{m.endpoint}</code>
+                      </td>
+                      <td className="py-2">
+                        <Badge variant={m.statusCode >= 500 ? "danger" : m.statusCode >= 400 ? "warning" : "success"}>
+                          {m.statusCode}
+                        </Badge>
+                      </td>
+                      <td className="py-2">{m.durationMs} ms</td>
+                      <td className="py-2 text-right text-slate-400">
+                        {new Date(m.recordedAt).toLocaleTimeString()}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </CardBody>
+      </Card>
 
       {/* Environments & Credentials Management */}
       <Card>

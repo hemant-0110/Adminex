@@ -103,11 +103,27 @@ Mounted at `/api/v1/workspaces/:workspaceId/applications`. Every route enforces 
 | `POST` | `/:applicationId/environments/:environmentId/credentials` | `credential:manage` | Generate new environment API key (secret returned **once**) |
 | `POST` | `/:applicationId/credentials/:credentialId/rotate` | `credential:manage` | Revoke existing key and issue replacement secret **once** |
 | `POST` | `/:applicationId/credentials/:credentialId/revoke` | `credential:manage` | Permanently revoke an active API key |
+| `GET` | `/:applicationId/telemetry` | `application:read` | Fetch ingested health reports, events, grouped errors & API metrics (`?environment=`) |
 
 ---
 
-## 6. Upcoming Namespaces (Phases 3–11)
-- `/api/v1/ingest` *(Phase 3)*
+## 6. Public SDK Ingestion API (Phase 3)
+
+Mounted at `/api/v1/ingest`. Authenticated via application secret API key (`X-Adminex-Api-Key: sk_*` or `Authorization: Bearer sk_*`), optional `X-Adminex-App-Id` and `X-Adminex-Environment` verification headers, and protected by `ingestRateLimiter`.
+
+| Method | Path | Auth | Description |
+| --- | --- | --- | --- |
+| `GET` | `/api/v1/ingest/metadata` | App API Key | Retrieve application metadata & active environment |
+| `GET` | `/api/v1/ingest/stats` | App API Key | Retrieve 24h event/request/error counts for this app environment |
+| `POST` | `/api/v1/ingest/health` | App API Key | Report application health (`healthy` \| `degraded` \| `unhealthy`) |
+| `POST` | `/api/v1/ingest/events` | App API Key | Ingest single custom event or `{ events: [...] }` batch |
+| `POST` | `/api/v1/ingest/errors` | App API Key | Ingest single error or `{ errors: [...] }` batch (auto-grouped by fingerprint) |
+| `POST` | `/api/v1/ingest/metrics` | App API Key | Ingest API metric or `{ metrics: [...] }` batch |
+| `POST` | `/api/v1/ingest/batch` | App API Key | Combined batch ingestion (`{ health?, events?, errors?, metrics? }`) |
+
+---
+
+## 7. Upcoming Namespaces (Phases 4–11)
 - `/api/v1/monitoring` *(Phase 4)*
 - `/api/v1/ai-usage` *(Phase 5)*
 - `/api/v1/app-users` *(Phase 6)*

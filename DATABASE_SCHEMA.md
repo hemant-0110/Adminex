@@ -33,11 +33,22 @@
 9. **`applicationCredentials`**
    - `_id`, `workspaceId` (indexed), `applicationId` (indexed), `environmentId` (indexed), `label`, `publicKey` (unique), `secretHash` (unique, `select: false`), `keyPrefix`, `lastFour`, `status` (`active` | `revoked`), `lastUsedAt`, `createdBy`, `revokedAt`, `revokedBy`, `createdAt`, `updatedAt`.
 
-### Phase 3–4 — Telemetry, Monitoring & Errors
-9. **`applicationEvents`** (SDK custom events — TTL indexed by retention tier)
-10. **`applicationHealthChecks`** (uptime probe results, latency, consecutive failures)
-11. **`apiMetrics`** (status codes, duration buckets, endpoint summaries — scrubbed of PII/secrets)
-12. **`errorEvents`** (grouped via `fingerprintHash`, occurrence counts, resolution status)
+### Phase 3 — Telemetry & SDK Ingestion Collections
+10. **`applicationHealthChecks`**
+    - `_id`, `workspaceId` (indexed), `applicationId` (indexed), `environmentId` (indexed), `environment`, `source` (`sdk` | `probe`), `status` (`healthy` | `degraded` | `unhealthy`), `latencyMs`, `uptimeSeconds`, `version`, `checks`, `recordedAt`.
+    - Compound index `{ applicationId: 1, environmentId: 1, recordedAt: -1 }`; 30-day TTL index on `recordedAt`.
+11. **`applicationEvents`**
+    - `_id`, `workspaceId` (indexed), `applicationId` (indexed), `environmentId` (indexed), `environment`, `name`, `externalUserId`, `properties` (scrubbed), `recordedAt`.
+    - Compound index `{ applicationId: 1, recordedAt: -1 }`; 30-day TTL index on `recordedAt`.
+12. **`errorEvents`**
+    - `_id`, `workspaceId` (indexed), `applicationId` (indexed), `environmentId` (indexed), `environment`, `fingerprintHash`, `name`, `message`, `category`, `severity`, `stack`, `context` (scrubbed), `occurrenceCount`, `resolutionStatus`, `firstSeenAt`, `lastSeenAt`.
+    - Grouping index `{ applicationId: 1, environmentId: 1, fingerprintHash: 1, resolutionStatus: 1 }`.
+13. **`apiMetrics`**
+    - `_id`, `workspaceId` (indexed), `applicationId` (indexed), `environmentId` (indexed), `environment`, `endpoint`, `method`, `statusCode`, `durationMs`, `recordedAt`.
+    - Compound index `{ applicationId: 1, recordedAt: -1 }`; 30-day TTL index on `recordedAt`.
+
+### Phase 4 — Monitoring & Alert Rules (Upcoming)
+- **`alertRules`** & aggregated monitoring rollups.
 
 ### Phase 5 — AI & API Cost Intelligence
 13. **`aiUsageRecords`** (`workspaceId`, `applicationId`, `provider`, `model`, `inputTokens`, `outputTokens`, `estimatedCostUsd`, `billingSource`: `'estimated'` | `'verified'`, `latencyMs`, `status`, `timestamp`)

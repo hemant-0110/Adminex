@@ -4,6 +4,7 @@ import type {
   ApplicationEnvironmentInfo,
   ApplicationStatus,
   ApplicationSummary,
+  ApplicationTelemetryData,
   ApplicationType,
   CreateApplicationResult,
   EnvironmentName,
@@ -171,6 +172,18 @@ export async function revokeEnvironmentCredential(
     `/workspaces/${workspaceId}/applications/${applicationId}/credentials/${credentialId}/revoke`
   );
   return payload.data.credential;
+}
+
+export async function fetchApplicationTelemetry(
+  workspaceId: string,
+  applicationId: string,
+  environment?: EnvironmentName
+): Promise<ApplicationTelemetryData> {
+  const qs = environment ? `?environment=${encodeURIComponent(environment)}` : "";
+  const { payload } = await apiGet<ApplicationTelemetryData>(
+    `/workspaces/${workspaceId}/applications/${applicationId}/telemetry${qs}`
+  );
+  return payload.data;
 }
 
 // Keep apiDelete referenced if needed cleanly in future

@@ -9,7 +9,7 @@ export function getHealth(req: Request, res: Response): void {
   sendSuccess(res, req, {
     service: "adminex-api",
     status: database.status === "connected" ? "ok" : "degraded",
-    version: "0.3.0",
+    version: "0.4.0",
     environment: env.NODE_ENV,
     uptimeSeconds: Math.floor(process.uptime()),
     database,
@@ -21,8 +21,8 @@ export function getPlatformMeta(req: Request, res: Response): void {
     product: "Adminex",
     tagline: "Your entire digital ecosystem. One control center.",
     currentPhase: {
-      number: 2,
-      name: "Application Management System",
+      number: 3,
+      name: "Application Connectivity & Developer SDK",
       status: "active",
     },
     capabilities: {
@@ -30,6 +30,7 @@ export function getPlatformMeta(req: Request, res: Response): void {
       workspaces: true,
       rbac: true,
       applications: true,
+      sdkIngestion: true,
       monitoring: false,
       aiIntelligence: false,
       revenue: false,

@@ -1,0 +1,111 @@
+import type { Request, Response } from "express";
+import { z } from "zod";
+import * as ingestionService from "../services/ingestion.service.js";
+import { sendSuccess } from "../utils/apiResponse.js";
+
+const healthSchema = z.object({
+  status: z.enum(["healthy", "degraded", "unhealthy"]).default("healthy"),
+  latencyMs: z.number().min(0).max(600_000).nullable().optional(),
+  uptimeSeconds: z.number().min(0).nullable().optional(),
+  version: z.string().trim().max(32).nullable().optional(),
+  checks: z.record(z.unknown()).optional(),
+  timestamp: z.string().optional(),
+});
+
+const eventItemSchema = z.object({
+  name: z.string().trim().min(1).max(100),
+  externalUserId: z.string().trim().max(120).nullable().optional(),
+  properties: z.record(z.unknown()).optional(),
+  timestamp: z.string().optional(),
+});
+
+const eventsPayloadSchema = z.union([
+  eventItemSchema,
+  z.object({ events: z.array(eventItemSchema).min(1).max(100) }),
+]);
+
+const errorItemSchema = z.object({
+  name: z.string().trim().max(120).optional(),
+  message: z.string().trim().min(1).max(1000),
+  category: z.string().trim().max(80).optional(),
+  severity: z.enum(["low", "medium", "high", "critical"]).optional(),
+  stack: z.string().max(8000).nullable().optional(),
+  context: z.record(z.unknown()).optional(),
+  timestamp: z.string().optional(),
+});
+
+const errorsPayloadSchema = z.union([
+  errorItemSchema,
+  z.object({ errors: z.array(errorItemSchema).min(1).max(50) }),
+]);
+
+const metricItemSchema = z.object({
+  endpoint: z.string().trim().min(1).max(200),
+  method: z.string().trim().min(1).max(12),
+  statusCode: z.number().int().min(100).max(599),
+  durationMs: z.number().min(0).max(600_000),
+  timestamp: z.string().optional(),
+});
+
+const metricsPayloadSchema = z.union([
+  metricItemSchema,
+  z.object({ metrics: z.array(metricItemSchema).min(1).max(100) }),
+]);
+
+const batchSchema = z.object({
+  health: healthSchema.optional(),
+  events: z.array(eventItemSchema).max(100).optional(),
+  errors: z.array(errorItemSchema).max(50).optional(),
+  metrics: z.array(metricItemSchema).max(100).optional(),
+});
+
+export async function getApplicationMetadata(req: Request, res: Response): Promise<void> {
+  const ctx = req.sdkContext!;
+  sendSuccess(res, req, {
+    publicAppId: ctx.application.publicAppId,
+    name: ctx.application.name,
+    type: ctx.application.type,
+    version: ctx.application.version,
+    status: ctx.application.status,
+    environment: ctx.environment.name,
+    lastActivityAt: ctx.application.lastActivityAt,
+  });
+}
+
+export async function getSdkStats(req: Request, res: Response): Promise<void> {
+  const stats = await ingestionService.getSdkAppStats(req.sdkContext!);
+  sendSuccess(res, req, stats);
+}
+
+export async function ingestHealth(req: Request, res: Response): Promise<void> {
+  const input = healthSchema.parse(req.body ?? {});
+  const report = await ingestionService.recordHealthReport(req.sdkContext!, input);
+  sendSuccess(res, req, { report }, 201);
+}
+
+export async function ingestEvents(req: Request, res: Response): Promise<void> {
+  const parsed = eventsPayloadSchema.parse(req.body);
+  const events = "events" in parsed ? parsed.events : [parsed];
+  const result = await ingestionService.recordEvents(req.sdkContext!, events);
+  sendSuccess(res, req, result, 202);
+}
+
+export async function ingestErrors(req: Request, res: Response): Promise<void> {
+  const parsed = errorsPayloadSchema.parse(req.body);
+  const errors = "errors" in parsed ? parsed.errors : [parsed];
+  const result = await ingestionService.recordErrors(req.sdkContext!, errors);
+  sendSuccess(res, req, result, 202);
+}
+
+export async function ingestMetrics(req: Request, res: Response): Promise<void> {
+  const parsed = metricsPayloadSchema.parse(req.body);
+  const metrics = "metrics" in parsed ? parsed.metrics : [parsed];
+  const result = await ingestionService.recordMetrics(req.sdkContext!, metrics);
+  sendSuccess(res, req, result, 202);
+}
+
+export async function ingestBatch(req: Request, res: Response): Promise<void> {
+  const batch = batchSchema.parse(req.body);
+  const result = await ingestionService.recordBatch(req.sdkContext!, batch);
+  sendSuccess(res, req, result, 202);
+}

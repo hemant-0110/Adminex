@@ -28,3 +28,17 @@ export const loginRateLimiter = rateLimit({
     },
   },
 });
+
+export const ingestRateLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  limit: env.isTest ? 1000 : 300,
+  standardHeaders: "draft-7",
+  legacyHeaders: false,
+  message: {
+    success: false,
+    error: {
+      code: "RATE_LIMIT_EXCEEDED",
+      message: "Telemetry ingestion rate limit exceeded. Backoff and retry shortly.",
+    },
+  },
+});

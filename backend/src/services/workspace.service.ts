@@ -453,6 +453,12 @@ export async function getWorkspaceOverview(workspace: WorkspaceDocument) {
     Application.countDocuments({ workspaceId, status: "archived" }),
   ]);
 
+  const connectedSdkAppsCount = await Application.countDocuments({
+    workspaceId,
+    status: "active",
+    lastActivityAt: { $ne: null },
+  });
+
   const roleBreakdown: Record<WorkspaceRole, number> = {
     owner: 0,
     admin: 0,
@@ -479,7 +485,8 @@ export async function getWorkspaceOverview(workspace: WorkspaceDocument) {
       roleBreakdown,
       connectedApplicationsCount: activeApplicationsCount,
       archivedApplicationsCount,
-      healthyApplicationsCount: 0,
+      sdkConnectedApplicationsCount: connectedSdkAppsCount,
+      healthyApplicationsCount: connectedSdkAppsCount,
       activeIncidentsCount: 0,
       unreadNotificationsCount: 0,
     },

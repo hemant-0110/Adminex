@@ -78,4 +78,10 @@ router.post(
   asyncHandler(applicationController.revokeCredential)
 );
 
+router.get(
+  "/:applicationId/telemetry",
+  requireWorkspacePermission("application:read"),
+  asyncHandler(applicationController.getApplicationTelemetry)
+);
+
 export default router;

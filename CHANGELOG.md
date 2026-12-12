@@ -2,6 +2,13 @@
 
 All notable changes to Adminex will be documented in this file.
 
+## [0.4.0] - 2026-12-13 (Phase 3 — Application Connectivity & Developer SDK)
+### Added
+- **Telemetry Models & Ingestion API:** Added `ApplicationHealthCheck`, `ApplicationEvent`, `ErrorEvent` (fingerprint-grouped), and `ApiMetric` collections with 30-day TTL indexes and `/api/v1/ingest/*` endpoints authenticated via `requireSdkAuth` and protected by `ingestRateLimiter`.
+- **Developer SDK (`@adminex/sdk`):** Built zero-dependency TypeScript/ESM package in `sdk/` supporting `reportHealth`, `trackEvent`, `captureError`, `recordMetric`, `expressMiddleware`, `getMetadata`, `flush`, and `shutdown`, with async batching, sampling, exponential backoff retries, and recursive sensitive-field scrubbing.
+- **Live Dashboard Telemetry:** Wired `GET /api/v1/workspaces/:workspaceId/applications/:applicationId/telemetry` and updated `ApplicationDetailPage` and `OverviewPage` to show live SDK connectivity, health status, recent events, grouped errors, API metrics, and an environment-aware SDK setup snippet.
+- **Documentation & Tests:** Added `docs/SDK_INTEGRATION_GUIDE.md`, `sdk/tests/sdk.test.ts` (3/3 passing), and `backend/tests/phase3.sdk-ingest.test.ts` connecting an independent Express test app to Adminex via `@adminex/sdk`.
+
 ## [0.3.0] - 2026-12-13 (Phase 2 — Application Management System)
 ### Added
 - **Application Registry & Models:** Implemented `Application`, `ApplicationEnvironment`, and `ApplicationCredential` schemas with workspace-scoped uniqueness and indexing.

@@ -165,20 +165,22 @@ export function OverviewPage() {
           <CardBody>
             <div className="flex items-center justify-between">
               <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
-                Application Health Summary
+                SDK Connectivity
               </span>
               <Activity className="h-4 w-4 text-blue-500" />
             </div>
             <div className="mt-3 flex items-baseline justify-between">
-              <span className="text-lg font-semibold text-slate-900 dark:text-white">
-                Awaiting Apps
+              <span className="text-2xl font-semibold text-slate-900 dark:text-white">
+                {overviewQuery.isLoading
+                  ? "—"
+                  : (overview?.stats.sdkConnectedApplicationsCount ?? 0)}
               </span>
               <Badge variant={health?.status === "ok" ? "success" : "warning"}>
                 API {health?.status === "ok" ? "Online" : "Checking"}
               </Badge>
             </div>
             <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
-              Health probes & uptime tracking activate in Phase 4.
+              Apps sending SDK telemetry (active probing arrives in Phase 4).
             </p>
           </CardBody>
         </Card>

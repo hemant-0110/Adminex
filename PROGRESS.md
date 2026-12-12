@@ -1,7 +1,7 @@
 # Adminex — Implementation Progress
 
-**Current Phase:** Phase 2 — Application Management System  
-**Overall Status:** Phase 2 implemented and verified; awaiting user approval to begin Phase 3.
+**Current Phase:** Phase 3 — Application Connectivity and Developer SDK  
+**Overall Status:** Phase 3 implemented and verified; awaiting user approval to begin Phase 4.
 
 ---
 
@@ -11,9 +11,9 @@
 | --- | --- | --- | --- |
 | Phase 0 | Repository Audit & Initialization | Completed & Approved | Structure, design system, docs, health API, and shell verified |
 | Phase 1 | Adminex Core Platform | Completed & Approved | Auth, sessions, multi-tenant workspaces, RBAC, Users & Access, Settings, Overview |
-| Phase 2 | Application Management System | Completed (Pending Approval) | App registry, environments, one-time secret keys, rotation/revocation, lifecycle |
-| Phase 3 | Application Connectivity & SDK | Not Started | Ingestion APIs & `@adminex/sdk` |
-| Phase 4 | Monitoring & Observability | Not Started | Health checks, API metrics, error grouping |
+| Phase 2 | Application Management System | Completed & Approved | App registry, environments, one-time secret keys, rotation/revocation, lifecycle |
+| Phase 3 | Application Connectivity & SDK | Completed (Pending Approval) | `@adminex/sdk`, `/api/v1/ingest/*`, scrubbing, retry/sampling, live dashboard feed |
+| Phase 4 | Monitoring & Observability | Not Started | Active health checks, latency percentiles, alert rules |
 | Phase 5 | AI & API Cost Intelligence | Not Started | AI usage tracking, budgets, operational assistant |
 | Phase 6 | Centralized User Management | Not Started | External app user directory & audit actions |
 | Phase 7 | Revenue & Subscription Analytics | Not Started | Stripe / Razorpay webhooks & MRR analytics |
@@ -25,12 +25,11 @@
 
 ---
 
-## Phase 2 Deliverables Completed
-- [x] MongoDB/Mongoose models (`Application`, `ApplicationEnvironment`, `ApplicationCredential`) with workspace isolation & compound unique indexes.
-- [x] Application RBAC permissions (`application:read/create/update/archive/delete`, `credential:read/manage`).
-- [x] Multi-environment isolation (`development`, `staging`, `production`) with separate config (`healthCheckUrl`, `healthCheckIntervalSec`, `allowedOrigins`) and environment-prefixed keys (`pk_dev_/sk_dev_`, `pk_stg_/sk_stg_`, `pk_prd_/sk_prd_`).
-- [x] One-time secret key exposure on creation/rotation; SHA-256 hashing at rest; key rotation and revocation.
-- [x] Full lifecycle endpoints (create, edit, archive, restore, delete with confirmation name verification).
-- [x] Frontend `Applications` directory, `RegisterApplicationModal` with one-time credential save screen, and `ApplicationDetailPage` with environment tabs & credential management.
-- [x] Real registered & archived application counts wired into Workspace Overview.
-- [x] Phase 1 + Phase 2 automated integration test suite (7/7 passing) plus typecheck, lint, and production build checks.
+## Phase 3 Deliverables Completed
+- [x] Telemetry Mongoose models (`ApplicationHealthCheck`, `ApplicationEvent`, `ErrorEvent`, `ApiMetric`) with 30-day TTL indexes and error fingerprint grouping.
+- [x] App-Key authentication middleware (`requireSdkAuth`) validating hashed API keys, active app status, and environment scoping (`X-Adminex-App-Id`, `X-Adminex-Api-Key`, `X-Adminex-Environment`).
+- [x] Public ingestion REST API (`/api/v1/ingest/metadata`, `/stats`, `/health`, `/events`, `/errors`, `/metrics`, `/batch`) with rate limiting and server-side sensitive data scrubbing.
+- [x] Dashboard telemetry query endpoint (`GET /api/v1/workspaces/:workspaceId/applications/:applicationId/telemetry`).
+- [x] Standalone `@adminex/sdk` TypeScript package (`sdk/`) with async batching, sampling, exponential backoff retries, sensitive key scrubbing, Express middleware, and zero runtime dependencies.
+- [x] Frontend `ApplicationDetailPage` wired to real ingested events, grouped errors, API metrics, health status, and SDK setup snippet; `OverviewPage` wired to live SDK-connected app count.
+- [x] Integration guide (`docs/SDK_INTEGRATION_GUIDE.md`) and full test verification (`sdk`: 3/3 passing, `backend`: 9/9 passing, `typecheck`, `lint`, and `build` passing).

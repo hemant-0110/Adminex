@@ -2,6 +2,7 @@ import type { Request, Response } from "express";
 import { z } from "zod";
 import { hasWorkspacePermission, type WorkspaceRole } from "../config/rbac.js";
 import * as applicationService from "../services/application.service.js";
+import * as ingestionService from "../services/ingestion.service.js";
 import { sendSuccess } from "../utils/apiResponse.js";
 
 const appTypeEnum = z.enum([
@@ -224,4 +225,14 @@ export async function revokeCredential(req: Request, res: Response): Promise<voi
     req.auth!.name
   );
   sendSuccess(res, req, { credential });
+}
+
+export async function getApplicationTelemetry(req: Request, res: Response): Promise<void> {
+  const envParse = environmentEnum.safeParse(req.query.environment);
+  const telemetry = await ingestionService.getApplicationTelemetry(
+    req.workspace!._id,
+    getParam(req, "applicationId"),
+    envParse.success ? envParse.data : undefined
+  );
+  sendSuccess(res, req, telemetry);
 }

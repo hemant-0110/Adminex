@@ -142,6 +142,7 @@ export interface WorkspaceOverviewData {
     roleBreakdown: Record<WorkspaceRole, number>;
     connectedApplicationsCount: number;
     archivedApplicationsCount?: number;
+    sdkConnectedApplicationsCount?: number;
     healthyApplicationsCount: number;
     activeIncidentsCount: number;
     unreadNotificationsCount: number;
@@ -252,4 +253,64 @@ export interface ApplicationDetailData {
     apiRequests24h: number;
     availableInPhase: number;
   };
+}
+
+export interface ApplicationTelemetryData {
+  sdkConnected: boolean;
+  lastActivityAt: string | null;
+  latestHealth: {
+    id: string;
+    environment: EnvironmentName;
+    status: "healthy" | "degraded" | "unhealthy";
+    latencyMs: number | null;
+    uptimeSeconds: number | null;
+    version: string | null;
+    checks: Record<string, unknown>;
+    recordedAt: string;
+  } | null;
+  recentHealthChecks: Array<{
+    id: string;
+    environment: EnvironmentName;
+    status: "healthy" | "degraded" | "unhealthy";
+    latencyMs: number | null;
+    recordedAt: string;
+  }>;
+  summary24h: {
+    eventsCount: number;
+    apiRequestsCount: number;
+    serverErrorResponsesCount: number;
+    avgLatencyMs: number | null;
+    p95LatencyMs: number | null;
+    openErrorGroupsCount: number;
+  };
+  recentEvents: Array<{
+    id: string;
+    environment: EnvironmentName;
+    name: string;
+    externalUserId: string | null;
+    properties: Record<string, unknown>;
+    recordedAt: string;
+  }>;
+  recentErrors: Array<{
+    id: string;
+    environment: EnvironmentName;
+    name: string;
+    message: string;
+    category: string;
+    severity: "low" | "medium" | "high" | "critical";
+    occurrenceCount: number;
+    resolutionStatus: "open" | "acknowledged" | "resolved";
+    stack: string | null;
+    firstSeenAt: string;
+    lastSeenAt: string;
+  }>;
+  recentMetrics: Array<{
+    id: string;
+    environment: EnvironmentName;
+    endpoint: string;
+    method: string;
+    statusCode: number;
+    durationMs: number;
+    recordedAt: string;
+  }>;
 }
