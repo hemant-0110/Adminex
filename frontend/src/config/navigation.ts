@@ -104,7 +104,7 @@ export const WORKSPACE_MODULES: WorkspaceModule[] = [
     path: "/revenue",
     icon: DollarSign,
     phase: 7,
-    implemented: false,
+    implemented: true,
     description:
       "Unified revenue, MRR/ARR, subscription lifecycle, and payment failure analytics across Stripe and Razorpay.",
     plannedFeatures: [
@@ -119,7 +119,7 @@ export const WORKSPACE_MODULES: WorkspaceModule[] = [
     path: "/incidents",
     icon: BellRing,
     phase: 8,
-    implemented: false,
+    implemented: true,
     description:
       "Centralized operational alerting and incident response workflow from detection through resolution.",
     plannedFeatures: [

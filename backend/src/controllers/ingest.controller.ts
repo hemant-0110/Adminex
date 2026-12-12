@@ -1,6 +1,7 @@
 import type { Request, Response } from "express";
 import { z } from "zod";
 import * as ingestionService from "../services/ingestion.service.js";
+import * as revenueService from "../services/revenue.service.js";
 import { sendSuccess } from "../utils/apiResponse.js";
 
 const healthSchema = z.object({
@@ -85,6 +86,26 @@ const externalUsersPayloadSchema = z.union([
   z.object({ users: z.array(externalUserItemSchema).min(1).max(100) }),
 ]);
 
+const revenueIngestSchema = z.object({
+  externalEventId: z.string().trim().min(1).max(160),
+  eventType: z.enum([
+    "payment_succeeded",
+    "payment_failed",
+    "subscription_created",
+    "subscription_updated",
+    "subscription_cancelled",
+    "refund",
+  ]),
+  amountCents: z.number().int().min(0),
+  currency: z.string().trim().max(8).optional(),
+  verificationLevel: z.enum(["app_reported", "estimated"]).default("app_reported"),
+  externalCustomerId: z.string().trim().nullable().optional(),
+  externalSubscriptionId: z.string().trim().nullable().optional(),
+  planName: z.string().trim().nullable().optional(),
+  billingInterval: z.enum(["monthly", "yearly", "one_time"]).optional(),
+  timestamp: z.string().optional(),
+});
+
 const batchSchema = z.object({
   health: healthSchema.optional(),
   events: z.array(eventItemSchema).max(100).optional(),
@@ -150,6 +171,27 @@ export async function ingestUsers(req: Request, res: Response): Promise<void> {
   const users = "users" in parsed ? parsed.users : [parsed];
   const result = await ingestionService.syncExternalUsers(req.sdkContext!, users);
   sendSuccess(res, req, result, 202);
+}
+
+export async function ingestRevenue(req: Request, res: Response): Promise<void> {
+  const input = revenueIngestSchema.parse(req.body);
+  const ctx = req.sdkContext!;
+  const result = await revenueService.recordNormalizedRevenueEvent({
+    workspaceId: ctx.workspaceId,
+    applicationId: ctx.application._id,
+    provider: "app_sdk",
+    externalEventId: input.externalEventId,
+    eventType: input.eventType,
+    amountCents: input.amountCents,
+    currency: input.currency ?? "USD",
+    verificationLevel: input.verificationLevel,
+    externalCustomerId: input.externalCustomerId ?? null,
+    externalSubscriptionId: input.externalSubscriptionId ?? null,
+    planName: input.planName ?? null,
+    billingInterval: input.billingInterval ?? "one_time",
+    recordedAt: input.timestamp ? new Date(input.timestamp) : new Date(),
+  });
+  sendSuccess(res, req, result, result.duplicate ? 200 : 202);
 }
 
 export async function ingestBatch(req: Request, res: Response): Promise<void> {

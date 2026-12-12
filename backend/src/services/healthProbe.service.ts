@@ -11,6 +11,8 @@ import {
 } from "../models/ApplicationEnvironment.js";
 import { ApplicationHealthCheck } from "../models/ApplicationHealthCheck.js";
 import { WorkspaceActivity } from "../models/WorkspaceActivity.js";
+import { ensureProbeIncident } from "./incident.service.js";
+import { emitWorkspaceNotification } from "./notification.service.js";
 
 let schedulerTimer: ReturnType<typeof setInterval> | null = null;
 let cycleRunning = false;
@@ -86,6 +88,22 @@ export async function evaluateEnvironmentAlertRules(
         });
         rule.lastTriggeredAt = now;
         await rule.save();
+
+        const catMap = {
+          downtime: "downtime",
+          error_rate: "api_error",
+          high_latency: "high_latency",
+          traffic_spike: "usage_threshold",
+        } as const;
+
+        await emitWorkspaceNotification({
+          workspaceId: envDoc.workspaceId,
+          applicationId: envDoc.applicationId,
+          category: catMap[rule.metric],
+          severity: rule.metric === "downtime" ? "critical" : "warning",
+          title: `Alert Triggered: ${rule.name}`,
+          message,
+        });
       }
     }
   }
@@ -160,30 +178,49 @@ export async function runProbeForEnvironment(
   });
 
   if (nextStatus === "healthy" && previousStatus === "unhealthy") {
-    await WorkspaceActivity.create({
-      workspaceId: envDoc.workspaceId,
-      actorId: null,
-      actorName: "Adminex Monitor",
-      action: "health.recovered",
-      summary: `Recovered: "${appName}" (${envDoc.name}) is healthy again after ${previousFailures} failure(s)`,
-      metadata: {
-        applicationId: envDoc.applicationId.toString(),
-        environment: envDoc.name,
-      },
-    });
-  } else if (nextStatus === "unhealthy" && previousStatus !== "unhealthy") {
-    await WorkspaceActivity.create({
-      workspaceId: envDoc.workspaceId,
-      actorId: null,
-      actorName: "Adminex Monitor",
-      action: "health.failed",
-      summary: `Health probe failed for "${appName}" (${envDoc.name}): ${envDoc.lastError}`,
-      metadata: {
-        applicationId: envDoc.applicationId.toString(),
-        environment: envDoc.name,
-        statusCode,
-      },
-    });
+    await Promise.all([
+      WorkspaceActivity.create({
+        workspaceId: envDoc.workspaceId,
+        actorId: null,
+        actorName: "Adminex Monitor",
+        action: "health.recovered",
+        summary: `Recovered: "${appName}" (${envDoc.name}) is healthy again after ${previousFailures} failure(s)`,
+        metadata: {
+          applicationId: envDoc.applicationId.toString(),
+          environment: envDoc.name,
+        },
+      }),
+      emitWorkspaceNotification({
+        workspaceId: envDoc.workspaceId,
+        applicationId: envDoc.applicationId,
+        category: "downtime",
+        severity: "info",
+        title: `Service Recovered: ${appName} (${envDoc.name})`,
+        message: `Health checks recovered after ${previousFailures} consecutive failure(s).`,
+      }),
+    ]);
+  } else if (nextStatus === "unhealthy") {
+    if (previousStatus !== "unhealthy") {
+      await WorkspaceActivity.create({
+        workspaceId: envDoc.workspaceId,
+        actorId: null,
+        actorName: "Adminex Monitor",
+        action: "health.failed",
+        summary: `Health probe failed for "${appName}" (${envDoc.name}): ${envDoc.lastError}`,
+        metadata: {
+          applicationId: envDoc.applicationId.toString(),
+          environment: envDoc.name,
+          statusCode,
+        },
+      });
+    }
+    await ensureProbeIncident(
+      envDoc.workspaceId,
+      envDoc.applicationId,
+      appName,
+      envDoc.name,
+      envDoc.lastError ?? "Health check failed"
+    );
   }
 
   await evaluateEnvironmentAlertRules(envDoc, appName);

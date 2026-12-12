@@ -68,15 +68,28 @@
 20. **`externalUserActions`**
     - `_id`, `workspaceId` (indexed), `applicationId` (indexed), `externalAppUserId` (indexed), `externalUserId`, `actorId`, `actorName`, `action` (`suspend` | `reactivate` | `revoke_sessions`), `reason`, `webhookStatus`, `createdAt`.
 
-### Phase 7 — Revenue & Subscriptions (Connected Apps)
-16. **`revenueEvents`** (`workspaceId`, `applicationId`, `provider`, `externalEventId` unique per provider for webhook idempotency, `amount`, `currency`, `verificationLevel`: `'app_reported'` | `'provider_confirmed'` | `'estimated'`)
+### Phase 7 — Revenue & Subscriptions Collections
+21. **`paymentIntegrations`**
+    - `_id`, `workspaceId` (indexed), `applicationId` (indexed), `provider` (`stripe` | `razorpay`), `label`, `webhookEndpointId` (unique), `webhookSecret` (`select: false`), `enabled`, `lastEventAt`, `createdBy`, `createdAt`, `updatedAt`.
+22. **`revenueEvents`**
+    - `_id`, `workspaceId` (indexed), `applicationId` (indexed), `provider` (`stripe` | `razorpay` | `app_sdk` | `manual`), `externalEventId`, `eventType`, `amountCents`, `currency`, `verificationLevel` (`provider_confirmed` | `app_reported` | `estimated`), `externalCustomerId`, `externalSubscriptionId`, `planName`, `billingInterval`, `recordedAt`.
+    - Compound unique index `{ provider: 1, externalEventId: 1 }` for webhook idempotency.
+23. **`appSubscriptions`**
+    - `_id`, `workspaceId` (indexed), `applicationId` (indexed), `provider`, `externalSubscriptionId`, `externalCustomerId`, `planName`, `status` (`active` | `cancelled` | `past_due`), `billingInterval` (`monthly` | `yearly`), `amountCents`, `mrrCents`, `currency`, `verificationLevel`, `startedAt`, `cancelledAt`.
+    - Compound unique index `{ applicationId: 1, externalSubscriptionId: 1 }`.
 
-### Phase 8–10 — Notifications, Incidents, Audit & Automation
-17. **`notifications`**
-18. **`incidents`** (`status`: `'open'` | `'investigating'` | `'identified'` | `'resolved'`)
-19. **`auditLogs`** (append-only; indexed on `{ workspaceId: 1, createdAt: -1 }`, `{ actorId: 1 }`)
-20. **`integrations`** (encrypted provider tokens/config)
-21. **`automationRules`** & **`automationExecutions`**
+### Phase 8 — Notifications & Incident Management Collections
+24. **`notifications`**
+    - `_id`, `workspaceId` (indexed), `applicationId` (indexed), `incidentId`, `category` (`downtime` | `api_error` | `high_latency` | `ai_budget` | `usage_threshold` | `security_event` | `integration_failure` | `incident`), `severity` (`info` | `warning` | `critical`), `title`, `message`, `readByUserIds`, `channelsDelivered`, `createdAt` (60-day TTL index).
+25. **`notificationChannels`**
+    - `_id`, `workspaceId` (indexed), `name`, `type` (`email` | `slack` | `discord` | `webhook`), `target`, `minSeverity` (`info` | `warning` | `critical`), `enabled`, `lastDispatchedAt`, `lastError`, `createdBy`, `createdAt`, `updatedAt`.
+26. **`incidents`**
+    - `_id`, `workspaceId` (indexed), `applicationId` (indexed), `environment`, `title`, `description`, `severity` (`low` | `medium` | `high` | `critical`), `status` (`open` | `investigating` | `identified` | `resolved`), `source` (`manual` | `health_probe` | `alert_rule`), `assigneeId`, `resolutionSummary`, `notes` (`authorId`, `authorName`, `body`, `createdAt`), `timeline` (`actorName`, `event`, `createdAt`), `createdBy`, `resolvedAt`, `createdAt`, `updatedAt`.
+
+### Phase 9–10 — Audit & Automation
+27. **`auditLogs`** (append-only; indexed on `{ workspaceId: 1, createdAt: -1 }`, `{ actorId: 1 }`)
+28. **`integrations`** (encrypted provider tokens/config)
+29. **`automationRules`** & **`automationExecutions`**
 
 ### Phase 11 — Platform SaaS Billing
-22. **`subscriptions`** & **`usageRecords`**
+30. **`subscriptions`** & **`usageRecords`**

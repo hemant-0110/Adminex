@@ -81,6 +81,25 @@ export interface AppUserIdentifyInput {
   lastActivityAt?: string;
 }
 
+export interface RevenueTrackInput {
+  externalEventId: string;
+  eventType:
+    | "payment_succeeded"
+    | "payment_failed"
+    | "subscription_created"
+    | "subscription_updated"
+    | "subscription_cancelled"
+    | "refund";
+  amountCents: number;
+  currency?: string;
+  verificationLevel?: "app_reported" | "estimated";
+  externalCustomerId?: string;
+  externalSubscriptionId?: string;
+  planName?: string;
+  billingInterval?: "monthly" | "yearly" | "one_time";
+  timestamp?: string;
+}
+
 export interface QueuedEvent {
   name: string;
   externalUserId?: string;

@@ -8,10 +8,12 @@ import { AppShell } from "./layouts/AppShell";
 import { AiIntelligencePage } from "./pages/AiIntelligencePage";
 import { ApplicationDetailPage } from "./pages/ApplicationDetailPage";
 import { ApplicationsPage } from "./pages/ApplicationsPage";
+import { IncidentsPage } from "./pages/IncidentsPage";
 import { ModulePlaceholderPage } from "./pages/ModulePlaceholderPage";
 import { MonitoringPage } from "./pages/MonitoringPage";
 import { NotFoundPage } from "./pages/NotFoundPage";
 import { OverviewPage } from "./pages/OverviewPage";
+import { RevenuePage } from "./pages/RevenuePage";
 import { SettingsPage } from "./pages/SettingsPage";
 import { UsersAccessPage } from "./pages/UsersAccessPage";
 import { AcceptInvitePage } from "./pages/auth/AcceptInvitePage";
@@ -57,6 +59,8 @@ export default function App() {
                   <Route path="/applications/:applicationId" element={<ApplicationDetailPage />} />
                   <Route path="/monitoring" element={<MonitoringPage />} />
                   <Route path="/ai-intelligence" element={<AiIntelligencePage />} />
+                  <Route path="/revenue" element={<RevenuePage />} />
+                  <Route path="/incidents" element={<IncidentsPage />} />
                   <Route path="/users" element={<UsersAccessPage />} />
                   <Route path="/settings" element={<SettingsPage />} />
 

@@ -2,6 +2,21 @@
 
 All notable changes to Adminex will be documented in this file.
 
+## [0.9.0] - 2026-12-13 (Phase 8 — Notifications & Incident Management)
+### Added
+- **Incident & Notification Models:** Added `Notification`, `NotificationChannel` (`email`, `slack`, `discord`, `webhook`), and `Incident` (`open` | `investigating` | `identified` | `resolved`) schemas with RBAC permissions (`incident:read`, `incident:manage`).
+- **Automated Outage & Alert Pipelines:** Connected `healthProbe.service.ts` failure/recovery cycles and alert threshold breaches to automatically open/update `health_probe` incidents, store in-app notifications, and dispatch to configured Email, Slack, Discord, and Webhook channels.
+- **Incident Triage & Notification Center APIs:** Implemented `/api/v1/workspaces/:workspaceId/incidents` and `/api/v1/workspaces/:workspaceId/notifications` endpoints for incident creation, assignment, status transitions, investigation notes, read/unread tracking, and external channel management.
+- **Live UI Integration (`IncidentsPage.tsx`, `TopBar.tsx`, `OverviewPage.tsx`):** Added live unread badge and quick-read controls in the global TopBar Notification Center, real active incident & unread counts on Overview, and full Incident Triage + Notification Feed + Channel management workspace UI.
+- **Tests:** Added `backend/tests/phase8.incidents-notifications.test.ts` verifying simulated `/health` downtime -> automatic incident + in-app notification + live webhook POST delivery, incident lifecycle, read/unread tracking, tenant isolation, and viewer RBAC enforcement.
+
+## [0.8.0] - 2026-12-13 (Phase 7 — Revenue & Subscription Analytics)
+### Added
+- **Payment Webhook Verification & Idempotency:** Added `PaymentIntegration`, `RevenueEvent` (unique `{ provider, externalEventId }`), and `AppSubscription` schemas, plus `POST /api/v1/webhooks/payments/:provider/:webhookEndpointId` verifying Stripe (`Stripe-Signature`) and Razorpay (`X-Razorpay-Signature`) HMAC-SHA256 signatures against raw request bodies.
+- **Revenue Analytics & SDK Tracking:** Added `adminex.trackRevenue(...)` in `@adminex/sdk`, `POST /api/v1/ingest/revenue`, and `GET /api/v1/workspaces/:workspaceId/revenue` computing MRR, ARR, active/cancelled/past_due subscriptions, payment failures, daily trends, LTV (only when churn data exists), and explicit `provider_confirmed` vs `app_reported` vs `estimated` breakdown.
+- **Revenue Dashboard (`RevenuePage.tsx`):** Added stacked Recharts daily revenue breakdown, Stripe/Razorpay webhook connector modal, subscriptions table, and deduplicated transaction ledger.
+- **Tests:** Added `backend/tests/phase7.revenue.test.ts` verifying invalid signature rejection (`401`), Stripe & Razorpay webhook processing, duplicate replay deduplication, SDK revenue reporting, and MRR/ARR/LTV math.
+
 ## [0.7.0] - 2026-12-13 (Phase 6 — Centralized User Management)
 ### Added
 - **App-Scoped External User Directory:** Added `ExternalAppUser` and `ExternalUserAction` schemas strictly separated from Adminex `users`, keyed uniquely by `(applicationId, externalUserId)`.

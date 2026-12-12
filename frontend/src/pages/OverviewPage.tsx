@@ -20,6 +20,7 @@ import { StatePanel } from "../components/ui/StatePanel";
 import { useAuth } from "../context/AuthContext";
 import { useSystemHealth } from "../hooks/useSystemStatus";
 import { resendVerification } from "../services/authService";
+import { fetchNotifications } from "../services/incidentService";
 import { fetchWorkspaceOverview } from "../services/workspaceService";
 
 export function OverviewPage() {
@@ -31,6 +32,12 @@ export function OverviewPage() {
   const overviewQuery = useQuery({
     queryKey: ["workspace", activeWorkspace?.id, "overview"],
     queryFn: () => fetchWorkspaceOverview(activeWorkspace!.id),
+    enabled: Boolean(activeWorkspace?.id),
+  });
+
+  const notificationsQuery = useQuery({
+    queryKey: ["workspace", activeWorkspace?.id, "notifications"],
+    queryFn: () => fetchNotifications(activeWorkspace!.id),
     enabled: Boolean(activeWorkspace?.id),
   });
 
@@ -221,12 +228,18 @@ export function OverviewPage() {
             </div>
             <div className="mt-3 flex items-baseline justify-between">
               <span className="text-2xl font-semibold text-slate-900 dark:text-white">
-                {overview?.stats.activeIncidentsCount ?? 0}
+                {overviewQuery.isLoading ? "—" : (overview?.stats.activeIncidentsCount ?? 0)}
               </span>
-              <Badge variant="neutral">Phase 8</Badge>
+              <Badge
+                variant={(overview?.stats.activeIncidentsCount ?? 0) > 0 ? "danger" : "success"}
+              >
+                {(overview?.stats.activeIncidentsCount ?? 0) > 0 ? "Action Needed" : "All Clear"}
+              </Badge>
             </div>
             <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
-              Incident workflows activate in Phase 8.
+              <Link to="/incidents" className="text-blue-600 hover:underline dark:text-blue-400">
+                Manage incidents &amp; alerts
+              </Link>
             </p>
           </CardBody>
         </Card>
@@ -296,13 +309,69 @@ export function OverviewPage() {
           </Card>
 
           <Card>
-            <CardHeader title="Recent Notifications" description="Workspace alert feed" />
-            <StatePanel
-              icon={Bell}
-              title="No Recent Notifications"
-              description="Alert channels and automated notifications activate in Phase 8."
-              badge={<Badge variant="neutral">0 unread</Badge>}
+            <CardHeader
+              title="Recent Notifications"
+              description="Workspace alert feed"
+              action={
+                <Badge
+                  variant={
+                    (notificationsQuery.data?.unreadCount ??
+                      overview?.stats.unreadNotificationsCount ??
+                      0) > 0
+                      ? "danger"
+                      : "neutral"
+                  }
+                >
+                  {notificationsQuery.data?.unreadCount ??
+                    overview?.stats.unreadNotificationsCount ??
+                    0}{" "}
+                  unread
+                </Badge>
+              }
             />
+            {notificationsQuery.isLoading ? (
+              <CardBody className="space-y-2.5">
+                <div className="h-10 animate-pulse rounded bg-slate-100 dark:bg-[#10203d]" />
+                <div className="h-10 animate-pulse rounded bg-slate-100 dark:bg-[#10203d]" />
+              </CardBody>
+            ) : notificationsQuery.data && notificationsQuery.data.notifications.length > 0 ? (
+              <div className="divide-y divide-slate-100 dark:divide-[#182949]">
+                {notificationsQuery.data.notifications.slice(0, 4).map((note) => (
+                  <Link
+                    key={note.id}
+                    to="/incidents?tab=notifications"
+                    className="block px-5 py-3 transition-colors hover:bg-slate-50 dark:hover:bg-[#0f1d38]"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="truncate text-xs font-semibold text-slate-900 dark:text-slate-100">
+                        {note.title}
+                      </span>
+                      <Badge
+                        variant={
+                          note.severity === "critical"
+                            ? "danger"
+                            : note.severity === "warning"
+                              ? "warning"
+                              : "accent"
+                        }
+                      >
+                        {note.severity}
+                      </Badge>
+                    </div>
+                    <p className="mt-1 line-clamp-2 text-xs text-slate-500 dark:text-slate-400">
+                      {note.message}
+                    </p>
+                  </Link>
+                ))}
+              </div>
+            ) : (
+              <StatePanel
+                icon={Bell}
+                title="No Recent Notifications"
+                description="Health alerts, threshold breaches, and incident updates will appear here."
+                badge={<Badge variant="neutral">0 unread</Badge>}
+              />
+            )}
           </Card>
         </div>
       </div>

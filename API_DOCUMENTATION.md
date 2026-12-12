@@ -122,6 +122,7 @@ Mounted at `/api/v1/ingest`. Authenticated via application secret API key (`X-Ad
 | `POST` | `/api/v1/ingest/metrics` | App API Key | Ingest API metric or `{ metrics: [...] }` batch |
 | `POST` | `/api/v1/ingest/ai-usage` | App API Key | Ingest AI model/token/cost record or `{ records: [...] }` batch |
 | `POST` | `/api/v1/ingest/users` | App API Key | Sync connected application user profiles (`{ externalUserId, displayName, email?, status?, metadata? }`) |
+| `POST` | `/api/v1/ingest/revenue` | App API Key | Report app-level or estimated revenue/subscription events (`{ externalEventId, eventType, amountCents, ... }`) |
 | `POST` | `/api/v1/ingest/batch` | App API Key | Combined batch ingestion (`{ health?, events?, errors?, metrics?, aiUsage? }`) |
 
 ---
@@ -168,12 +169,39 @@ Mounted at `/api/v1/workspaces/:workspaceId/app-users`. Protected by `requireAut
 
 ---
 
-## 10. Upcoming Namespaces (Phases 7–11)
-- `/api/v1/revenue` *(Phase 7)*
-- `/api/v1/ai-usage` *(Phase 5)*
-- `/api/v1/app-users` *(Phase 6)*
-- `/api/v1/revenue` *(Phase 7)*
-- `/api/v1/incidents` & `/api/v1/notifications` *(Phase 8)*
+## 10. Revenue, Subscriptions & Payment Webhooks (Phase 7)
+
+Mounted at `/api/v1/workspaces/:workspaceId/revenue` (plus public verified webhook receiver under `/api/v1/webhooks`).
+
+| Method | Path | Auth / Permission | Description |
+| --- | --- | --- | --- |
+| `GET` | `/api/v1/workspaces/:workspaceId/revenue` | `revenue:read` | Revenue overview (MRR, ARR, LTV, verified vs app-reported vs estimated, subscriptions, transactions) |
+| `POST` | `/api/v1/workspaces/:workspaceId/revenue/integrations` | `revenue:manage` | Register Stripe or Razorpay webhook signing secret & generate endpoint URL |
+| `DELETE` | `/api/v1/workspaces/:workspaceId/revenue/integrations/:integrationId` | `revenue:manage` | Remove a payment webhook integration |
+| `POST` | `/api/v1/webhooks/payments/:provider/:webhookEndpointId` | HMAC Signature | Receive, cryptographically verify, and deduplicate Stripe or Razorpay webhook events |
+
+---
+
+## 11. Incidents & Notification Center (Phase 8)
+
+Mounted at `/api/v1/workspaces/:workspaceId/incidents` and `/api/v1/workspaces/:workspaceId/notifications`. Protected by `requireAuth`, `requireWorkspaceMember`, and `incident:read` / `incident:manage` (read/mark-read actions require `incident:read`).
+
+| Method | Path | Permission | Description |
+| --- | --- | --- | --- |
+| `GET` | `/incidents` | `incident:read` | List incidents filtered by `?status=`, `?severity=`, and `?applicationId=` along with workspace applications & members |
+| `POST` | `/incidents` | `incident:manage` | Open a manual incident (`title`, `description?`, `severity`, `applicationId?`, `environment?`, `assigneeId?`) |
+| `PATCH` | `/incidents/:incidentId` | `incident:manage` | Update incident status (`open` \| `investigating` \| `identified` \| `resolved`), severity, assignee, or resolution summary |
+| `POST` | `/incidents/:incidentId/notes` | `incident:manage` | Append an investigation note and timeline entry to an incident |
+| `GET` | `/notifications` | `incident:read` | Fetch recent workspace notifications and per-user `unreadCount` (`?unreadOnly=true`) |
+| `POST` | `/notifications/:notificationId/read` | `incident:read` | Mark a single notification as read for the current user |
+| `POST` | `/notifications/read-all` | `incident:read` | Mark all workspace notifications as read for the current user |
+| `GET` | `/notifications/channels` | `incident:read` | List configured external alert delivery channels (`email`, `slack`, `discord`, `webhook`) |
+| `POST` | `/notifications/channels` | `incident:manage` | Register a new external notification delivery channel with `minSeverity` filtering |
+| `DELETE` | `/notifications/channels/:channelId` | `incident:manage` | Remove a notification delivery channel |
+
+---
+
+## 12. Upcoming Namespaces (Phases 9–11)
 - `/api/v1/audit` *(Phase 9)*
 - `/api/v1/integrations` & `/api/v1/automations` *(Phase 10)*
 - `/api/v1/billing` *(Phase 11)*

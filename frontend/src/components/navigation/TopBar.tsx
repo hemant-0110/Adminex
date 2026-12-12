@@ -1,9 +1,11 @@
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   AppWindow,
   Bell,
   BookOpen,
   Building2,
   Check,
+  CheckCheck,
   ChevronDown,
   LogOut,
   Menu,
@@ -19,6 +21,11 @@ import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import { useTheme } from "../../context/ThemeContext";
+import {
+  fetchNotifications,
+  markAllNotificationsRead,
+  markNotificationRead,
+} from "../../services/incidentService";
 import { Badge } from "../ui/Badge";
 import { CreateWorkspaceModal } from "../workspace/CreateWorkspaceModal";
 
@@ -43,6 +50,42 @@ export function TopBar({ onOpenMobileMenu, onOpenSearch }: TopBarProps) {
   const [createModalOpen, setCreateModalOpen] = useState(false);
   const popoverRootRef = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
+
+  const notificationsQuery = useQuery({
+    queryKey: ["workspace", activeWorkspace?.id, "notifications"],
+    queryFn: () => fetchNotifications(activeWorkspace!.id),
+    enabled: Boolean(activeWorkspace?.id),
+    refetchInterval: 30_000,
+  });
+
+  const markReadMutation = useMutation({
+    mutationFn: (notificationId: string) =>
+      markNotificationRead(activeWorkspace!.id, notificationId),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({
+        queryKey: ["workspace", activeWorkspace?.id, "notifications"],
+      });
+      void queryClient.invalidateQueries({
+        queryKey: ["workspace", activeWorkspace?.id, "overview"],
+      });
+    },
+  });
+
+  const markAllReadMutation = useMutation({
+    mutationFn: () => markAllNotificationsRead(activeWorkspace!.id),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({
+        queryKey: ["workspace", activeWorkspace?.id, "notifications"],
+      });
+      void queryClient.invalidateQueries({
+        queryKey: ["workspace", activeWorkspace?.id, "overview"],
+      });
+    },
+  });
+
+  const unreadCount = notificationsQuery.data?.unreadCount ?? 0;
+  const recentNotifications = (notificationsQuery.data?.notifications ?? []).slice(0, 6);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -300,22 +343,101 @@ export function TopBar({ onOpenMobileMenu, onOpenSearch }: TopBarProps) {
               onClick={() => togglePopover("notifications")}
               title="Notification center"
               aria-label="Notification center"
-              className="cursor-pointer rounded-md p-2 text-slate-600 transition-colors hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-[#10203d]"
+              className="relative cursor-pointer rounded-md p-2 text-slate-600 transition-colors hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-[#10203d]"
             >
               <Bell className="h-4 w-4" />
+              {unreadCount > 0 ? (
+                <span className="absolute top-1 right-1 flex h-2 w-2 rounded-full bg-rose-500 ring-2 ring-white dark:ring-[#071124]" />
+              ) : null}
             </button>
 
             {activePopover === "notifications" ? (
-              <div className="absolute right-0 mt-2 w-72 rounded-lg border border-slate-200 bg-white p-4 shadow-lg dark:border-[#233a63] dark:bg-[#0b162c]">
-                <div className="flex items-center justify-between">
+              <div className="absolute right-0 mt-2 w-80 rounded-lg border border-slate-200 bg-white p-3 shadow-lg dark:border-[#233a63] dark:bg-[#0b162c]">
+                <div className="flex items-center justify-between border-b border-slate-100 pb-2 dark:border-[#182949]">
                   <span className="text-xs font-semibold text-slate-900 dark:text-slate-100">
                     Notification Center
                   </span>
-                  <Badge variant="neutral">0 unread</Badge>
+                  <div className="flex items-center gap-2">
+                    <Badge variant={unreadCount > 0 ? "danger" : "neutral"}>
+                      {unreadCount} unread
+                    </Badge>
+                    {unreadCount > 0 ? (
+                      <button
+                        type="button"
+                        onClick={() => markAllReadMutation.mutate()}
+                        disabled={markAllReadMutation.isPending}
+                        className="inline-flex cursor-pointer items-center gap-1 text-[11px] font-medium text-blue-600 hover:underline dark:text-blue-400"
+                      >
+                        <CheckCheck className="h-3 w-3" />
+                        Mark all
+                      </button>
+                    ) : null}
+                  </div>
                 </div>
-                <p className="mt-2 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
-                  No notifications yet. Alert pipelines activate in Phase 8.
-                </p>
+
+                {recentNotifications.length > 0 ? (
+                  <div className="mt-2 max-h-72 space-y-1.5 overflow-y-auto">
+                    {recentNotifications.map((item) => (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => {
+                          if (!item.isRead) {
+                            markReadMutation.mutate(item.id);
+                          }
+                          setActivePopover(null);
+                          navigate("/incidents?tab=notifications");
+                        }}
+                        className={`w-full cursor-pointer rounded-md border px-2.5 py-2 text-left transition-colors ${
+                          item.isRead
+                            ? "border-slate-100 bg-slate-50/50 opacity-75 hover:bg-slate-100 dark:border-[#182949] dark:bg-[#071124]/60 dark:hover:bg-[#10203d]"
+                            : "border-blue-100 bg-blue-50/60 hover:bg-blue-50 dark:border-blue-500/20 dark:bg-blue-500/10 dark:hover:bg-[#10203d]"
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="truncate text-xs font-semibold text-slate-900 dark:text-slate-100">
+                            {item.title}
+                          </span>
+                          <Badge
+                            variant={
+                              item.severity === "critical"
+                                ? "danger"
+                                : item.severity === "warning"
+                                  ? "warning"
+                                  : "accent"
+                            }
+                          >
+                            {item.severity}
+                          </Badge>
+                        </div>
+                        <p className="mt-0.5 line-clamp-2 text-[11px] text-slate-600 dark:text-slate-300">
+                          {item.message}
+                        </p>
+                        <div className="mt-1 text-[10px] text-slate-400">
+                          {new Date(item.createdAt).toLocaleString()}
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="mt-3 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+                    No notifications recorded yet. Health probe outages, alert threshold breaches,
+                    and incidents appear here automatically.
+                  </p>
+                )}
+
+                <div className="mt-2.5 border-t border-slate-100 pt-2 dark:border-[#182949]">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActivePopover(null);
+                      navigate("/incidents");
+                    }}
+                    className="w-full cursor-pointer rounded-md py-1 text-center text-xs font-medium text-blue-600 hover:bg-blue-50 dark:text-blue-400 dark:hover:bg-[#10203d]"
+                  >
+                    Open Incidents & Alert Channels
+                  </button>
+                </div>
               </div>
             ) : null}
           </div>

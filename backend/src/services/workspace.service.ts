@@ -1,6 +1,8 @@
 import mongoose from "mongoose";
 import { WORKSPACE_ROLE_PERMISSIONS, type WorkspaceRole } from "../config/rbac.js";
 import { Application } from "../models/Application.js";
+import { Incident } from "../models/Incident.js";
+import { Notification } from "../models/Notification.js";
 import { User } from "../models/User.js";
 import { Workspace, type WorkspaceDocument, type WorkspaceType } from "../models/Workspace.js";
 import { WorkspaceActivity } from "../models/WorkspaceActivity.js";
@@ -431,7 +433,10 @@ export async function acceptWorkspaceInvitation(
   };
 }
 
-export async function getWorkspaceOverview(workspace: WorkspaceDocument) {
+export async function getWorkspaceOverview(
+  workspace: WorkspaceDocument,
+  userId?: string
+) {
   const workspaceId = workspace._id;
 
   const [
@@ -440,6 +445,8 @@ export async function getWorkspaceOverview(workspace: WorkspaceDocument) {
     recentActivities,
     activeApplicationsCount,
     archivedApplicationsCount,
+    activeIncidentsCount,
+    unreadNotificationsCount,
   ] = await Promise.all([
     WorkspaceMember.find({ workspaceId }).select("role"),
     WorkspaceInvitation.countDocuments({
@@ -451,6 +458,16 @@ export async function getWorkspaceOverview(workspace: WorkspaceDocument) {
     WorkspaceActivity.find({ workspaceId }).sort({ createdAt: -1 }).limit(10),
     Application.countDocuments({ workspaceId, status: "active" }),
     Application.countDocuments({ workspaceId, status: "archived" }),
+    Incident.countDocuments({
+      workspaceId,
+      status: { $in: ["open", "investigating", "identified"] },
+    }),
+    userId
+      ? Notification.countDocuments({
+          workspaceId,
+          readByUserIds: { $ne: new mongoose.Types.ObjectId(userId) },
+        })
+      : Notification.countDocuments({ workspaceId }),
   ]);
 
   const connectedSdkAppsCount = await Application.countDocuments({
@@ -487,14 +504,14 @@ export async function getWorkspaceOverview(workspace: WorkspaceDocument) {
       archivedApplicationsCount,
       sdkConnectedApplicationsCount: connectedSdkAppsCount,
       healthyApplicationsCount: connectedSdkAppsCount,
-      activeIncidentsCount: 0,
-      unreadNotificationsCount: 0,
+      activeIncidentsCount,
+      unreadNotificationsCount,
     },
     moduleAvailability: {
       applications: { enabled: true, phase: 2 },
-      healthMonitoring: { enabled: false, phase: 4 },
-      incidents: { enabled: false, phase: 8 },
-      notifications: { enabled: false, phase: 8 },
+      healthMonitoring: { enabled: true, phase: 4 },
+      incidents: { enabled: true, phase: 8 },
+      notifications: { enabled: true, phase: 8 },
     },
     recentActivity: recentActivities.map((a) => ({
       id: a._id.toString(),

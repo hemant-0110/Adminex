@@ -13,4 +13,5 @@ export type {
   EventContextOptions,
   FlushResult,
   HealthReportInput,
+  RevenueTrackInput,
 } from "./types.js";

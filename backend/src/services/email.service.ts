@@ -91,3 +91,17 @@ export function sendWorkspaceInvitationEmail(
     previewText: `Workspace invite link: ${inviteUrl}`,
   });
 }
+
+export function sendAlertNotificationEmail(
+  to: string,
+  title: string,
+  message: string,
+  severity: string
+) {
+  return sendEmail({
+    to,
+    subject: `[Adminex ${severity.toUpperCase()}] ${title}`,
+    html: `<p><strong>Severity:</strong> ${severity}</p><p>${message}</p>`,
+    previewText: `${title}: ${message}`,
+  });
+}

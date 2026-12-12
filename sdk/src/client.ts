@@ -12,6 +12,7 @@ import type {
   QueuedError,
   QueuedEvent,
   QueuedMetric,
+  RevenueTrackInput,
 } from "./types.js";
 
 const DEFAULT_BASE_URL = "http://localhost:5000/api/v1";
@@ -183,6 +184,30 @@ export class Adminex {
     };
 
     return this.sendWithRetry("/ingest/users", "POST", payload)
+      .then(() => true)
+      .catch((err) => {
+        this.handleInternalError(err);
+        return false;
+      });
+  }
+
+  public trackRevenue(input: RevenueTrackInput): Promise<boolean> {
+    if (!this.enabled || !input.externalEventId?.trim()) return Promise.resolve(false);
+
+    return this.sendWithRetry("/ingest/revenue", "POST", {
+      externalEventId: input.externalEventId.trim(),
+      eventType: input.eventType,
+      amountCents: Math.max(0, Math.round(input.amountCents)),
+      currency: input.currency ?? "USD",
+      verificationLevel: input.verificationLevel ?? "app_reported",
+      ...(input.externalCustomerId ? { externalCustomerId: input.externalCustomerId } : {}),
+      ...(input.externalSubscriptionId
+        ? { externalSubscriptionId: input.externalSubscriptionId }
+        : {}),
+      ...(input.planName ? { planName: input.planName } : {}),
+      billingInterval: input.billingInterval ?? "one_time",
+      timestamp: input.timestamp ?? new Date().toISOString(),
+    })
       .then(() => true)
       .catch((err) => {
         this.handleInternalError(err);

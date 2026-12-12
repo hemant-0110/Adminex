@@ -556,3 +556,160 @@ export interface ExternalAppUserDetailData {
     createdAt: string;
   }>;
 }
+
+export type PaymentProviderName = "stripe" | "razorpay";
+export type RevenueVerificationLevel = "provider_confirmed" | "app_reported" | "estimated";
+export type RevenueRange = "7d" | "30d" | "90d";
+
+export interface RevenueDashboardData {
+  range: RevenueRange;
+  applications: Array<{ id: string; name: string }>;
+  summary: {
+    totalRevenueUsd: number;
+    providerConfirmedUsd: number;
+    appReportedUsd: number;
+    estimatedUsd: number;
+    refundsUsd: number;
+    mrrUsd: number;
+    arrUsd: number;
+    estimatedLtvUsd: number | null;
+    activeSubscriptions: number;
+    cancelledSubscriptions: number;
+    pastDueSubscriptions: number;
+    paymentFailuresCount: number;
+  };
+  dailyTrend: Array<{
+    date: string;
+    confirmedUsd: number;
+    appReportedUsd: number;
+    estimatedUsd: number;
+  }>;
+  recentEvents: Array<{
+    id: string;
+    applicationId: string;
+    applicationName: string;
+    provider: string;
+    externalEventId: string;
+    eventType: string;
+    amountUsd: number;
+    currency: string;
+    verificationLevel: RevenueVerificationLevel;
+    planName: string | null;
+    recordedAt: string;
+  }>;
+  subscriptions: Array<{
+    id: string;
+    applicationName: string;
+    provider: string;
+    externalSubscriptionId: string;
+    planName: string;
+    status: "active" | "cancelled" | "past_due";
+    billingInterval: "monthly" | "yearly";
+    mrrUsd: number;
+    currency: string;
+    verificationLevel: RevenueVerificationLevel;
+    startedAt: string;
+    cancelledAt: string | null;
+  }>;
+  integrations: Array<{
+    id: string;
+    applicationId: string;
+    applicationName: string;
+    provider: PaymentProviderName;
+    label: string;
+    webhookEndpointId: string;
+    webhookPath: string;
+    enabled: boolean;
+    lastEventAt: string | null;
+  }>;
+}
+
+export type IncidentStatus = "open" | "investigating" | "identified" | "resolved";
+export type IncidentSeverity = "low" | "medium" | "high" | "critical";
+export type NotificationSeverity = "info" | "warning" | "critical";
+export type IncidentSource = "manual" | "health_probe" | "alert_rule";
+export type NotificationCategory =
+  | "downtime"
+  | "api_error"
+  | "high_latency"
+  | "ai_budget"
+  | "usage_threshold"
+  | "security_event"
+  | "integration_failure"
+  | "incident";
+export type NotificationChannelType = "email" | "slack" | "discord" | "webhook";
+
+export interface IncidentNoteItem {
+  _id?: string;
+  authorId: string;
+  authorName: string;
+  body: string;
+  createdAt: string;
+}
+
+export interface IncidentTimelineItem {
+  _id?: string;
+  actorName: string;
+  event: string;
+  createdAt: string;
+}
+
+export interface IncidentItem {
+  id: string;
+  applicationId: string | null;
+  applicationName: string;
+  environment: EnvironmentName | null;
+  title: string;
+  description: string;
+  severity: IncidentSeverity;
+  status: IncidentStatus;
+  source: IncidentSource;
+  assignee: {
+    id: string;
+    name: string;
+    email: string;
+  } | null;
+  resolutionSummary: string | null;
+  notes: IncidentNoteItem[];
+  timeline: IncidentTimelineItem[];
+  resolvedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface IncidentsDashboardData {
+  incidents: IncidentItem[];
+  applications: Array<{ id: string; name: string }>;
+  members: Array<{ id: string; name: string; email: string }>;
+}
+
+export interface NotificationItem {
+  id: string;
+  applicationId: string | null;
+  incidentId: string | null;
+  category: NotificationCategory;
+  severity: NotificationSeverity;
+  title: string;
+  message: string;
+  isRead: boolean;
+  channelsDelivered: string[];
+  createdAt: string;
+}
+
+export interface NotificationsFeedData {
+  unreadCount: number;
+  notifications: NotificationItem[];
+}
+
+export interface NotificationChannelInfo {
+  id: string;
+  name: string;
+  type: NotificationChannelType;
+  target: string;
+  minSeverity: NotificationSeverity;
+  enabled: boolean;
+  lastDispatchedAt: string | null;
+  lastError: string | null;
+  createdAt: string;
+}
+

@@ -90,7 +90,10 @@ export async function deleteWorkspace(req: Request, res: Response): Promise<void
 }
 
 export async function getOverview(req: Request, res: Response): Promise<void> {
-  const overview = await workspaceService.getWorkspaceOverview(req.workspace!);
+  const overview = await workspaceService.getWorkspaceOverview(
+    req.workspace!,
+    req.auth?.userId
+  );
   sendSuccess(res, req, overview);
 }
 
