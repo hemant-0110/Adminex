@@ -105,4 +105,33 @@ describe("@adminex/sdk", () => {
     expect(res.metricsCount).toBe(0);
     expect(res.errorsCount).toBe(1);
   });
+
+  it("batches AI usage telemetry via trackAiUsage", async () => {
+    const sentBodies: Array<Record<string, unknown>> = [];
+    const mockFetch = vi.fn(async (_url: RequestInfo | URL, init?: RequestInit) => {
+      sentBodies.push(JSON.parse(String(init?.body)) as Record<string, unknown>);
+      return new Response(JSON.stringify({ success: true }), { status: 202 });
+    }) as unknown as typeof fetch;
+
+    const sdk = new Adminex({
+      appId: "adx_app_ai",
+      apiKey: "sk_prd_ai",
+      environment: "production",
+      flushIntervalMs: 0,
+      fetchImpl: mockFetch,
+    });
+
+    sdk.trackAiUsage({
+      provider: "openai",
+      model: "gpt-4o",
+      inputTokens: 1000,
+      outputTokens: 500,
+      latencyMs: 320,
+    });
+
+    const res = await sdk.flush();
+    expect(res.flushed).toBe(true);
+    expect(res.aiUsageCount).toBe(1);
+    expect(sentBodies[0]!.aiUsage).toHaveLength(1);
+  });
 });

@@ -421,3 +421,79 @@ export interface MonitoringOverviewData {
     recordedAt: string;
   }>;
 }
+
+export type AiProviderName = "openai" | "google" | "anthropic" | "groq" | "other";
+export type AiAnalyticsRange = "7d" | "30d" | "90d";
+export type AiBudgetScope = "workspace" | "application" | "provider";
+
+export interface AiAnalyticsData {
+  range: AiAnalyticsRange;
+  applications: Array<{ id: string; name: string }>;
+  summary: {
+    totalRequests: number;
+    totalInputTokens: number;
+    totalOutputTokens: number;
+    totalTokens: number;
+    totalCostUsd: number;
+    estimatedCostUsd: number;
+    appReportedCostUsd: number;
+    providerVerifiedCostUsd: number;
+    avgLatencyMs: number | null;
+    budgetsInWarningOrExceeded: number;
+  };
+  byApplication: Array<{
+    applicationId: string;
+    applicationName: string;
+    requests: number;
+    inputTokens: number;
+    outputTokens: number;
+    totalTokens: number;
+    estimatedCostUsd: number;
+    verifiedCostUsd: number;
+    totalCostUsd: number;
+  }>;
+  byProvider: Array<{
+    provider: AiProviderName;
+    requests: number;
+    totalTokens: number;
+    estimatedCostUsd: number;
+    verifiedCostUsd: number;
+    totalCostUsd: number;
+  }>;
+  byModel: Array<{
+    provider: AiProviderName;
+    model: string;
+    requests: number;
+    totalTokens: number;
+    costUsd: number;
+    avgLatencyMs: number | null;
+  }>;
+  dailyTrend: Array<{
+    date: string;
+    requests: number;
+    totalTokens: number;
+    costUsd: number;
+  }>;
+  budgets: Array<{
+    id: string;
+    name: string;
+    scope: AiBudgetScope;
+    applicationId: string | null;
+    applicationName: string | null;
+    provider: AiProviderName | null;
+    monthlyLimitUsd: number;
+    warningThresholdPct: number;
+    enabled: boolean;
+    mtdSpendUsd: number;
+    pctUsed: number;
+    status: "ok" | "warning" | "exceeded";
+  }>;
+}
+
+export interface AiAssistantReply {
+  answer: string;
+  dataWindow: string;
+  actionBlocked: boolean;
+  providerMode: "grounded_deterministic";
+  citations: Array<{ label: string; value: string }>;
+}

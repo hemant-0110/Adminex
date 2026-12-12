@@ -5,6 +5,7 @@ import { WORKSPACE_MODULES } from "./config/navigation";
 import { AuthProvider } from "./context/AuthContext";
 import { ThemeProvider } from "./context/ThemeContext";
 import { AppShell } from "./layouts/AppShell";
+import { AiIntelligencePage } from "./pages/AiIntelligencePage";
 import { ApplicationDetailPage } from "./pages/ApplicationDetailPage";
 import { ApplicationsPage } from "./pages/ApplicationsPage";
 import { ModulePlaceholderPage } from "./pages/ModulePlaceholderPage";
@@ -55,6 +56,7 @@ export default function App() {
                   <Route path="/applications" element={<ApplicationsPage />} />
                   <Route path="/applications/:applicationId" element={<ApplicationDetailPage />} />
                   <Route path="/monitoring" element={<MonitoringPage />} />
+                  <Route path="/ai-intelligence" element={<AiIntelligencePage />} />
                   <Route path="/users" element={<UsersAccessPage />} />
                   <Route path="/settings" element={<SettingsPage />} />
 

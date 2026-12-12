@@ -55,12 +55,14 @@
 16. **`alertEvents`**
     - `_id`, `workspaceId` (indexed), `ruleId` (indexed), `applicationId` (indexed), `environment`, `metric`, `state` (`triggered` | `resolved`), `observedValue`, `threshold`, `message`, `recordedAt` (30-day TTL index).
 
-### Phase 5 — AI & API Cost Intelligence
-13. **`aiUsageRecords`** (`workspaceId`, `applicationId`, `provider`, `model`, `inputTokens`, `outputTokens`, `estimatedCostUsd`, `billingSource`: `'estimated'` | `'verified'`, `latencyMs`, `status`, `timestamp`)
-14. **`aiBudgets`** (workspace, app, and provider thresholds)
+### Phase 5 — AI & API Cost Intelligence Collections
+17. **`aiUsageRecords`**
+    - `_id`, `workspaceId` (indexed), `applicationId` (indexed), `environmentId`, `environment`, `provider` (`openai` | `google` | `anthropic` | `groq` | `other`), `modelName`, `requestCount`, `inputTokens`, `outputTokens`, `totalTokens`, `estimatedCostUsd`, `costSource` (`estimated` | `provider_verified` | `app_reported`), `pricingKnown`, `status`, `latencyMs`, `recordedAt` (90-day TTL index).
+18. **`aiBudgets`**
+    - `_id`, `workspaceId` (indexed), `name`, `scope` (`workspace` | `application` | `provider`), `applicationId`, `provider`, `monthlyLimitUsd`, `warningThresholdPct`, `enabled`, `createdBy`, `createdAt`, `updatedAt`.
 
-### Phase 6 — Centralized External User Management
-15. **`externalAppUsers`** (strictly separate from `users`: `workspaceId`, `applicationId`, `externalUserId`, `email`, `displayName`, `status`, `metadata`, `lastSeenAt` — compound unique index `{ applicationId: 1, externalUserId: 1 }`)
+### Phase 6 — Centralized External User Management (Upcoming)
+19. **`externalAppUsers`** (strictly separate from `users`: `workspaceId`, `applicationId`, `externalUserId`, `email`, `displayName`, `status`, `metadata`, `lastSeenAt` — compound unique index `{ applicationId: 1, externalUserId: 1 }`)
 
 ### Phase 7 — Revenue & Subscriptions (Connected Apps)
 16. **`revenueEvents`** (`workspaceId`, `applicationId`, `provider`, `externalEventId` unique per provider for webhook idempotency, `amount`, `currency`, `verificationLevel`: `'app_reported'` | `'provider_confirmed'` | `'estimated'`)

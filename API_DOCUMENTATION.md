@@ -119,7 +119,8 @@ Mounted at `/api/v1/ingest`. Authenticated via application secret API key (`X-Ad
 | `POST` | `/api/v1/ingest/events` | App API Key | Ingest single custom event or `{ events: [...] }` batch |
 | `POST` | `/api/v1/ingest/errors` | App API Key | Ingest single error or `{ errors: [...] }` batch (auto-grouped by fingerprint) |
 | `POST` | `/api/v1/ingest/metrics` | App API Key | Ingest API metric or `{ metrics: [...] }` batch |
-| `POST` | `/api/v1/ingest/batch` | App API Key | Combined batch ingestion (`{ health?, events?, errors?, metrics? }`) |
+| `POST` | `/api/v1/ingest/ai-usage` | App API Key | Ingest AI model/token/cost record or `{ records: [...] }` batch |
+| `POST` | `/api/v1/ingest/batch` | App API Key | Combined batch ingestion (`{ health?, events?, errors?, metrics?, aiUsage? }`) |
 
 ---
 
@@ -138,8 +139,21 @@ Mounted at `/api/v1/workspaces/:workspaceId/monitoring`. Protected by `requireAu
 
 ---
 
-## 8. Upcoming Namespaces (Phases 5–11)
-- `/api/v1/ai-usage` *(Phase 5)*
+## 8. AI & API Cost Intelligence Endpoints (Phase 5)
+
+Mounted at `/api/v1/workspaces/:workspaceId/ai`. Protected by `requireAuth`, `requireWorkspaceMember`, and `ai:read` / `ai:manage`.
+
+| Method | Path | Permission | Description |
+| --- | --- | --- | --- |
+| `GET` | `/analytics` | `ai:read` | AI request/token/cost analytics (`estimated` vs `provider_verified`), breakdowns, trends & budget status (`?range=7d\|30d\|90d&applicationId=&provider=`) |
+| `POST` | `/budgets` | `ai:manage` | Create monthly AI budget (`workspace` \| `application` \| `provider`) |
+| `DELETE` | `/budgets/:budgetId` | `ai:manage` | Delete an AI budget |
+| `POST` | `/assistant` | `ai:read` | Query the read-only grounded operational assistant |
+
+---
+
+## 9. Upcoming Namespaces (Phases 6–11)
+- `/api/v1/app-users` *(Phase 6)*
 - `/api/v1/ai-usage` *(Phase 5)*
 - `/api/v1/app-users` *(Phase 6)*
 - `/api/v1/revenue` *(Phase 7)*

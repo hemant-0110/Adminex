@@ -1,6 +1,13 @@
 import crypto from "node:crypto";
 import type mongoose from "mongoose";
+import {
+  AiUsageRecord,
+  type AiCostSource,
+  type AiProvider,
+  type AiRequestStatus,
+} from "../models/AiUsageRecord.js";
 import { ApiMetric } from "../models/ApiMetric.js";
+import { estimateAiRequestCostUsd } from "./aiPricing.js";
 import { Application } from "../models/Application.js";
 import { ApplicationCredential } from "../models/ApplicationCredential.js";
 import { ApplicationEnvironment, type EnvironmentName } from "../models/ApplicationEnvironment.js";
@@ -45,6 +52,19 @@ export interface MetricIngestInput {
   method: string;
   statusCode: number;
   durationMs: number;
+  timestamp?: string;
+}
+
+export interface AiUsageIngestInput {
+  provider: AiProvider;
+  model: string;
+  requestCount?: number;
+  inputTokens: number;
+  outputTokens: number;
+  reportedCostUsd?: number;
+  costSource?: AiCostSource;
+  status?: AiRequestStatus;
+  latencyMs?: number | null;
   timestamp?: string;
 }
 
@@ -184,6 +204,54 @@ export async function recordMetrics(ctx: SdkAuthContext, metrics: MetricIngestIn
   return { accepted: inserted.length };
 }
 
+export async function recordAiUsage(ctx: SdkAuthContext, records: AiUsageIngestInput[]) {
+  if (records.length === 0) return { accepted: 0 };
+
+  const docs = records.map((rec) => {
+    const inputTokens = Math.max(0, Math.floor(rec.inputTokens));
+    const outputTokens = Math.max(0, Math.floor(rec.outputTokens));
+    const totalTokens = inputTokens + outputTokens;
+
+    let estimatedCostUsd = 0;
+    let costSource: AiCostSource = "estimated";
+    let pricingKnown = false;
+
+    if (rec.reportedCostUsd !== undefined && rec.reportedCostUsd >= 0) {
+      estimatedCostUsd = Number(rec.reportedCostUsd.toFixed(6));
+      costSource = rec.costSource ?? "app_reported";
+      pricingKnown = true;
+    } else {
+      const est = estimateAiRequestCostUsd(rec.provider, rec.model, inputTokens, outputTokens);
+      estimatedCostUsd = est.estimatedCostUsd;
+      pricingKnown = est.pricingKnown;
+      costSource = "estimated";
+    }
+
+    return {
+      workspaceId: ctx.workspaceId,
+      applicationId: ctx.application._id,
+      environmentId: ctx.environment._id,
+      environment: ctx.environment.name,
+      provider: rec.provider,
+      modelName: rec.model.trim(),
+      requestCount: Math.max(1, rec.requestCount ?? 1),
+      inputTokens,
+      outputTokens,
+      totalTokens,
+      estimatedCostUsd,
+      costSource,
+      pricingKnown,
+      status: rec.status ?? "success",
+      latencyMs: rec.latencyMs ?? null,
+      recordedAt: parseTimestamp(rec.timestamp),
+    };
+  });
+
+  const inserted = await AiUsageRecord.insertMany(docs);
+  await touchApplicationActivity(ctx);
+  return { accepted: inserted.length };
+}
+
 export async function recordBatch(
   ctx: SdkAuthContext,
   batch: {
@@ -191,6 +259,7 @@ export async function recordBatch(
     events?: EventIngestInput[];
     errors?: ErrorIngestInput[];
     metrics?: MetricIngestInput[];
+    aiUsage?: AiUsageIngestInput[];
   }
 ) {
   const results = {
@@ -198,6 +267,7 @@ export async function recordBatch(
     eventsAccepted: 0,
     errorsAccepted: 0,
     metricsAccepted: 0,
+    aiUsageAccepted: 0,
   };
 
   if (batch.health) {
@@ -215,6 +285,10 @@ export async function recordBatch(
   if (batch.metrics && batch.metrics.length > 0) {
     const res = await recordMetrics(ctx, batch.metrics);
     results.metricsAccepted = res.accepted;
+  }
+  if (batch.aiUsage && batch.aiUsage.length > 0) {
+    const res = await recordAiUsage(ctx, batch.aiUsage);
+    results.aiUsageAccepted = res.accepted;
   }
 
   return results;

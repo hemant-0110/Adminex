@@ -2,6 +2,14 @@
 
 All notable changes to Adminex will be documented in this file.
 
+## [0.6.0] - 2026-12-13 (Phase 5 — AI & API Cost Intelligence)
+### Added
+- **AI Usage Ingestion & Pricing:** Added `AiUsageRecord` model, `aiPricing.ts` reference estimator (OpenAI, Google Gemini, Anthropic, Groq), `@adminex/sdk` `trackAiUsage()`, and `/api/v1/ingest/ai-usage` endpoint.
+- **Cost Analytics & Budgets:** Implemented `aiIntelligence.service.ts` and `AiBudget` with clear separation of `estimated`, `app_reported`, and `provider_verified` costs, breakdowns by application/provider/model, daily spend trends, and month-to-date budget alerts.
+- **Grounded AI Operational Assistant:** Built read-only `aiAssistant.service.ts` answering operational questions from real MongoDB telemetry and blocking destructive action requests.
+- **AI Intelligence Console (`AiIntelligencePage.tsx`):** Added Recharts daily spend chart, cost breakdowns, monthly budget progress manager, and interactive operational assistant UI.
+- **Tests:** Added `backend/tests/phase5.ai-intelligence.test.ts` and SDK `trackAiUsage` unit tests.
+
 ## [0.5.0] - 2026-12-13 (Phase 4 — Monitoring & Observability)
 ### Added
 - **Active Health Probe Runner:** Implemented `healthProbe.service.ts` with configurable environment intervals, failure/recovery tracking (`consecutiveFailures`, `lastSuccessAt`, `health.failed`, `health.recovered`), and manual "Probe Now" triggers.

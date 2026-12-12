@@ -1,11 +1,13 @@
 import { scrubRecord } from "./scrubber.js";
 import type {
   AdminexConfig,
+  AiUsageInput,
   ApiMetricInput,
   ErrorContextOptions,
   EventContextOptions,
   FlushResult,
   HealthReportInput,
+  QueuedAiUsage,
   QueuedError,
   QueuedEvent,
   QueuedMetric,
@@ -30,6 +32,7 @@ export class Adminex {
   private eventQueue: QueuedEvent[] = [];
   private errorQueue: QueuedError[] = [];
   private metricQueue: QueuedMetric[] = [];
+  private aiUsageQueue: QueuedAiUsage[] = [];
   private flushTimer: ReturnType<typeof setInterval> | null = null;
   private flushing = false;
   private latestHealth: HealthReportInput | undefined;
@@ -145,6 +148,26 @@ export class Adminex {
     this.triggerFlushIfFull();
   }
 
+  public trackAiUsage(usage: AiUsageInput): void {
+    if (!this.enabled || !usage.model?.trim()) return;
+    if (!this.shouldSample()) return;
+
+    this.aiUsageQueue.push({
+      provider: usage.provider,
+      model: usage.model.trim(),
+      requestCount: Math.max(1, usage.requestCount ?? 1),
+      inputTokens: Math.max(0, Math.floor(usage.inputTokens)),
+      outputTokens: Math.max(0, Math.floor(usage.outputTokens)),
+      ...(usage.reportedCostUsd !== undefined ? { reportedCostUsd: usage.reportedCostUsd } : {}),
+      ...(usage.costSource ? { costSource: usage.costSource } : {}),
+      status: usage.status ?? "success",
+      ...(usage.latencyMs !== undefined ? { latencyMs: usage.latencyMs } : {}),
+      timestamp: usage.timestamp ?? new Date().toISOString(),
+    });
+
+    this.triggerFlushIfFull();
+  }
+
   public expressMiddleware() {
     return (
       req: { method: string; path?: string; originalUrl?: string },
@@ -185,15 +208,17 @@ export class Adminex {
       (this.eventQueue.length === 0 &&
         this.errorQueue.length === 0 &&
         this.metricQueue.length === 0 &&
+        this.aiUsageQueue.length === 0 &&
         !this.latestHealth)
     ) {
-      return { flushed: false, eventsCount: 0, errorsCount: 0, metricsCount: 0 };
+      return { flushed: false, eventsCount: 0, errorsCount: 0, metricsCount: 0, aiUsageCount: 0 };
     }
 
     this.flushing = true;
     const events = this.eventQueue.splice(0, 100);
     const errors = this.errorQueue.splice(0, 50);
     const metrics = this.metricQueue.splice(0, 100);
+    const aiUsage = this.aiUsageQueue.splice(0, 100);
     const health = this.latestHealth;
     this.latestHealth = undefined;
 
@@ -203,16 +228,18 @@ export class Adminex {
         ...(events.length > 0 ? { events } : {}),
         ...(errors.length > 0 ? { errors } : {}),
         ...(metrics.length > 0 ? { metrics } : {}),
+        ...(aiUsage.length > 0 ? { aiUsage } : {}),
       });
       return {
         flushed: true,
         eventsCount: events.length,
         errorsCount: errors.length,
         metricsCount: metrics.length,
+        aiUsageCount: aiUsage.length,
       };
     } catch (err) {
       this.handleInternalError(err);
-      return { flushed: false, eventsCount: 0, errorsCount: 0, metricsCount: 0 };
+      return { flushed: false, eventsCount: 0, errorsCount: 0, metricsCount: 0, aiUsageCount: 0 };
     } finally {
       this.flushing = false;
     }
@@ -227,7 +254,11 @@ export class Adminex {
   }
 
   private triggerFlushIfFull(): void {
-    const total = this.eventQueue.length + this.errorQueue.length + this.metricQueue.length;
+    const total =
+      this.eventQueue.length +
+      this.errorQueue.length +
+      this.metricQueue.length +
+      this.aiUsageQueue.length;
     if (total >= this.maxBatchSize) {
       void this.flush();
     }

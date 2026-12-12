@@ -5,6 +5,8 @@ export default Adminex;
 export type {
   AdminexConfig,
   AdminexEnvironment,
+  AiProviderName,
+  AiUsageInput,
   ApiMetricInput,
   ErrorContextOptions,
   EventContextOptions,

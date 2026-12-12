@@ -89,7 +89,7 @@ export const WORKSPACE_MODULES: WorkspaceModule[] = [
     path: "/ai-intelligence",
     icon: Cpu,
     phase: 5,
-    implemented: false,
+    implemented: true,
     description:
       "Track LLM token consumption, provider costs, monthly budgets, and query the grounded AI operational assistant.",
     plannedFeatures: [

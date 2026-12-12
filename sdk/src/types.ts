@@ -43,6 +43,34 @@ export interface ApiMetricInput {
   timestamp?: string;
 }
 
+export type AiProviderName = "openai" | "google" | "anthropic" | "groq" | "other";
+
+export interface AiUsageInput {
+  provider: AiProviderName;
+  model: string;
+  requestCount?: number;
+  inputTokens: number;
+  outputTokens: number;
+  reportedCostUsd?: number;
+  costSource?: "estimated" | "provider_verified" | "app_reported";
+  status?: "success" | "error" | "rate_limited";
+  latencyMs?: number;
+  timestamp?: string;
+}
+
+export interface QueuedAiUsage {
+  provider: AiProviderName;
+  model: string;
+  requestCount: number;
+  inputTokens: number;
+  outputTokens: number;
+  reportedCostUsd?: number;
+  costSource?: "estimated" | "provider_verified" | "app_reported";
+  status: "success" | "error" | "rate_limited";
+  latencyMs?: number;
+  timestamp: string;
+}
+
 export interface QueuedEvent {
   name: string;
   externalUserId?: string;
@@ -73,4 +101,5 @@ export interface FlushResult {
   eventsCount: number;
   errorsCount: number;
   metricsCount: number;
+  aiUsageCount?: number;
 }

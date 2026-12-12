@@ -52,11 +52,30 @@ const metricsPayloadSchema = z.union([
   z.object({ metrics: z.array(metricItemSchema).min(1).max(100) }),
 ]);
 
+const aiUsageItemSchema = z.object({
+  provider: z.enum(["openai", "google", "anthropic", "groq", "other"]),
+  model: z.string().trim().min(1).max(120),
+  requestCount: z.number().int().min(1).max(100000).optional(),
+  inputTokens: z.number().int().min(0),
+  outputTokens: z.number().int().min(0),
+  reportedCostUsd: z.number().min(0).optional(),
+  costSource: z.enum(["estimated", "provider_verified", "app_reported"]).optional(),
+  status: z.enum(["success", "error", "rate_limited"]).optional(),
+  latencyMs: z.number().min(0).max(600_000).nullable().optional(),
+  timestamp: z.string().optional(),
+});
+
+const aiUsagePayloadSchema = z.union([
+  aiUsageItemSchema,
+  z.object({ records: z.array(aiUsageItemSchema).min(1).max(100) }),
+]);
+
 const batchSchema = z.object({
   health: healthSchema.optional(),
   events: z.array(eventItemSchema).max(100).optional(),
   errors: z.array(errorItemSchema).max(50).optional(),
   metrics: z.array(metricItemSchema).max(100).optional(),
+  aiUsage: z.array(aiUsageItemSchema).max(100).optional(),
 });
 
 export async function getApplicationMetadata(req: Request, res: Response): Promise<void> {
@@ -101,6 +120,13 @@ export async function ingestMetrics(req: Request, res: Response): Promise<void> 
   const parsed = metricsPayloadSchema.parse(req.body);
   const metrics = "metrics" in parsed ? parsed.metrics : [parsed];
   const result = await ingestionService.recordMetrics(req.sdkContext!, metrics);
+  sendSuccess(res, req, result, 202);
+}
+
+export async function ingestAiUsage(req: Request, res: Response): Promise<void> {
+  const parsed = aiUsagePayloadSchema.parse(req.body);
+  const records = "records" in parsed ? parsed.records : [parsed];
+  const result = await ingestionService.recordAiUsage(req.sdkContext!, records);
   sendSuccess(res, req, result, 202);
 }
 
