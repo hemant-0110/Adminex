@@ -115,11 +115,11 @@ export function Sidebar({
           ) : (
             <div className="rounded-md border border-[#162745] bg-[#091326] px-3 py-2">
               <div className="flex items-center justify-between text-xs font-medium text-slate-200">
-                <span>Phase 1 Core</span>
+                <span>Phase 2 Platform</span>
                 <span className="h-2 w-2 rounded-full bg-emerald-500" />
               </div>
               <p className="mt-0.5 text-[11px] text-slate-400">
-                P2–P10 badges indicate upcoming modules.
+                P4–P10 badges indicate upcoming modules.
               </p>
             </div>
           )}

@@ -24,14 +24,14 @@
    - Compound index: `{ workspaceId: 1, createdAt: -1 }`.
 
 ### Phase 2 — Application Management Collections
-6. **`applications`**
-   - `_id`, `workspaceId` (indexed), `name`, `slug`, `description`, `logoUrl`, `appUrl`, `type` (`web` | `backend_api` | `mobile_backend` | `saas` | `internal_tool` | `other`), `techStack` (`string[]`), `status` (`active` | `archived`), `ownerId`, `createdAt`, `updatedAt`.
-   - Compound unique index: `{ workspaceId: 1, slug: 1 }`.
-7. **`applicationEnvironments`**
-   - `_id`, `workspaceId`, `applicationId` (indexed), `name` (`development` | `staging` | `production`), `healthCheckUrl`, `healthCheckIntervalSec`, `createdAt`.
+7. **`applications`**
+   - `_id`, `workspaceId` (indexed), `publicAppId` (unique), `name`, `slug`, `description`, `logoUrl`, `appUrl`, `type` (`web` | `backend_api` | `mobile_backend` | `saas` | `internal_tool` | `other`), `techStack` (`string[]`), `version`, `status` (`active` | `archived`), `ownerId`, `archivedAt`, `lastActivityAt`, `createdAt`, `updatedAt`.
+   - Compound unique index: `{ workspaceId: 1, slug: 1 }`; query index `{ workspaceId: 1, status: 1, createdAt: -1 }`.
+8. **`applicationEnvironments`**
+   - `_id`, `workspaceId` (indexed), `applicationId` (indexed), `name` (`development` | `staging` | `production`), `healthCheckUrl`, `healthCheckIntervalSec`, `allowedOrigins`, `createdAt`, `updatedAt`.
    - Compound unique index: `{ applicationId: 1, name: 1 }`.
-8. **`applicationCredentials`**
-   - `_id`, `workspaceId`, `applicationId`, `environmentId` (indexed), `publicKey`, `secretHash` (never returned after creation), `keyPrefix`, `status` (`active` | `revoked`), `lastUsedAt`, `createdBy`, `revokedAt`, `createdAt`.
+9. **`applicationCredentials`**
+   - `_id`, `workspaceId` (indexed), `applicationId` (indexed), `environmentId` (indexed), `label`, `publicKey` (unique), `secretHash` (unique, `select: false`), `keyPrefix`, `lastFour`, `status` (`active` | `revoked`), `lastUsedAt`, `createdBy`, `revokedAt`, `revokedBy`, `createdAt`, `updatedAt`.
 
 ### Phase 3–4 — Telemetry, Monitoring & Errors
 9. **`applicationEvents`** (SDK custom events — TTL indexed by retention tier)

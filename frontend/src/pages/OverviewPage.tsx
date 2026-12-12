@@ -141,22 +141,22 @@ export function OverviewPage() {
           <CardBody>
             <div className="flex items-center justify-between">
               <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
-                Connected Applications
+                Registered Applications
               </span>
               <AppWindow className="h-4 w-4 text-blue-500" />
             </div>
             <div className="mt-3 flex items-baseline justify-between">
               <span className="text-2xl font-semibold text-slate-900 dark:text-white">
-                {overview?.stats.connectedApplicationsCount ?? 0}
+                {overviewQuery.isLoading ? "—" : (overview?.stats.connectedApplicationsCount ?? 0)}
               </span>
-              <Badge variant="neutral">Phase 2</Badge>
+              <Badge variant="accent">
+                {overview?.stats.archivedApplicationsCount ?? 0} archived
+              </Badge>
             </div>
             <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
-              Application registration launches in{" "}
               <Link to="/applications" className="text-blue-600 hover:underline dark:text-blue-400">
-                Phase 2
+                Manage applications &amp; credentials
               </Link>
-              .
             </p>
           </CardBody>
         </Card>

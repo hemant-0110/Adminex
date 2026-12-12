@@ -5,6 +5,8 @@ import { WORKSPACE_MODULES } from "./config/navigation";
 import { AuthProvider } from "./context/AuthContext";
 import { ThemeProvider } from "./context/ThemeContext";
 import { AppShell } from "./layouts/AppShell";
+import { ApplicationDetailPage } from "./pages/ApplicationDetailPage";
+import { ApplicationsPage } from "./pages/ApplicationsPage";
 import { ModulePlaceholderPage } from "./pages/ModulePlaceholderPage";
 import { NotFoundPage } from "./pages/NotFoundPage";
 import { OverviewPage } from "./pages/OverviewPage";
@@ -49,6 +51,8 @@ export default function App() {
 
                 <Route element={<AppShell />}>
                   <Route path="/" element={<OverviewPage />} />
+                  <Route path="/applications" element={<ApplicationsPage />} />
+                  <Route path="/applications/:applicationId" element={<ApplicationDetailPage />} />
                   <Route path="/users" element={<UsersAccessPage />} />
                   <Route path="/settings" element={<SettingsPage />} />
 

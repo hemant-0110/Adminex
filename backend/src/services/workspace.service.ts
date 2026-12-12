@@ -1,5 +1,6 @@
 import mongoose from "mongoose";
 import { WORKSPACE_ROLE_PERMISSIONS, type WorkspaceRole } from "../config/rbac.js";
+import { Application } from "../models/Application.js";
 import { User } from "../models/User.js";
 import { Workspace, type WorkspaceDocument, type WorkspaceType } from "../models/Workspace.js";
 import { WorkspaceActivity } from "../models/WorkspaceActivity.js";
@@ -433,7 +434,13 @@ export async function acceptWorkspaceInvitation(
 export async function getWorkspaceOverview(workspace: WorkspaceDocument) {
   const workspaceId = workspace._id;
 
-  const [members, pendingInvitationsCount, recentActivities] = await Promise.all([
+  const [
+    members,
+    pendingInvitationsCount,
+    recentActivities,
+    activeApplicationsCount,
+    archivedApplicationsCount,
+  ] = await Promise.all([
     WorkspaceMember.find({ workspaceId }).select("role"),
     WorkspaceInvitation.countDocuments({
       workspaceId,
@@ -442,6 +449,8 @@ export async function getWorkspaceOverview(workspace: WorkspaceDocument) {
       expiresAt: { $gt: new Date() },
     }),
     WorkspaceActivity.find({ workspaceId }).sort({ createdAt: -1 }).limit(10),
+    Application.countDocuments({ workspaceId, status: "active" }),
+    Application.countDocuments({ workspaceId, status: "archived" }),
   ]);
 
   const roleBreakdown: Record<WorkspaceRole, number> = {
@@ -468,13 +477,14 @@ export async function getWorkspaceOverview(workspace: WorkspaceDocument) {
       memberCount: members.length,
       pendingInvitationsCount,
       roleBreakdown,
-      connectedApplicationsCount: 0,
+      connectedApplicationsCount: activeApplicationsCount,
+      archivedApplicationsCount,
       healthyApplicationsCount: 0,
       activeIncidentsCount: 0,
       unreadNotificationsCount: 0,
     },
     moduleAvailability: {
-      applications: { enabled: false, phase: 2 },
+      applications: { enabled: true, phase: 2 },
       healthMonitoring: { enabled: false, phase: 4 },
       incidents: { enabled: false, phase: 8 },
       notifications: { enabled: false, phase: 8 },

@@ -1,7 +1,7 @@
 # Adminex — Implementation Progress
 
-**Current Phase:** Phase 1 — Adminex Core Platform  
-**Overall Status:** Phase 1 implemented and verified; awaiting user approval to begin Phase 2.
+**Current Phase:** Phase 2 — Application Management System  
+**Overall Status:** Phase 2 implemented and verified; awaiting user approval to begin Phase 3.
 
 ---
 
@@ -10,8 +10,8 @@
 | Phase | Name | Status | Notes |
 | --- | --- | --- | --- |
 | Phase 0 | Repository Audit & Initialization | Completed & Approved | Structure, design system, docs, health API, and shell verified |
-| Phase 1 | Adminex Core Platform | Completed (Pending Approval) | Auth, sessions, multi-tenant workspaces, RBAC, Users & Access, Settings, real Overview |
-| Phase 2 | Application Management System | Not Started | App registry, environments, secret credentials |
+| Phase 1 | Adminex Core Platform | Completed & Approved | Auth, sessions, multi-tenant workspaces, RBAC, Users & Access, Settings, Overview |
+| Phase 2 | Application Management System | Completed (Pending Approval) | App registry, environments, one-time secret keys, rotation/revocation, lifecycle |
 | Phase 3 | Application Connectivity & SDK | Not Started | Ingestion APIs & `@adminex/sdk` |
 | Phase 4 | Monitoring & Observability | Not Started | Health checks, API metrics, error grouping |
 | Phase 5 | AI & API Cost Intelligence | Not Started | AI usage tracking, budgets, operational assistant |
@@ -25,15 +25,12 @@
 
 ---
 
-## Phase 1 Deliverables Completed
-- [x] MongoDB/Mongoose schemas & indexes (`User`, `Session`, `Workspace`, `WorkspaceMember`, `WorkspaceInvitation`, `WorkspaceActivity`).
-- [x] Cookie-based JWT auth (`register`, `login`, `refresh` rotation, `logout`, `me`, `profile`, `verify-email`, `resend-verification`, `forgot-password`, `reset-password`, `sessions` listing/revocation, `logout-all`).
-- [x] Login & auth rate limiting (`express-rate-limit`).
-- [x] Multi-tenant workspace CRUD, invitations, membership management, and server-side RBAC (`owner`, `admin`, `member`, `viewer`).
-- [x] Frontend auth pages, route guards, workspace switcher & creator modal, `Users & Access` page, `Settings` page, and real `Overview` dashboard.
-- [x] Automated Vitest + Supertest integration tests verifying auth, refresh rotation, immediate session revocation, email/password tokens, tenant isolation, and RBAC.
-- [x] TypeScript type-check, ESLint, and production builds passing cleanly.
-
-## Remaining Configuration / Notes
-- Configure `MONGODB_URI`, `JWT_ACCESS_SECRET`, and `JWT_REFRESH_SECRET` in `backend/.env` for persistent storage (or set `USE_IN_MEMORY_DB=true` in local development).
-- Configure `RESEND_API_KEY` in `backend/.env` to deliver real transactional emails; when unset in dev, links are logged to the backend console.
+## Phase 2 Deliverables Completed
+- [x] MongoDB/Mongoose models (`Application`, `ApplicationEnvironment`, `ApplicationCredential`) with workspace isolation & compound unique indexes.
+- [x] Application RBAC permissions (`application:read/create/update/archive/delete`, `credential:read/manage`).
+- [x] Multi-environment isolation (`development`, `staging`, `production`) with separate config (`healthCheckUrl`, `healthCheckIntervalSec`, `allowedOrigins`) and environment-prefixed keys (`pk_dev_/sk_dev_`, `pk_stg_/sk_stg_`, `pk_prd_/sk_prd_`).
+- [x] One-time secret key exposure on creation/rotation; SHA-256 hashing at rest; key rotation and revocation.
+- [x] Full lifecycle endpoints (create, edit, archive, restore, delete with confirmation name verification).
+- [x] Frontend `Applications` directory, `RegisterApplicationModal` with one-time credential save screen, and `ApplicationDetailPage` with environment tabs & credential management.
+- [x] Real registered & archived application counts wired into Workspace Overview.
+- [x] Phase 1 + Phase 2 automated integration test suite (7/7 passing) plus typecheck, lint, and production build checks.

@@ -141,10 +141,115 @@ export interface WorkspaceOverviewData {
     pendingInvitationsCount: number;
     roleBreakdown: Record<WorkspaceRole, number>;
     connectedApplicationsCount: number;
+    archivedApplicationsCount?: number;
     healthyApplicationsCount: number;
     activeIncidentsCount: number;
     unreadNotificationsCount: number;
   };
   moduleAvailability: Record<string, { enabled: boolean; phase: number }>;
   recentActivity: WorkspaceActivityItem[];
+}
+
+export type ApplicationType =
+  | "web"
+  | "backend_api"
+  | "mobile_backend"
+  | "saas"
+  | "internal_tool"
+  | "other";
+
+export type ApplicationStatus = "active" | "archived";
+export type EnvironmentName = "development" | "staging" | "production";
+export type CredentialStatus = "active" | "revoked";
+
+export interface ApplicationSummary {
+  id: string;
+  publicAppId: string;
+  name: string;
+  slug: string;
+  description: string;
+  logoUrl: string | null;
+  appUrl: string | null;
+  type: ApplicationType;
+  techStack: string[];
+  version: string;
+  status: ApplicationStatus;
+  telemetryState: "connected" | "awaiting_sdk";
+  owner: {
+    id: string;
+    name: string;
+    email: string;
+  };
+  environments: Array<{ id: string; name: EnvironmentName }>;
+  activeCredentialCount: number;
+  lastActivityAt: string | null;
+  archivedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ApplicationEnvironmentInfo {
+  id: string;
+  name: EnvironmentName;
+  healthCheckUrl: string | null;
+  healthCheckIntervalSec: number;
+  allowedOrigins: string[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ApplicationCredentialMetadata {
+  id: string;
+  environmentId: string;
+  label: string;
+  publicKey: string;
+  maskedSecret: string;
+  keyPrefix: string;
+  lastFour: string;
+  status: CredentialStatus;
+  lastUsedAt: string | null;
+  revokedAt: string | null;
+  createdAt: string;
+}
+
+export interface InitialCredentialPayload {
+  environmentId: string;
+  environmentName: EnvironmentName;
+  credentialId: string;
+  label: string;
+  publicKey: string;
+  secretKey: string;
+  maskedSecret: string;
+}
+
+export interface CreateApplicationResult {
+  application: {
+    id: string;
+    publicAppId: string;
+    name: string;
+    slug: string;
+    description: string;
+    logoUrl: string | null;
+    appUrl: string | null;
+    type: ApplicationType;
+    techStack: string[];
+    version: string;
+    status: ApplicationStatus;
+    telemetryState: "awaiting_sdk";
+    createdAt: string;
+  };
+  environments: ApplicationEnvironmentInfo[];
+  initialCredentials: InitialCredentialPayload[];
+}
+
+export interface ApplicationDetailData {
+  application: Omit<ApplicationSummary, "environments" | "activeCredentialCount">;
+  environments: ApplicationEnvironmentInfo[];
+  credentials: ApplicationCredentialMetadata[];
+  monitoringSummary: {
+    sdkConnected: boolean;
+    recentErrorsCount: number;
+    apiRequests24h: number;
+    availableInPhase: number;
+  };
 }

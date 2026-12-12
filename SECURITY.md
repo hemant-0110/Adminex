@@ -7,7 +7,7 @@
 
 ---
 
-## Implemented Controls (Phase 0 & Phase 1)
+## Implemented Controls (Phases 0–2)
 - **HTTP Security Headers & CORS:** `helmet` enabled; CORS restricted to `CORS_ORIGIN` with `credentials: true`.
 - **Body Size Caps & Request Tracing:** JSON/URL-encoded payloads bounded (`100kb`) and correlated via `X-Request-Id`.
 - **Error Sanitization:** Centralized error handler hides stack traces and internal errors when `NODE_ENV=production`.
@@ -15,12 +15,12 @@
 - **Immediate Session Revocation:** Refresh tokens are SHA-256 hashed in `sessions`; `requireAuth` checks active unrevoked session status on every authenticated request so revoking a session or resetting a password invalidates access immediately.
 - **Password Hashing & Token Security:** Passwords hashed via `bcryptjs` (cost 12); email verification, password reset, and workspace invitation tokens are stored exclusively as SHA-256 hashes with expiration timestamps.
 - **Rate Limiting:** `express-rate-limit` protects `/api/v1/auth/*` endpoints, with stricter limits on `/login`.
-- **Multi-Tenant Isolation & RBAC:** `requireWorkspaceMember` validates workspace membership server-side and `requireWorkspacePermission` enforces `owner`, `admin`, `member`, and `viewer` permissions.
+- **Multi-Tenant Isolation & RBAC:** `requireWorkspaceMember` validates workspace membership server-side and `requireWorkspacePermission` enforces `owner`, `admin`, `member`, and `viewer` permissions across workspaces and applications.
+- **Application Credential Protection (Phase 2):** Secret API keys (`sk_dev_*`, `sk_stg_*`, `sk_prd_*`) are displayed only once at generation/rotation and stored exclusively as SHA-256 hashes (`secretHash` with `select: false`) alongside safe `keyPrefix` + `lastFour` metadata.
 
 ---
 
-## Planned Security Controls (Phase 2+)
-- **Phase 2:** One-time display of application secret keys; salted SHA-256 / HMAC key hashing at rest.
+## Planned Security Controls (Phase 3+)
 - **Phase 3–4:** SDK payload PII/secret scrubbing; ingestion rate limiting per application credential.
 - **Phase 6–7:** Cryptographic webhook signature verification (Stripe/Razorpay); zero raw card data storage; auditable external user management actions.
 - **Phase 9:** Append-only audit logging protected from modification/deletion via normal API routes.

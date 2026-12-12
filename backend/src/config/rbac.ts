@@ -8,7 +8,14 @@ export type WorkspacePermission =
   | "member:invite"
   | "member:update_role"
   | "member:remove"
-  | "overview:read";
+  | "overview:read"
+  | "application:read"
+  | "application:create"
+  | "application:update"
+  | "application:archive"
+  | "application:delete"
+  | "credential:read"
+  | "credential:manage";
 
 export const WORKSPACE_ROLE_PERMISSIONS: Record<WorkspaceRole, readonly WorkspacePermission[]> = {
   owner: [
@@ -20,6 +27,13 @@ export const WORKSPACE_ROLE_PERMISSIONS: Record<WorkspaceRole, readonly Workspac
     "member:update_role",
     "member:remove",
     "overview:read",
+    "application:read",
+    "application:create",
+    "application:update",
+    "application:archive",
+    "application:delete",
+    "credential:read",
+    "credential:manage",
   ],
   admin: [
     "workspace:read",
@@ -29,9 +43,29 @@ export const WORKSPACE_ROLE_PERMISSIONS: Record<WorkspaceRole, readonly Workspac
     "member:update_role",
     "member:remove",
     "overview:read",
+    "application:read",
+    "application:create",
+    "application:update",
+    "application:archive",
+    "application:delete",
+    "credential:read",
+    "credential:manage",
   ],
-  member: ["workspace:read", "member:read", "overview:read"],
-  viewer: ["workspace:read", "member:read", "overview:read"],
+  member: [
+    "workspace:read",
+    "member:read",
+    "overview:read",
+    "application:read",
+    "application:create",
+    "application:update",
+    "credential:read",
+  ],
+  viewer: [
+    "workspace:read",
+    "member:read",
+    "overview:read",
+    "application:read",
+  ],
 };
 
 export function hasWorkspacePermission(

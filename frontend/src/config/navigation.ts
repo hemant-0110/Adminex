@@ -45,7 +45,7 @@ export const WORKSPACE_MODULES: WorkspaceModule[] = [
     path: "/applications",
     icon: AppWindow,
     phase: 2,
-    implemented: false,
+    implemented: true,
     description:
       "Register, configure, and manage external web apps, APIs, mobile backends, and SaaS services across environments.",
     plannedFeatures: [

@@ -2,6 +2,14 @@
 
 All notable changes to Adminex will be documented in this file.
 
+## [0.3.0] - 2026-12-13 (Phase 2 — Application Management System)
+### Added
+- **Application Registry & Models:** Implemented `Application`, `ApplicationEnvironment`, and `ApplicationCredential` schemas with workspace-scoped uniqueness and indexing.
+- **Environments & Credentials:** Added isolated `development`, `staging`, and `production` environments per application with environment-specific settings and `pk_*/sk_*` credentials. Secret keys are returned only once upon creation or rotation and stored as SHA-256 hashes.
+- **Application Lifecycle & RBAC:** Implemented create, edit, archive, restore, and name-confirmed delete endpoints protected by workspace RBAC (`application:*`, `credential:*`).
+- **Frontend Applications Console:** Added `ApplicationsPage`, `RegisterApplicationModal` (with one-time secret key reveal), and `ApplicationDetailPage` (environment switcher, config editor, credential generation/rotation/revocation, lifecycle controls), plus live application counts on `OverviewPage`.
+- **Automated Tests:** Added `backend/tests/phase2.applications.test.ts` verifying multi-app registration, one-time secret handling, rotation/revocation, lifecycle actions, cross-tenant isolation, and viewer RBAC boundaries.
+
 ## [0.2.0] - 2026-12-12 (Phase 1 — Adminex Core Platform)
 ### Added
 - **Authentication & Sessions:** Registration, login, logout, refresh token rotation, email verification, password reset, active session listing, single-session revocation, and logout-all-devices using `HttpOnly` JWT cookies and `express-rate-limit`.

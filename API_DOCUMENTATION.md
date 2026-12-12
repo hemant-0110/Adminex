@@ -86,8 +86,27 @@ All workspace endpoints require `requireAuth`. Workspace-scoped routes enforce `
 
 ---
 
-## 5. Upcoming Namespaces (Phases 2–11)
-- `/api/v1/applications` *(Phase 2)*
+## 5. Application Management Endpoints (Phase 2)
+
+Mounted at `/api/v1/workspaces/:workspaceId/applications`. Every route enforces `requireAuth`, `requireWorkspaceMember`, and `requireWorkspacePermission(...)`.
+
+| Method | Path | Permission | Description |
+| --- | --- | --- | --- |
+| `GET` | `/` | `application:read` | List workspace applications (`?status=&type=&search=`) |
+| `POST` | `/` | `application:create` | Register app, provision environments & return initial secret keys **once** |
+| `GET` | `/:applicationId` | `application:read` | Fetch app detail, environments & masked credential metadata (no secret) |
+| `PATCH` | `/:applicationId` | `application:update` | Update app name, description, type, tech stack, version, URL, or owner |
+| `POST` | `/:applicationId/archive` | `application:archive` | Archive an active application |
+| `POST` | `/:applicationId/restore` | `application:archive` | Restore an archived application |
+| `DELETE` | `/:applicationId` | `application:delete` | Permanently delete app, environments, and credentials (`{ confirmName }`) |
+| `PATCH` | `/:applicationId/environments/:environmentId` | `application:update` | Update environment health-check URL, interval, or allowed origins |
+| `POST` | `/:applicationId/environments/:environmentId/credentials` | `credential:manage` | Generate new environment API key (secret returned **once**) |
+| `POST` | `/:applicationId/credentials/:credentialId/rotate` | `credential:manage` | Revoke existing key and issue replacement secret **once** |
+| `POST` | `/:applicationId/credentials/:credentialId/revoke` | `credential:manage` | Permanently revoke an active API key |
+
+---
+
+## 6. Upcoming Namespaces (Phases 3–11)
 - `/api/v1/ingest` *(Phase 3)*
 - `/api/v1/monitoring` *(Phase 4)*
 - `/api/v1/ai-usage` *(Phase 5)*
