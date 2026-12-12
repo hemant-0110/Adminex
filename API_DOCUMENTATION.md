@@ -1,0 +1,99 @@
+# Adminex — API Documentation
+
+**Base URL:** `/api/v1`  
+**Format:** JSON (`Content-Type: application/json`)  
+**Auth Transport:** `HttpOnly`, `SameSite=Lax` cookies (`adminex_access_token`, `adminex_refresh_token`) with optional `Authorization: Bearer <token>` header fallback.
+
+---
+
+## 1. Standard Response Envelopes
+
+### Success Response
+```json
+{
+  "success": true,
+  "data": {},
+  "meta": {
+    "requestId": "6f9d2b74-...",
+    "timestamp": "2026-12-12T18:11:15.000Z"
+  }
+}
+```
+
+### Error Response
+```json
+{
+  "success": false,
+  "error": {
+    "code": "FORBIDDEN",
+    "message": "Role 'viewer' lacks 'member:invite' permission"
+  },
+  "meta": {
+    "requestId": "6f9d2b74-...",
+    "timestamp": "2026-12-12T18:11:15.000Z"
+  }
+}
+```
+
+---
+
+## 2. System Endpoints (Phase 0)
+
+- `GET /api/v1/health` — Backend service status, uptime, and database state.
+- `GET /api/v1/meta` — Active phase metadata and capability flags.
+
+---
+
+## 3. Authentication & Session Endpoints (Phase 1)
+
+| Method | Path | Auth | Rate Limited | Description |
+| --- | --- | --- | --- | --- |
+| `POST` | `/api/v1/auth/register` | Public | Yes | Register user, create default personal workspace, set auth cookies |
+| `POST` | `/api/v1/auth/login` | Public | Strict | Authenticate credentials, create session, set auth cookies |
+| `POST` | `/api/v1/auth/refresh` | Refresh Cookie | Yes | Rotate refresh token and issue fresh access token |
+| `POST` | `/api/v1/auth/logout` | Optional/Cookie | No | Revoke current session and clear cookies |
+| `POST` | `/api/v1/auth/verify-email` | Public | Yes | Verify email via token and activate account |
+| `POST` | `/api/v1/auth/resend-verification` | `requireAuth` | Yes | Issue new email verification token |
+| `POST` | `/api/v1/auth/forgot-password` | Public | Yes | Request password reset token |
+| `POST` | `/api/v1/auth/reset-password` | Public | Yes | Reset password and revoke all active sessions |
+| `GET` | `/api/v1/auth/me` | `requireAuth` | No | Return authenticated user profile & workspace memberships |
+| `PATCH` | `/api/v1/auth/profile` | `requireAuth` | No | Update current user's name and avatar URL |
+| `GET` | `/api/v1/auth/sessions` | `requireAuth` | No | List active unrevoked sessions |
+| `DELETE` | `/api/v1/auth/sessions/:sessionId` | `requireAuth` | No | Revoke a specific session immediately |
+| `POST` | `/api/v1/auth/logout-all` | `requireAuth` | No | Revoke all active sessions for current user |
+
+---
+
+## 4. Workspace & RBAC Endpoints (Phase 1)
+
+All workspace endpoints require `requireAuth`. Workspace-scoped routes enforce `requireWorkspaceMember` and `requireWorkspacePermission(...)` server-side.
+
+| Method | Path | Permission | Description |
+| --- | --- | --- | --- |
+| `GET` | `/api/v1/workspaces` | Authenticated | List workspaces the user belongs to |
+| `POST` | `/api/v1/workspaces` | Authenticated | Create a new personal or organization workspace |
+| `POST` | `/api/v1/workspaces/invitations/accept` | Authenticated | Accept a workspace invitation token matching user email |
+| `GET` | `/api/v1/workspaces/:workspaceId` | `workspace:read` | Fetch workspace details & permissions |
+| `PATCH` | `/api/v1/workspaces/:workspaceId` | `workspace:update` | Update workspace name or type (Owner/Admin) |
+| `DELETE` | `/api/v1/workspaces/:workspaceId` | `workspace:delete` | Delete workspace (Owner only, >1 workspace required) |
+| `GET` | `/api/v1/workspaces/:workspaceId/overview` | `overview:read` | Real workspace counts, role breakdown, and activity |
+| `GET` | `/api/v1/workspaces/:workspaceId/members` | `member:read` | List workspace members |
+| `PATCH` | `/api/v1/workspaces/:workspaceId/members/:memberId` | `member:update_role` | Update member role or transfer ownership |
+| `DELETE` | `/api/v1/workspaces/:workspaceId/members/:memberId` | `member:remove` | Remove a member from workspace |
+| `GET` | `/api/v1/workspaces/:workspaceId/invitations` | `member:invite` | List active pending invitations |
+| `POST` | `/api/v1/workspaces/:workspaceId/invitations` | `member:invite` | Invite user by email (`admin`, `member`, `viewer`) |
+| `DELETE` | `/api/v1/workspaces/:workspaceId/invitations/:invitationId` | `member:invite` | Revoke a pending invitation |
+
+---
+
+## 5. Upcoming Namespaces (Phases 2–11)
+- `/api/v1/applications` *(Phase 2)*
+- `/api/v1/ingest` *(Phase 3)*
+- `/api/v1/monitoring` *(Phase 4)*
+- `/api/v1/ai-usage` *(Phase 5)*
+- `/api/v1/app-users` *(Phase 6)*
+- `/api/v1/revenue` *(Phase 7)*
+- `/api/v1/incidents` & `/api/v1/notifications` *(Phase 8)*
+- `/api/v1/audit` *(Phase 9)*
+- `/api/v1/integrations` & `/api/v1/automations` *(Phase 10)*
+- `/api/v1/billing` *(Phase 11)*

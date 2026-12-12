@@ -1,0 +1,71 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { RedirectIfAuthenticated, RequireAuth } from "./components/auth/RouteGuards";
+import { WORKSPACE_MODULES } from "./config/navigation";
+import { AuthProvider } from "./context/AuthContext";
+import { ThemeProvider } from "./context/ThemeContext";
+import { AppShell } from "./layouts/AppShell";
+import { ModulePlaceholderPage } from "./pages/ModulePlaceholderPage";
+import { NotFoundPage } from "./pages/NotFoundPage";
+import { OverviewPage } from "./pages/OverviewPage";
+import { SettingsPage } from "./pages/SettingsPage";
+import { UsersAccessPage } from "./pages/UsersAccessPage";
+import { AcceptInvitePage } from "./pages/auth/AcceptInvitePage";
+import { ForgotPasswordPage } from "./pages/auth/ForgotPasswordPage";
+import { LoginPage } from "./pages/auth/LoginPage";
+import { RegisterPage } from "./pages/auth/RegisterPage";
+import { ResetPasswordPage } from "./pages/auth/ResetPasswordPage";
+import { VerifyEmailPage } from "./pages/auth/VerifyEmailPage";
+
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      refetchOnWindowFocus: false,
+    },
+  },
+});
+
+export default function App() {
+  return (
+    <ThemeProvider>
+      <QueryClientProvider client={queryClient}>
+        <AuthProvider>
+          <BrowserRouter>
+            <Routes>
+              {/* Public auth routes (redirect to / if already signed in) */}
+              <Route element={<RedirectIfAuthenticated />}>
+                <Route path="/login" element={<LoginPage />} />
+                <Route path="/register" element={<RegisterPage />} />
+                <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+                <Route path="/reset-password" element={<ResetPasswordPage />} />
+              </Route>
+
+              {/* Email verification works whether signed in or not */}
+              <Route path="/verify-email" element={<VerifyEmailPage />} />
+
+              {/* Authenticated routes */}
+              <Route element={<RequireAuth />}>
+                <Route path="/accept-invite" element={<AcceptInvitePage />} />
+
+                <Route element={<AppShell />}>
+                  <Route path="/" element={<OverviewPage />} />
+                  <Route path="/users" element={<UsersAccessPage />} />
+                  <Route path="/settings" element={<SettingsPage />} />
+
+                  {WORKSPACE_MODULES.filter((mod) => !mod.implemented).map((mod) => (
+                    <Route
+                      key={mod.id}
+                      path={mod.path}
+                      element={<ModulePlaceholderPage module={mod} />}
+                    />
+                  ))}
+                  <Route path="*" element={<NotFoundPage />} />
+                </Route>
+              </Route>
+            </Routes>
+          </BrowserRouter>
+        </AuthProvider>
+      </QueryClientProvider>
+    </ThemeProvider>
+  );
+}

@@ -1,0 +1,307 @@
+import { useQuery } from "@tanstack/react-query";
+import {
+  Activity,
+  AlertCircle,
+  AppWindow,
+  Bell,
+  CheckCircle2,
+  Clock,
+  MailWarning,
+  RefreshCw,
+  ShieldAlert,
+  Users,
+} from "lucide-react";
+import { useState } from "react";
+import { Link } from "react-router-dom";
+import { Badge } from "../components/ui/Badge";
+import { Button } from "../components/ui/Button";
+import { Card, CardBody, CardHeader } from "../components/ui/Card";
+import { StatePanel } from "../components/ui/StatePanel";
+import { useAuth } from "../context/AuthContext";
+import { useSystemHealth } from "../hooks/useSystemStatus";
+import { resendVerification } from "../services/authService";
+import { fetchWorkspaceOverview } from "../services/workspaceService";
+
+export function OverviewPage() {
+  const { user, activeWorkspace } = useAuth();
+  const healthQuery = useSystemHealth();
+  const [resendNotice, setResendNotice] = useState<string | null>(null);
+  const [resending, setResending] = useState(false);
+
+  const overviewQuery = useQuery({
+    queryKey: ["workspace", activeWorkspace?.id, "overview"],
+    queryFn: () => fetchWorkspaceOverview(activeWorkspace!.id),
+    enabled: Boolean(activeWorkspace?.id),
+  });
+
+  const handleResendVerification = async () => {
+    setResending(true);
+    setResendNotice(null);
+    try {
+      const delivery = await resendVerification();
+      setResendNotice(
+        delivery.mode === "resend"
+          ? "Verification email sent. Please check your inbox."
+          : "Verification token generated. Check backend console logs for the link (Resend API key is not configured)."
+      );
+    } catch {
+      setResendNotice("Unable to resend verification email right now.");
+    } finally {
+      setResending(false);
+    }
+  };
+
+  const overview = overviewQuery.data;
+  const health = healthQuery.data?.payload.data;
+
+  return (
+    <div className="space-y-6">
+      {/* Page Header */}
+      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+        <div>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <h1 className="text-xl font-semibold tracking-tight text-slate-900 dark:text-white">
+              {activeWorkspace?.name ?? "Workspace"} Overview
+            </h1>
+            {activeWorkspace ? (
+              <Badge variant="accent" className="capitalize">
+                {activeWorkspace.type} · {activeWorkspace.role}
+              </Badge>
+            ) : null}
+          </div>
+          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+            Genuine operational summary for your active Adminex workspace.
+          </p>
+        </div>
+
+        <Button
+          variant="secondary"
+          size="sm"
+          onClick={() => {
+            void overviewQuery.refetch();
+            void healthQuery.refetch();
+          }}
+          disabled={overviewQuery.isFetching}
+        >
+          <RefreshCw className={`h-3.5 w-3.5 ${overviewQuery.isFetching ? "animate-spin" : ""}`} />
+          <span>Refresh</span>
+        </Button>
+      </div>
+
+      {/* Email Verification Notice */}
+      {user && !user.emailVerifiedAt ? (
+        <div className="flex flex-col justify-between gap-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 sm:flex-row sm:items-center dark:border-amber-500/30 dark:bg-amber-500/10">
+          <div className="flex items-start gap-2.5 text-xs text-amber-800 dark:text-amber-200">
+            <MailWarning className="mt-0.5 h-4 w-4 shrink-0" />
+            <div>
+              <div className="font-semibold">Email verification pending ({user.email})</div>
+              <div className="mt-0.5 opacity-90">
+                {resendNotice ??
+                  "Verify your email address to activate full account recovery and team notifications."}
+              </div>
+            </div>
+          </div>
+          <div className="flex shrink-0 items-center gap-2">
+            <Link to="/verify-email">
+              <Button variant="secondary" size="sm">
+                Enter Token
+              </Button>
+            </Link>
+            <Button
+              variant="primary"
+              size="sm"
+              onClick={handleResendVerification}
+              disabled={resending}
+            >
+              {resending ? "Sending..." : "Resend Link"}
+            </Button>
+          </div>
+        </div>
+      ) : null}
+
+      {overviewQuery.isError ? (
+        <Card>
+          <StatePanel
+            tone="error"
+            icon={AlertCircle}
+            title="Unable to Load Workspace Overview"
+            description="Could not fetch workspace metrics from the backend API."
+            action={
+              <Button variant="primary" size="sm" onClick={() => void overviewQuery.refetch()}>
+                Retry
+              </Button>
+            }
+          />
+        </Card>
+      ) : null}
+
+      {/* Core Metric Cards */}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <Card>
+          <CardBody>
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                Connected Applications
+              </span>
+              <AppWindow className="h-4 w-4 text-blue-500" />
+            </div>
+            <div className="mt-3 flex items-baseline justify-between">
+              <span className="text-2xl font-semibold text-slate-900 dark:text-white">
+                {overview?.stats.connectedApplicationsCount ?? 0}
+              </span>
+              <Badge variant="neutral">Phase 2</Badge>
+            </div>
+            <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
+              Application registration launches in{" "}
+              <Link to="/applications" className="text-blue-600 hover:underline dark:text-blue-400">
+                Phase 2
+              </Link>
+              .
+            </p>
+          </CardBody>
+        </Card>
+
+        <Card>
+          <CardBody>
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                Application Health Summary
+              </span>
+              <Activity className="h-4 w-4 text-blue-500" />
+            </div>
+            <div className="mt-3 flex items-baseline justify-between">
+              <span className="text-lg font-semibold text-slate-900 dark:text-white">
+                Awaiting Apps
+              </span>
+              <Badge variant={health?.status === "ok" ? "success" : "warning"}>
+                API {health?.status === "ok" ? "Online" : "Checking"}
+              </Badge>
+            </div>
+            <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
+              Health probes & uptime tracking activate in Phase 4.
+            </p>
+          </CardBody>
+        </Card>
+
+        <Card>
+          <CardBody>
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                Workspace Members
+              </span>
+              <Users className="h-4 w-4 text-blue-500" />
+            </div>
+            <div className="mt-3 flex items-baseline justify-between">
+              <span className="text-2xl font-semibold text-slate-900 dark:text-white">
+                {overviewQuery.isLoading ? "—" : (overview?.stats.memberCount ?? 0)}
+              </span>
+              <Badge variant="accent">
+                {overview?.stats.pendingInvitationsCount ?? 0} pending
+              </Badge>
+            </div>
+            <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
+              <Link to="/users" className="text-blue-600 hover:underline dark:text-blue-400">
+                Manage members & invitations
+              </Link>
+            </p>
+          </CardBody>
+        </Card>
+
+        <Card>
+          <CardBody>
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                Active Incidents
+              </span>
+              <ShieldAlert className="h-4 w-4 text-blue-500" />
+            </div>
+            <div className="mt-3 flex items-baseline justify-between">
+              <span className="text-2xl font-semibold text-slate-900 dark:text-white">
+                {overview?.stats.activeIncidentsCount ?? 0}
+              </span>
+              <Badge variant="neutral">Phase 8</Badge>
+            </div>
+            <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
+              Incident workflows activate in Phase 8.
+            </p>
+          </CardBody>
+        </Card>
+      </div>
+
+      {/* Main Two-Column Section: Recent Activity + Role Breakdown & Notifications Empty State */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+        <Card className="lg:col-span-2">
+          <CardHeader
+            title="Recent Workspace Activity"
+            description="Authentic audit events recorded for workspace membership and configuration."
+          />
+          {overviewQuery.isLoading ? (
+            <CardBody className="space-y-3">
+              <div className="h-10 animate-pulse rounded bg-slate-100 dark:bg-[#10203d]" />
+              <div className="h-10 animate-pulse rounded bg-slate-100 dark:bg-[#10203d]" />
+            </CardBody>
+          ) : overview && overview.recentActivity.length > 0 ? (
+            <div className="divide-y divide-slate-100 dark:divide-[#182949]">
+              {overview.recentActivity.map((item) => (
+                <div key={item.id} className="flex items-start justify-between gap-4 px-5 py-3.5">
+                  <div className="flex min-w-0 items-start gap-3">
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-blue-500" />
+                    <div className="min-w-0">
+                      <div className="text-sm text-slate-900 dark:text-slate-100">
+                        {item.summary}
+                      </div>
+                      <div className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                        Actor: {item.actorName} · <code>{item.action}</code>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="flex shrink-0 items-center gap-1 text-xs text-slate-400">
+                    <Clock className="h-3 w-3" />
+                    <span>{new Date(item.createdAt).toLocaleString()}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <StatePanel
+              icon={Clock}
+              title="No Activity Recorded Yet"
+              description="Actions like workspace updates and member invitations will appear here."
+            />
+          )}
+        </Card>
+
+        <div className="space-y-6">
+          <Card>
+            <CardHeader title="Member Role Breakdown" description="Active server-enforced RBAC roles" />
+            <CardBody className="space-y-2.5">
+              {(["owner", "admin", "member", "viewer"] as const).map((role) => (
+                <div
+                  key={role}
+                  className="flex items-center justify-between rounded-md border border-slate-100 px-3 py-2 text-xs dark:border-[#182949]"
+                >
+                  <span className="font-medium capitalize text-slate-700 dark:text-slate-300">
+                    {role}
+                  </span>
+                  <Badge variant="neutral">
+                    {overview?.stats.roleBreakdown[role] ?? 0}
+                  </Badge>
+                </div>
+              ))}
+            </CardBody>
+          </Card>
+
+          <Card>
+            <CardHeader title="Recent Notifications" description="Workspace alert feed" />
+            <StatePanel
+              icon={Bell}
+              title="No Recent Notifications"
+              description="Alert channels and automated notifications activate in Phase 8."
+              badge={<Badge variant="neutral">0 unread</Badge>}
+            />
+          </Card>
+        </div>
+      </div>
+    </div>
+  );
+}
