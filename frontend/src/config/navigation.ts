@@ -149,7 +149,7 @@ export const WORKSPACE_MODULES: WorkspaceModule[] = [
     path: "/integrations",
     icon: Plug,
     phase: 10,
-    implemented: false,
+    implemented: true,
     description:
       "Connect third-party infrastructure, version control, error tracking, and event-driven automation workflows.",
     plannedFeatures: [

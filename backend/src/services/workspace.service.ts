@@ -594,6 +594,7 @@ export async function getWorkspaceOverview(
       incidents: { enabled: true, phase: 8 },
       notifications: { enabled: true, phase: 8 },
       security: { enabled: true, phase: 9 },
+      integrations: { enabled: true, phase: 10 },
     },
     recentActivity: recentActivities.map((a) => ({
       id: a._id.toString(),

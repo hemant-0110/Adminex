@@ -4,6 +4,7 @@ import { AiUsageRecord, type AiProvider } from "../models/AiUsageRecord.js";
 import { Application } from "../models/Application.js";
 import { WorkspaceActivity } from "../models/WorkspaceActivity.js";
 import { BadRequestError, NotFoundError } from "../utils/AppError.js";
+import { dispatchAutomationTrigger } from "./automation.service.js";
 
 export type AiAnalyticsRange = "7d" | "30d" | "90d";
 
@@ -359,5 +360,53 @@ export async function deleteAiBudget(
   const res = await AiBudget.deleteOne({ _id: budgetId, workspaceId });
   if (res.deletedCount === 0) {
     throw new NotFoundError("AI budget not found");
+  }
+}
+
+export async function evaluateAndDispatchAiBudgetTriggers(
+  workspaceId: mongoose.Types.ObjectId
+): Promise<void> {
+  const budgets = await AiBudget.find({ workspaceId, enabled: true }).lean();
+  if (budgets.length === 0) return;
+
+  const monthStart = getStartOfMonthUtc();
+  const mtdRecords = await AiUsageRecord.find({
+    workspaceId,
+    recordedAt: { $gte: monthStart },
+  })
+    .select("applicationId provider estimatedCostUsd")
+    .limit(10000)
+    .lean();
+
+  for (const b of budgets) {
+    let mtdSpendUsd = 0;
+    for (const mtd of mtdRecords) {
+      if (b.scope === "workspace") {
+        mtdSpendUsd += mtd.estimatedCostUsd;
+      } else if (
+        b.scope === "application" &&
+        b.applicationId &&
+        mtd.applicationId.equals(b.applicationId)
+      ) {
+        mtdSpendUsd += mtd.estimatedCostUsd;
+      } else if (b.scope === "provider" && b.provider && mtd.provider === b.provider) {
+        mtdSpendUsd += mtd.estimatedCostUsd;
+      }
+    }
+
+    const pctUsed = Number(((mtdSpendUsd / b.monthlyLimitUsd) * 100).toFixed(1));
+    if (pctUsed >= b.warningThresholdPct) {
+      await dispatchAutomationTrigger(workspaceId, "ai.budget_exceeded", {
+        budgetId: b._id.toString(),
+        budgetName: b.name,
+        scope: b.scope,
+        applicationId: b.applicationId ? b.applicationId.toString() : null,
+        provider: b.provider ?? null,
+        pctUsed,
+        mtdSpendUsd: roundUsd(mtdSpendUsd),
+        monthlyLimitUsd: b.monthlyLimitUsd,
+        warningThresholdPct: b.warningThresholdPct,
+      });
+    }
   }
 }

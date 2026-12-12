@@ -2,6 +2,14 @@
 
 All notable changes to Adminex will be documented in this file.
 
+## [0.11.0] - 2026-12-13 (Phase 10 — Integrations & Automation)
+### Added
+- **Integration Registry (`Integration.ts`, `integration.service.ts`):** Added 11-provider catalog (`GitHub`, `GitLab`, `Vercel`, `AWS`, `Google Cloud`, `MongoDB Atlas`, `Sentry`, `Slack`, `Discord`, `Stripe`, `Razorpay`) with live verification checks, AES-256-GCM encrypted credential storage (`INTEGRATION_ENCRYPTION_KEY`), masked credential hints, connectivity re-testing, and disconnect auditing.
+- **Declarative Automation Engine (`AutomationRule.ts`, `AutomationExecution.ts`, `automation.service.ts`):** Added rule-based WHEN → IF → THEN automation engine supporting `application.unavailable`, `application.recovered`, `ai.budget_exceeded`, `monitoring.alert_triggered`, and `security.suspicious_activity` triggers, typed conditions, curated safe actions (`create_incident`, `notify_admins`, `notify_owner`, `notify_workspace`, `record_event`, `dispatch_integration`), execution history, partial-failure tracking, and enable/disable controls.
+- **Platform Event Wiring:** Wired automation evaluation into `healthProbe.service.ts`, `aiIntelligence.service.ts` / `ingestion.service.ts` (AI budget threshold checks), and `audit.service.ts`.
+- **Frontend Console (`IntegrationsPage.tsx`):** Added verified connection management, provider connection modal, automation workflow builder with presets, execution history log viewer, and RBAC permission gating.
+- **Tests:** Added `backend/tests/phase10.integrations-automations.test.ts` verifying provider connection gating, encrypted secret masking, production outage automation escalation, 80% AI budget automation trigger, partial-failure resilience, enable/disable toggle, and viewer RBAC.
+
 ## [0.10.0] - 2026-12-13 (Phase 9 — Security & Audit Management)
 ### Added
 - **Append-Only Audit Trails (`AuditLog`, `requestContext.ts`):** Added `AuditLog` schema protected against updates and deletions via Mongoose mutation hooks and `403 AUDIT_LOG_IMMUTABLE` endpoints, enriched via `AsyncLocalStorage` (`requestId`, `ipAddress`, `userAgent`) with recursive secret scrubbing.

@@ -815,4 +815,110 @@ export interface SecurityOverviewData {
   rbacMatrix: Record<WorkspaceRole, readonly string[]>;
 }
 
+export type IntegrationProviderId =
+  | "github"
+  | "gitlab"
+  | "vercel"
+  | "aws"
+  | "gcp"
+  | "mongodb_atlas"
+  | "sentry"
+  | "slack"
+  | "discord"
+  | "stripe"
+  | "razorpay";
+
+export interface IntegrationCatalogEntry {
+  provider: IntegrationProviderId;
+  name: string;
+  category: "scm" | "cloud" | "database" | "observability" | "messaging" | "payments";
+  description: string;
+  credentialLabel: string;
+  credentialPlaceholder: string;
+  configFields: Array<{
+    key: string;
+    label: string;
+    placeholder: string;
+    required?: boolean;
+  }>;
+}
+
+export interface IntegrationRecord {
+  id: string;
+  provider: IntegrationProviderId;
+  name: string;
+  status: "connected" | "error";
+  credentialHint: string;
+  config: Record<string, string>;
+  verificationSummary: string;
+  lastVerifiedAt: string | null;
+  lastError: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type AutomationTriggerType =
+  | "application.unavailable"
+  | "application.recovered"
+  | "ai.budget_exceeded"
+  | "monitoring.alert_triggered"
+  | "security.suspicious_activity";
+
+export type AutomationOperator = "eq" | "neq" | "gte" | "lte" | "contains";
+
+export type AutomationActionType =
+  | "create_incident"
+  | "notify_admins"
+  | "notify_owner"
+  | "notify_workspace"
+  | "record_event"
+  | "dispatch_integration";
+
+export interface AutomationCondition {
+  field: string;
+  operator: AutomationOperator;
+  value: string | number;
+}
+
+export interface AutomationAction {
+  type: AutomationActionType;
+  severity?: "info" | "warning" | "critical" | "low" | "medium" | "high";
+  titleTemplate?: string;
+  messageTemplate?: string;
+  integrationId?: string;
+}
+
+export interface AutomationRuleItem {
+  id: string;
+  name: string;
+  description: string;
+  triggerType: AutomationTriggerType;
+  conditions: AutomationCondition[];
+  actions: AutomationAction[];
+  enabled: boolean;
+  executionCount: number;
+  lastExecutedAt: string | null;
+  lastStatus: "succeeded" | "partial_failure" | "failed" | null;
+  lastError: string | null;
+  createdAt: string;
+}
+
+export interface AutomationExecutionItem {
+  id: string;
+  ruleId: string;
+  ruleName: string;
+  triggerType: AutomationTriggerType;
+  triggerPayload: Record<string, unknown>;
+  status: "succeeded" | "partial_failure" | "failed";
+  actionResults: Array<{
+    actionType: AutomationActionType;
+    status: "succeeded" | "failed";
+    detail: string;
+    error: string | null;
+  }>;
+  durationMs: number;
+  executedAt: string;
+}
+
+
 

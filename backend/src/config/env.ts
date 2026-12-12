@@ -17,6 +17,7 @@ const envSchema = z.object({
     .transform((v) => v === "true"),
   JWT_ACCESS_SECRET: z.string().optional().default(""),
   JWT_REFRESH_SECRET: z.string().optional().default(""),
+  INTEGRATION_ENCRYPTION_KEY: z.string().optional().default(""),
   JWT_ACCESS_EXPIRES_IN: z.string().default("15m"),
   JWT_REFRESH_EXPIRES_IN: z.string().default("7d"),
   COOKIE_DOMAIN: z.string().optional().default(""),

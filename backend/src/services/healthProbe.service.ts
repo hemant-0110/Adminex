@@ -11,6 +11,7 @@ import {
 } from "../models/ApplicationEnvironment.js";
 import { ApplicationHealthCheck } from "../models/ApplicationHealthCheck.js";
 import { WorkspaceActivity } from "../models/WorkspaceActivity.js";
+import { dispatchAutomationTrigger } from "./automation.service.js";
 import { ensureProbeIncident } from "./incident.service.js";
 import { emitWorkspaceNotification } from "./notification.service.js";
 
@@ -103,6 +104,18 @@ export async function evaluateEnvironmentAlertRules(
           severity: rule.metric === "downtime" ? "critical" : "warning",
           title: `Alert Triggered: ${rule.name}`,
           message,
+        });
+
+        await dispatchAutomationTrigger(envDoc.workspaceId, "monitoring.alert_triggered", {
+          ruleId: rule._id.toString(),
+          ruleName: rule.name,
+          metric: rule.metric,
+          observedValue,
+          threshold: rule.threshold,
+          applicationId: envDoc.applicationId.toString(),
+          applicationName: appName,
+          environment: envDoc.name,
+          errorMessage: message,
         });
       }
     }
@@ -198,6 +211,12 @@ export async function runProbeForEnvironment(
         title: `Service Recovered: ${appName} (${envDoc.name})`,
         message: `Health checks recovered after ${previousFailures} consecutive failure(s).`,
       }),
+      dispatchAutomationTrigger(envDoc.workspaceId, "application.recovered", {
+        applicationId: envDoc.applicationId.toString(),
+        applicationName: appName,
+        environment: envDoc.name,
+        previousFailures,
+      }),
     ]);
   } else if (nextStatus === "unhealthy") {
     if (previousStatus !== "unhealthy") {
@@ -221,6 +240,14 @@ export async function runProbeForEnvironment(
       envDoc.name,
       envDoc.lastError ?? "Health check failed"
     );
+    await dispatchAutomationTrigger(envDoc.workspaceId, "application.unavailable", {
+      applicationId: envDoc.applicationId.toString(),
+      applicationName: appName,
+      environment: envDoc.name,
+      statusCode,
+      consecutiveFailures: envDoc.consecutiveFailures,
+      errorMessage: envDoc.lastError ?? "Health check failed",
+    });
   }
 
   await evaluateEnvironmentAlertRules(envDoc, appName);

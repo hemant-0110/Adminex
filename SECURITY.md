@@ -24,6 +24,11 @@
 
 ---
 
-## Upcoming Controls (Phases 10–12)
-- **Phase 10:** Encrypted third-party integration credentials and sandboxed rule-based automation without arbitrary code execution.
+## Implemented Controls (Phase 10)
+- **AES-256-GCM Secret Encryption & Verification-First Connections:** Stored third-party integration credentials (`Integration.encryptedCredentials` with `select: false`) are encrypted with `AES-256-GCM` keyed from `INTEGRATION_ENCRYPTION_KEY`, never returned after creation, and only advertised as `connected` after live verification succeeds.
+- **Zero Code Execution in Automation Workflows:** `AutomationRule` supports strictly declarative field/operator conditions and curated platform action handlers without `eval`, dynamic scripts, or shell execution.
+
+---
+
+## Upcoming Controls (Phase 12)
 - **Phase 12:** Comprehensive security review, dependency audit, and hardened Docker/CI/CD deployment baseline.

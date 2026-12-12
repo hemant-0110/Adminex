@@ -93,9 +93,13 @@
 28. **`loginEvents`**
     - `_id`, `userId` (indexed), `email` (indexed), `outcome` (`success` | `failed` | `blocked`), `failureReason`, `ipAddress`, `userAgent`, `requestId`, `isSuspicious` (indexed), `suspiciousReason`, `createdAt` (90-day TTL index).
 
-### Phase 10 — Integrations & Automation
-29. **`integrations`** (encrypted provider tokens/config)
-30. **`automationRules`** & **`automationExecutions`**
+### Phase 10 — Integrations & Automation Collections
+29. **`integrations`**
+    - `_id`, `workspaceId` (indexed), `provider` (`github` | `gitlab` | `vercel` | `aws` | `gcp` | `mongodb_atlas` | `sentry` | `slack` | `discord` | `stripe` | `razorpay`), `name`, `status` (`connected` | `error`), `encryptedCredentials` (AES-256-GCM, `select: false`), `credentialHint`, `config`, `verificationSummary`, `lastVerifiedAt`, `lastError`, `connectedBy`, `createdAt`, `updatedAt`.
+30. **`automationRules`**
+    - `_id`, `workspaceId` (indexed), `name`, `description`, `triggerType` (`application.unavailable` | `application.recovered` | `ai.budget_exceeded` | `monitoring.alert_triggered` | `security.suspicious_activity`), `conditions` (`[{ field, operator, value }]`), `actions` (`[{ type, severity, titleTemplate, messageTemplate, integrationId }]`), `enabled`, `executionCount`, `lastExecutedAt`, `lastStatus`, `lastError`, `createdBy`, `createdAt`, `updatedAt`.
+31. **`automationExecutions`**
+    - `_id`, `workspaceId` (indexed), `ruleId` (indexed), `ruleName`, `triggerType`, `triggerPayload`, `status` (`succeeded` | `partial_failure` | `failed`), `actionResults` (`[{ actionType, status, detail, error }]`), `durationMs`, `executedAt` (60-day TTL index).
 
 ### Phase 11 — Platform SaaS Billing
-31. **`subscriptions`** & **`usageRecords`**
+32. **`subscriptions`** & **`usageRecords`**

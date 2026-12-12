@@ -214,6 +214,23 @@ Mounted at `/api/v1/workspaces/:workspaceId/audit` and `/api/v1/workspaces/:work
 
 ---
 
-## 13. Upcoming Namespaces (Phases 10–11)
-- `/api/v1/integrations` & `/api/v1/automations` *(Phase 10)*
+## 13. Integrations & Automation (Phase 10)
+
+Mounted at `/api/v1/workspaces/:workspaceId/integrations` and `/api/v1/workspaces/:workspaceId/automations`. Protected by `requireAuth`, `requireWorkspaceMember`, and `integration:read/manage` or `automation:read/manage`.
+
+| Method | Path | Permission | Description |
+| --- | --- | --- | --- |
+| `GET` | `/integrations` | `integration:read` | Return provider catalog and connected/error integrations with masked credential hints |
+| `POST` | `/integrations` | `integration:manage` | Authorize, verify, encrypt, and connect an external integration |
+| `POST` | `/integrations/:integrationId/test` | `integration:manage` | Re-run live connectivity verification and update integration status |
+| `DELETE` | `/integrations/:integrationId` | `integration:manage` | Disconnect and delete encrypted integration credentials |
+| `GET` | `/automations` | `automation:read` | List workspace automation rules and recent execution history logs |
+| `POST` | `/automations` | `automation:manage` | Create declarative trigger/condition/action workflow rule |
+| `PATCH` | `/automations/:ruleId` | `automation:manage` | Enable, disable, or update conditions/actions on a rule |
+| `DELETE` | `/automations/:ruleId` | `automation:manage` | Delete an automation rule |
+| `POST` | `/automations/:ruleId/test` | `automation:manage` | Execute rule manually with synthetic trigger payload for verification |
+
+---
+
+## 14. Upcoming Namespaces (Phase 11)
 - `/api/v1/billing` *(Phase 11)*

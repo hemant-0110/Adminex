@@ -7,6 +7,7 @@ import {
   type AiRequestStatus,
 } from "../models/AiUsageRecord.js";
 import { ApiMetric } from "../models/ApiMetric.js";
+import { evaluateAndDispatchAiBudgetTriggers } from "./aiIntelligence.service.js";
 import { estimateAiRequestCostUsd } from "./aiPricing.js";
 import { Application } from "../models/Application.js";
 import { ApplicationCredential } from "../models/ApplicationCredential.js";
@@ -260,6 +261,7 @@ export async function recordAiUsage(ctx: SdkAuthContext, records: AiUsageIngestI
 
   const inserted = await AiUsageRecord.insertMany(docs);
   await touchApplicationActivity(ctx);
+  await evaluateAndDispatchAiBudgetTriggers(ctx.workspaceId);
   return { accepted: inserted.length };
 }
 

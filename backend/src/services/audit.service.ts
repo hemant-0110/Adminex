@@ -211,15 +211,22 @@ export async function recordLoginAttempt(input: {
         .select("workspaceId")
         .lean();
       await Promise.all(
-        memberships.map((m) =>
-          emitWorkspaceNotification({
+        memberships.map(async (m) => {
+          await emitWorkspaceNotification({
             workspaceId: m.workspaceId,
             category: "security_event",
             severity: input.outcome === "success" ? "warning" : "critical",
             title: `Suspicious Security Activity: ${normalizedEmail}`,
             message: `${suspiciousReason} (IP: ${input.ipAddress}).`,
-          })
-        )
+          });
+          const { dispatchAutomationTrigger } = await import("./automation.service.js");
+          await dispatchAutomationTrigger(m.workspaceId, "security.suspicious_activity", {
+            email: normalizedEmail,
+            ipAddress: input.ipAddress,
+            suspiciousReason,
+            outcome: input.outcome,
+          });
+        })
       );
     }
   }
