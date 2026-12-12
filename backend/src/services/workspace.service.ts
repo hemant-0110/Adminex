@@ -20,6 +20,7 @@ import {
 import { generateRandomToken, hashToken } from "../utils/crypto.js";
 import { getUserWorkspaces, type WorkspaceSummary } from "./auth.service.js";
 import { recordAuditEvent } from "./audit.service.js";
+import { assertWorkspaceEntitlement } from "./billing.service.js";
 import { sendWorkspaceInvitationEmail, type EmailDispatchResult } from "./email.service.js";
 
 function generateUniqueSlug(name: string): string {
@@ -306,6 +307,8 @@ export async function createWorkspaceInvitation(
   };
   emailDelivery: EmailDispatchResult;
 }> {
+  await assertWorkspaceEntitlement(workspace._id, "members");
+
   const normalizedEmail = input.email.trim().toLowerCase();
 
   const existingUser = await User.findOne({ email: normalizedEmail }).select("_id");

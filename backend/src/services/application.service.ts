@@ -24,6 +24,7 @@ import {
 } from "../utils/AppError.js";
 import { generateRandomToken, hashToken } from "../utils/crypto.js";
 import { recordAuditEvent } from "./audit.service.js";
+import { assertWorkspaceEntitlement } from "./billing.service.js";
 
 const ENV_SHORT_CODE: Record<EnvironmentName, string> = {
   development: "dev",
@@ -195,6 +196,8 @@ export async function createApplication(
     environments?: EnvironmentName[];
   }
 ) {
+  await assertWorkspaceEntitlement(workspace._id, "applications");
+
   const publicAppId = `adx_app_${generateRandomToken(8)}`;
   const cleanedTechStack = Array.from(
     new Set((input.techStack ?? []).map((t) => t.trim()).filter(Boolean))

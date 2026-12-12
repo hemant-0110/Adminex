@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Laptop, Loader2, LogOut, Trash2 } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { Badge } from "../components/ui/Badge";
+import { BillingPortalPanel } from "../components/billing/BillingPortalPanel";
 import { Button } from "../components/ui/Button";
 import { Card, CardBody, CardHeader } from "../components/ui/Card";
 import { useAuth } from "../context/AuthContext";
@@ -333,6 +334,8 @@ export function SettingsPage() {
           </div>
         )}
       </Card>
+
+      <BillingPortalPanel />
     </div>
   );
 }

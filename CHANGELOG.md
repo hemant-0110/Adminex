@@ -2,6 +2,14 @@
 
 All notable changes to Adminex will be documented in this file.
 
+## [0.12.0] - 2026-12-13 (Phase 11 — Multi-Tenant SaaS & Commercialization)
+### Added
+- **Centralized Entitlements (`plans.ts`, `Subscription.ts`, `UsageRecord.ts`, `billing.service.ts`):** Defined `free`, `pro`, `team`, and `enterprise` tiers with retention windows, trial lengths, and quota limits enforced server-side (`403 PLAN_LIMIT_EXCEEDED`) across application creation, member invitations, integrations, and automations.
+- **Subscription Lifecycle & Metering:** Built `/api/v1/workspaces/:workspaceId/billing` APIs for live usage metering (`UsageRecord`), upgrades, downgrades, 14-day trials, cancellations, and `AuditLog` tracking, plus `billing:read` and `billing:manage` RBAC permissions.
+- **Public SaaS Website (`PublicLayout.tsx`, `PublicPages.tsx`):** Added Landing (`/` when signed out or `/welcome`), Features, Integrations Catalog, live Pricing (`/pricing`), Developer Docs, and working Contact form (`/contact` → `/api/v1/public/contact`).
+- **Billing Portal UI (`BillingPortalPanel.tsx`, `/billing`, `SettingsPage.tsx`):** Added metered quota bars, monthly/yearly billing toggle, self-serve trial & plan management, cancellation controls, and subscription history.
+- **Tests:** Added `backend/tests/phase11.saas-billing.test.ts` verifying public catalog/contact endpoints, Free-tier quota enforcement across apps/members/automations, 14-day trial unlock, yearly upgrade, immediate cancellation reversion, and viewer RBAC.
+
 ## [0.11.0] - 2026-12-13 (Phase 10 — Integrations & Automation)
 ### Added
 - **Integration Registry (`Integration.ts`, `integration.service.ts`):** Added 11-provider catalog (`GitHub`, `GitLab`, `Vercel`, `AWS`, `Google Cloud`, `MongoDB Atlas`, `Sentry`, `Slack`, `Discord`, `Stripe`, `Razorpay`) with live verification checks, AES-256-GCM encrypted credential storage (`INTEGRATION_ENCRYPTION_KEY`), masked credential hints, connectivity re-testing, and disconnect auditing.

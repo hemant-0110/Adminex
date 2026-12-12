@@ -232,5 +232,14 @@ Mounted at `/api/v1/workspaces/:workspaceId/integrations` and `/api/v1/workspace
 
 ---
 
-## 14. Upcoming Namespaces (Phase 11)
-- `/api/v1/billing` *(Phase 11)*
+## 14. Public SaaS & Workspace Billing Endpoints (Phase 11)
+
+Public endpoints are mounted at `/api/v1/public` (no auth required), and workspace billing is mounted at `/api/v1/workspaces/:workspaceId/billing` (`billing:read` / `billing:manage`).
+
+| Method | Path | Auth / Permission | Description |
+| --- | --- | --- | --- |
+| `GET` | `/api/v1/public/plans` | Public | Returns centralized `free`, `pro`, `team`, and `enterprise` tier definitions |
+| `POST` | `/api/v1/public/contact` | Public (Rate-limited) | Validates and logs commercial contact inquiries (`{ name, email, company?, message }`) |
+| `GET` | `/api/v1/workspaces/:workspaceId/billing` | `billing:read` | Returns active subscription, trial state, live metered usage vs plan limits, and usage history |
+| `POST` | `/api/v1/workspaces/:workspaceId/billing/plan` | `billing:manage` | Upgrade, downgrade, or start 14-day trial (`{ planTier, billingCycle?, startTrial? }`) |
+| `POST` | `/api/v1/workspaces/:workspaceId/billing/cancel` | `billing:manage` | Cancel subscription (`{ immediate?: boolean }`), reverting to Free tier when immediate |

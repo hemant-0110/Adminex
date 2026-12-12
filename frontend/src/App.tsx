@@ -1,10 +1,13 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { Loader2 } from "lucide-react";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { RedirectIfAuthenticated, RequireAuth } from "./components/auth/RouteGuards";
+import { BillingPortalPanel } from "./components/billing/BillingPortalPanel";
 import { WORKSPACE_MODULES } from "./config/navigation";
-import { AuthProvider } from "./context/AuthContext";
+import { AuthProvider, useAuth } from "./context/AuthContext";
 import { ThemeProvider } from "./context/ThemeContext";
 import { AppShell } from "./layouts/AppShell";
+import { PublicLayout } from "./layouts/PublicLayout";
 import { AiIntelligencePage } from "./pages/AiIntelligencePage";
 import { ApplicationDetailPage } from "./pages/ApplicationDetailPage";
 import { ApplicationsPage } from "./pages/ApplicationsPage";
@@ -24,6 +27,14 @@ import { LoginPage } from "./pages/auth/LoginPage";
 import { RegisterPage } from "./pages/auth/RegisterPage";
 import { ResetPasswordPage } from "./pages/auth/ResetPasswordPage";
 import { VerifyEmailPage } from "./pages/auth/VerifyEmailPage";
+import {
+  ContactPage,
+  DocsPage,
+  FeaturesPage,
+  LandingPage,
+  PricingPage,
+  PublicIntegrationsPage,
+} from "./pages/public/PublicPages";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -33,6 +44,42 @@ const queryClient = new QueryClient({
   },
 });
 
+function RootLayoutGate() {
+  const { isAuthenticated, isLoading } = useAuth();
+  if (isLoading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-[var(--bg-canvas)] text-[var(--text-secondary)]">
+        <div className="flex items-center gap-2.5 text-sm">
+          <Loader2 className="h-4 w-4 animate-spin text-blue-500" />
+          <span>Loading Adminex...</span>
+        </div>
+      </div>
+    );
+  }
+  return isAuthenticated ? <AppShell /> : <PublicLayout />;
+}
+
+function RootIndexGate() {
+  const { isAuthenticated } = useAuth();
+  return isAuthenticated ? <OverviewPage /> : <LandingPage />;
+}
+
+function BillingPage() {
+  return (
+    <div className="space-y-6">
+      <div>
+        <h1 className="text-xl font-semibold tracking-tight text-slate-900 dark:text-white">
+          Workspace Plan &amp; Billing
+        </h1>
+        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+          Manage subscription tier, free trials, metered resource limits, and plan history.
+        </p>
+      </div>
+      <BillingPortalPanel />
+    </div>
+  );
+}
+
 export default function App() {
   return (
     <ThemeProvider>
@@ -40,6 +87,21 @@ export default function App() {
         <AuthProvider>
           <BrowserRouter>
             <Routes>
+              {/* Adaptive root: Public Landing when signed out, Workspace Overview when signed in */}
+              <Route path="/" element={<RootLayoutGate />}>
+                <Route index element={<RootIndexGate />} />
+              </Route>
+
+              {/* Public commercial website routes */}
+              <Route element={<PublicLayout />}>
+                <Route path="/welcome" element={<LandingPage />} />
+                <Route path="/features" element={<FeaturesPage />} />
+                <Route path="/integrations-catalog" element={<PublicIntegrationsPage />} />
+                <Route path="/pricing" element={<PricingPage />} />
+                <Route path="/docs" element={<DocsPage />} />
+                <Route path="/contact" element={<ContactPage />} />
+              </Route>
+
               {/* Public auth routes (redirect to / if already signed in) */}
               <Route element={<RedirectIfAuthenticated />}>
                 <Route path="/login" element={<LoginPage />} />
@@ -51,12 +113,11 @@ export default function App() {
               {/* Email verification works whether signed in or not */}
               <Route path="/verify-email" element={<VerifyEmailPage />} />
 
-              {/* Authenticated routes */}
+              {/* Authenticated workspace console routes */}
               <Route element={<RequireAuth />}>
                 <Route path="/accept-invite" element={<AcceptInvitePage />} />
 
                 <Route element={<AppShell />}>
-                  <Route path="/" element={<OverviewPage />} />
                   <Route path="/applications" element={<ApplicationsPage />} />
                   <Route path="/applications/:applicationId" element={<ApplicationDetailPage />} />
                   <Route path="/monitoring" element={<MonitoringPage />} />
@@ -67,6 +128,7 @@ export default function App() {
                   <Route path="/integrations" element={<IntegrationsPage />} />
                   <Route path="/users" element={<UsersAccessPage />} />
                   <Route path="/settings" element={<SettingsPage />} />
+                  <Route path="/billing" element={<BillingPage />} />
 
                   {WORKSPACE_MODULES.filter((mod) => !mod.implemented).map((mod) => (
                     <Route

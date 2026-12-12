@@ -31,7 +31,9 @@ export type WorkspacePermission =
   | "integration:read"
   | "integration:manage"
   | "automation:read"
-  | "automation:manage";
+  | "automation:manage"
+  | "billing:read"
+  | "billing:manage";
 
 export const WORKSPACE_ROLE_PERMISSIONS: Record<WorkspaceRole, readonly WorkspacePermission[]> = {
   owner: [
@@ -66,6 +68,8 @@ export const WORKSPACE_ROLE_PERMISSIONS: Record<WorkspaceRole, readonly Workspac
     "integration:manage",
     "automation:read",
     "automation:manage",
+    "billing:read",
+    "billing:manage",
   ],
   admin: [
     "workspace:read",
@@ -98,6 +102,8 @@ export const WORKSPACE_ROLE_PERMISSIONS: Record<WorkspaceRole, readonly Workspac
     "integration:manage",
     "automation:read",
     "automation:manage",
+    "billing:read",
+    "billing:manage",
   ],
   member: [
     "workspace:read",
@@ -115,6 +121,7 @@ export const WORKSPACE_ROLE_PERMISSIONS: Record<WorkspaceRole, readonly Workspac
     "incident:manage",
     "integration:read",
     "automation:read",
+    "billing:read",
   ],
   viewer: [
     "workspace:read",
@@ -128,6 +135,7 @@ export const WORKSPACE_ROLE_PERMISSIONS: Record<WorkspaceRole, readonly Workspac
     "incident:read",
     "integration:read",
     "automation:read",
+    "billing:read",
   ],
 };
 

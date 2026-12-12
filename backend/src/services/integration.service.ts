@@ -9,6 +9,7 @@ import { WorkspaceActivity } from "../models/WorkspaceActivity.js";
 import { BadRequestError, NotFoundError } from "../utils/AppError.js";
 import { decryptSecret, encryptSecret, maskSecretHint } from "../utils/crypto.js";
 import { recordAuditEvent } from "./audit.service.js";
+import { assertWorkspaceEntitlement } from "./billing.service.js";
 
 export interface IntegrationCatalogEntry {
   provider: IntegrationProviderId;
@@ -449,6 +450,8 @@ export async function connectIntegration(
     config?: Record<string, string>;
   }
 ) {
+  await assertWorkspaceEntitlement(workspaceId, "integrations");
+
   const safeConfig: Record<string, string> = {};
   if (input.config) {
     for (const [k, v] of Object.entries(input.config)) {

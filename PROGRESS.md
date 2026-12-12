@@ -1,7 +1,7 @@
 # Adminex — Implementation Progress
 
-**Current Phase:** Phase 10 — Integrations and Automation  
-**Overall Status:** Phase 10 implemented and verified; awaiting user approval to begin Phase 11.
+**Current Phase:** Phase 11 — Multi-Tenant SaaS and Commercialization  
+**Overall Status:** Phase 11 implemented and verified; awaiting user approval to begin Phase 12 (Production Readiness).
 
 ---
 
@@ -19,17 +19,16 @@
 | Phase 7 | Revenue & Subscription Analytics | Completed & Approved | Stripe & Razorpay webhook verification, idempotency, MRR/ARR/LTV, SDK `trackRevenue` |
 | Phase 8 | Notifications & Incident Management | Completed & Approved | In-app/email/Slack/Discord/webhook alerts, probe-triggered incidents & triage |
 | Phase 9 | Security & Audit Management | Completed & Approved | Append-only AuditLog, LoginEvent anomaly alerts, session governance, credential inventory |
-| Phase 10 | Integrations & Automation | Completed (Pending Approval) | Verified 11-provider integration registry + rule-based WHEN/IF/THEN automation engine |
-| Phase 11 | Multi-Tenant SaaS & Commercialization | Not Started | Public site, plans, entitlements, billing |
+| Phase 10 | Integrations & Automation | Completed & Approved | Verified 11-provider integration registry + rule-based WHEN/IF/THEN automation engine |
+| Phase 11 | Multi-Tenant SaaS & Commercialization | Completed (Pending Approval) | Public SaaS website, centralized entitlements, metered usage, trials, billing portal |
 | Phase 12 | Production Readiness | Not Started | Full test suite, security audit, Docker/CI/CD |
 
 ---
 
-## Phase 10 Deliverables Completed
-- [x] `Integration`, `AutomationRule`, and `AutomationExecution` schemas with AES-256-GCM encrypted credentials (`crypto.ts`) and 60-day execution history TTL.
-- [x] 11-provider Integration Registry (`GitHub`, `GitLab`, `Vercel`, `AWS`, `Google Cloud`, `MongoDB Atlas`, `Sentry`, `Slack`, `Discord`, `Stripe`, `Razorpay`) that verifies authorization before advertising `"connected"` status and never exposes decrypted secrets.
-- [x] Declarative rule-based Automation Engine (`WHEN -> IF -> THEN`, zero arbitrary code execution) supporting `application.unavailable`, `application.recovered`, `ai.budget_exceeded`, `monitoring.alert_triggered`, and `security.suspicious_activity` triggers.
-- [x] Safe automation actions (`create_incident`, `notify_admins`, `notify_owner`, `notify_workspace`, `record_event`, `dispatch_integration`) with per-action execution logs, partial-failure tracking, enable/disable toggles, and dry-run testing.
-- [x] Live trigger hooks in `healthProbe.service.ts`, `aiIntelligence.service.ts` / `ingestion.service.ts`, and `audit.service.ts`.
-- [x] `/api/v1/workspaces/:workspaceId/integrations` & `/automations` APIs + `IntegrationsPage.tsx` UI.
-- [x] Phase 10 automated tests verifying integration verification, outage escalation & 80% AI budget automation workflows, partial failure handling, disable toggle, and RBAC enforcement.
+## Phase 11 Deliverables Completed
+- [x] Centralized `PLAN_CATALOG` (`free`, `pro`, `team`, `enterprise`) defining tier limits, retention windows, trials, and feature flags in `backend/src/config/plans.ts`.
+- [x] `Subscription` and `UsageRecord` models tracking active/trialing/cancelled states, monthly/yearly billing cycles, history logs, and metered resource snapshots.
+- [x] Server-side entitlement guard (`assertWorkspaceEntitlement`) enforcing plan quotas across Application creation, Workspace Invitations, Integration connections, and Automation rules (`403 PLAN_LIMIT_EXCEEDED`).
+- [x] Self-serve Billing Portal API (`/api/v1/workspaces/:workspaceId/billing`) supporting plan upgrades, downgrades, 14-day trials, immediate/period-end cancellation, and `AuditLog` tracking.
+- [x] Public Commercial Website (`LandingPage`, `FeaturesPage`, `PublicIntegrationsPage`, `PricingPage`, `DocsPage`, `ContactPage` backed by `/api/v1/public/plans` & `/api/v1/public/contact`) plus adaptive root route (`/`).
+- [x] Integrated `BillingPortalPanel` inside `SettingsPage` and `/billing`, plus Phase 11 automated entitlement/billing tests.

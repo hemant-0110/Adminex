@@ -920,5 +920,82 @@ export interface AutomationExecutionItem {
   executedAt: string;
 }
 
+export type PlanTier = "free" | "pro" | "team" | "enterprise";
+export type SubscriptionStatus = "active" | "trialing" | "past_due" | "cancelled";
+export type BillingCycle = "monthly" | "yearly";
+
+export interface PlanDefinition {
+  id: PlanTier;
+  name: string;
+  tagline: string;
+  monthlyPriceUsd: number | null;
+  yearlyPriceUsd: number | null;
+  trialDays: number;
+  limits: {
+    applications: number | null;
+    members: number | null;
+    integrations: number | null;
+    automations: number | null;
+    retentionDays: number;
+  };
+  features: {
+    aiAnalytics: boolean;
+    monitoring: boolean;
+    webhooks: boolean;
+    advancedRbac: boolean;
+    auditExport: boolean;
+    prioritySupport: boolean;
+  };
+  highlights: string[];
+}
+
+export interface WorkspaceBillingData {
+  subscription: {
+    id: string;
+    planTier: PlanTier;
+    effectiveTier: PlanTier;
+    status: SubscriptionStatus;
+    billingCycle: BillingCycle;
+    trialEndsAt: string | null;
+    currentPeriodStart: string;
+    currentPeriodEnd: string;
+    cancelAtPeriodEnd: boolean;
+    cancelledAt: string | null;
+    billingEmail: string | null;
+    history: Array<{
+      action: string;
+      fromPlan: PlanTier | null;
+      toPlan: PlanTier;
+      note: string;
+      actorName: string;
+      createdAt: string;
+    }>;
+  };
+  currentPlan: PlanDefinition;
+  availablePlans: PlanDefinition[];
+  usage: {
+    periodKey: string;
+    applications: { current: number; limit: number | null };
+    members: { current: number; limit: number | null };
+    integrations: { current: number; limit: number | null };
+    automations: { current: number; limit: number | null };
+    monthlyEventsCount: number;
+    retentionDays: number;
+  };
+  usageHistory: Array<{
+    periodKey: string;
+    applicationsCount: number;
+    membersCount: number;
+    integrationsCount: number;
+    automationsCount: number;
+    monthlyEventsCount: number;
+  }>;
+  billingPortal: {
+    provider: string;
+    selfServeManageable: boolean;
+  };
+}
+
+
 
 

@@ -16,6 +16,7 @@ import { WorkspaceActivity } from "../models/WorkspaceActivity.js";
 import { WorkspaceMember } from "../models/WorkspaceMember.js";
 import { BadRequestError, NotFoundError } from "../utils/AppError.js";
 import { recordAuditEvent } from "./audit.service.js";
+import { assertWorkspaceEntitlement } from "./billing.service.js";
 import { sendAlertNotificationEmail } from "./email.service.js";
 import { dispatchIntegrationWebhookMessage } from "./integration.service.js";
 import { emitWorkspaceNotification } from "./notification.service.js";
@@ -422,6 +423,8 @@ export async function createAutomationRule(
     enabled?: boolean;
   }
 ) {
+  await assertWorkspaceEntitlement(workspaceId, "automations");
+
   const rule = await AutomationRule.create({
     workspaceId,
     name: input.name.trim(),

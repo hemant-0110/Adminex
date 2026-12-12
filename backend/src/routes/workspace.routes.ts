@@ -5,6 +5,7 @@ import appUserRoutes from "./appUser.routes.js";
 import applicationRoutes from "./application.routes.js";
 import auditRoutes from "./audit.routes.js";
 import automationRoutes from "./automation.routes.js";
+import billingRoutes from "./billing.routes.js";
 import incidentRoutes from "./incident.routes.js";
 import integrationRoutes from "./integration.routes.js";
 import monitoringRoutes from "./monitoring.routes.js";
@@ -108,5 +109,6 @@ router.use("/:workspaceId/audit", auditRoutes);
 router.use("/:workspaceId/security", securityRoutes);
 router.use("/:workspaceId/integrations", integrationRoutes);
 router.use("/:workspaceId/automations", automationRoutes);
+router.use("/:workspaceId/billing", billingRoutes);
 
 export default router;

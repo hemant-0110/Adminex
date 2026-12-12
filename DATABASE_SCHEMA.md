@@ -101,5 +101,9 @@
 31. **`automationExecutions`**
     - `_id`, `workspaceId` (indexed), `ruleId` (indexed), `ruleName`, `triggerType`, `triggerPayload`, `status` (`succeeded` | `partial_failure` | `failed`), `actionResults` (`[{ actionType, status, detail, error }]`), `durationMs`, `executedAt` (60-day TTL index).
 
-### Phase 11 — Platform SaaS Billing
-32. **`subscriptions`** & **`usageRecords`**
+### Phase 11 — Platform SaaS Billing Collections
+32. **`subscriptions`**
+    - `_id`, `workspaceId` (unique), `planTier` (`free` | `pro` | `team` | `enterprise`), `status` (`active` | `trialing` | `past_due` | `cancelled`), `billingCycle` (`monthly` | `yearly`), `trialEndsAt`, `currentPeriodStart`, `currentPeriodEnd`, `cancelAtPeriodEnd`, `cancelledAt`, `billingEmail`, `history` (`[{ action, fromPlan, toPlan, note, actorName, createdAt }]`), `createdAt`, `updatedAt`.
+33. **`usageRecords`**
+    - `_id`, `workspaceId`, `periodKey` (`YYYY-MM`), `applicationsCount`, `membersCount`, `integrationsCount`, `automationsCount`, `monthlyEventsCount`, `syncedAt`, `createdAt`, `updatedAt`.
+    - Compound unique index `{ workspaceId: 1, periodKey: 1 }`.

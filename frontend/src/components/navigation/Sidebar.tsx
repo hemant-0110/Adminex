@@ -115,12 +115,18 @@ export function Sidebar({
           ) : (
             <div className="rounded-md border border-[#162745] bg-[#091326] px-3 py-2">
               <div className="flex items-center justify-between text-xs font-medium text-slate-200">
-                <span>Phase 10 Integrations</span>
+                <span>Phase 11 SaaS Platform</span>
                 <span className="h-2 w-2 rounded-full bg-emerald-500" />
               </div>
-              <p className="mt-0.5 text-[11px] text-slate-400">
-                Core 10 operational modules active.
-              </p>
+              <div className="mt-1 flex items-center gap-3 text-[11px] text-blue-400">
+                <NavLink to="/billing" className="hover:underline">
+                  Plan &amp; Billing
+                </NavLink>
+                <span>·</span>
+                <NavLink to="/welcome" className="hover:underline">
+                  Public Site
+                </NavLink>
+              </div>
             </div>
           )}
         </div>
