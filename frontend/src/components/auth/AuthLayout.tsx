@@ -21,26 +21,28 @@ export function AuthLayout({ title, subtitle, children, footer }: AuthLayoutProp
           type="button"
           onClick={toggleTheme}
           aria-label="Toggle color theme"
-          className="cursor-pointer rounded-md border border-slate-200 bg-white p-2 text-slate-600 transition-colors hover:bg-slate-50 dark:border-[#233a63] dark:bg-[#0b162c] dark:text-slate-300 dark:hover:bg-[#10203d]"
+          className="cursor-pointer rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2 text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)]"
         >
           {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
         </button>
       </div>
 
       <div className="mx-auto my-8 w-full max-w-md">
-        <div className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm sm:p-8 dark:border-[#182949] dark:bg-[#0b162c]">
+        <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-[var(--shadow-sm)] sm:p-8">
           <div className="mb-6">
-            <h1 className="text-xl font-semibold tracking-tight text-slate-900 dark:text-white">
+            <h1 className="text-xl font-semibold tracking-tight text-[var(--text-primary)]">
               {title}
             </h1>
-            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{subtitle}</p>
+            <p className="mt-1 text-sm text-[var(--text-secondary)]">{subtitle}</p>
           </div>
           {children}
         </div>
-        {footer ? <div className="mt-4 text-center text-xs text-slate-500">{footer}</div> : null}
+        {footer ? (
+          <div className="mt-4 text-center text-xs text-[var(--text-secondary)]">{footer}</div>
+        ) : null}
       </div>
 
-      <div className="text-center text-xs text-slate-500 dark:text-slate-500">
+      <div className="text-center text-xs text-[var(--text-muted)]">
         Adminex — Your entire digital ecosystem. One control center.
       </div>
     </div>

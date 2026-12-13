@@ -31,7 +31,10 @@ export function ForgotPasswordPage() {
       title="Reset your password"
       subtitle="Enter your email address to receive a password reset token."
       footer={
-        <Link to="/login" className="font-medium text-blue-600 hover:underline dark:text-blue-400">
+        <Link
+          to="/login"
+          className="font-medium text-[var(--accent-primary)] hover:underline dark:text-[var(--accent-highlight)]"
+        >
           Back to sign in
         </Link>
       }
@@ -64,7 +67,7 @@ export function ForgotPasswordPage() {
           ) : null}
 
           <div>
-            <label className="mb-1.5 block text-xs font-medium text-slate-700 dark:text-slate-300">
+            <label className="mb-1.5 block text-xs font-medium text-[var(--text-secondary)]">
               Account email
             </label>
             <input
@@ -73,7 +76,7 @@ export function ForgotPasswordPage() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="you@company.com"
-              className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder-slate-400 focus:border-blue-500 focus:outline-none dark:border-[#233a63] dark:bg-[#071124] dark:text-white"
+              className="adx-input"
             />
           </div>
 

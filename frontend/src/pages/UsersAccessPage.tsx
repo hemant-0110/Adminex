@@ -137,14 +137,14 @@ export function UsersAccessPage() {
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
           <div className="flex items-center gap-2.5">
-            <h1 className="text-xl font-semibold tracking-tight text-slate-900 dark:text-white">
+            <h1 className="text-xl font-semibold tracking-tight text-[var(--text-primary)]">
               Users & Access Control
             </h1>
             <Badge variant="accent">Phase 1 · Workspace RBAC</Badge>
           </div>
-          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+          <p className="mt-1 text-sm text-[var(--text-secondary)]">
             Manage members, invitations, and server-enforced roles for{" "}
-            <strong className="text-slate-700 dark:text-slate-200">
+            <strong className="text-[var(--text-primary)]">
               {activeWorkspace?.name}
             </strong>
             .
@@ -152,14 +152,14 @@ export function UsersAccessPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <div className="flex items-center rounded-md border border-slate-200 bg-white p-0.5 dark:border-[#233a63] dark:bg-[#0b162c]">
+          <div className="flex items-center rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-0.5">
             <button
               type="button"
               onClick={() => setActiveTab("app_users")}
-              className={`cursor-pointer rounded px-3 py-1.5 text-xs font-medium ${
+              className={`cursor-pointer rounded px-3 py-1.5 text-xs font-medium transition-colors ${
                 activeTab === "app_users"
-                  ? "bg-[#2563eb] text-white"
-                  : "text-slate-600 dark:text-slate-400"
+                  ? "bg-[var(--accent-primary)] text-white"
+                  : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
               }`}
             >
               Connected App Users
@@ -167,10 +167,10 @@ export function UsersAccessPage() {
             <button
               type="button"
               onClick={() => setActiveTab("workspace_team")}
-              className={`cursor-pointer rounded px-3 py-1.5 text-xs font-medium ${
+              className={`cursor-pointer rounded px-3 py-1.5 text-xs font-medium transition-colors ${
                 activeTab === "workspace_team"
-                  ? "bg-[#2563eb] text-white"
-                  : "text-slate-600 dark:text-slate-400"
+                  ? "bg-[var(--accent-primary)] text-white"
+                  : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
               }`}
             >
               Workspace Team
@@ -211,8 +211,8 @@ export function UsersAccessPage() {
           description="Only Adminex workspace members are shown here. Connected application users arrive in Phase 6."
         />
         {membersQuery.isLoading ? (
-          <CardBody className="flex items-center gap-2 text-xs text-slate-500">
-            <Loader2 className="h-4 w-4 animate-spin text-blue-500" />
+          <CardBody className="flex items-center gap-2 text-xs text-[var(--text-secondary)]">
+            <Loader2 className="h-4 w-4 animate-spin text-[var(--accent-primary)]" />
             <span>Loading members...</span>
           </CardBody>
         ) : membersQuery.isError ? (
@@ -225,7 +225,7 @@ export function UsersAccessPage() {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="border-b border-slate-100 bg-slate-50 text-[11px] font-semibold tracking-wider text-slate-500 uppercase dark:border-[#182949] dark:bg-[#081226] dark:text-slate-400">
+              <thead className="border-b border-[var(--border-subtle)] bg-[var(--table-header-bg)] text-[11px] font-semibold tracking-wider text-[var(--text-muted)] uppercase">
                 <tr>
                   <th className="px-5 py-3">Member</th>
                   <th className="px-5 py-3">Status</th>
@@ -234,7 +234,7 @@ export function UsersAccessPage() {
                   <th className="px-5 py-3 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-[#182949]">
+              <tbody className="divide-y divide-[var(--border-divider)]">
                 {(membersQuery.data ?? []).map((member) => {
                   const isSelf = member.userId === user?.id;
                   const isOwner = member.role === "owner";
@@ -246,15 +246,15 @@ export function UsersAccessPage() {
                     !(activeWorkspace?.role === "admin" && member.role === "admin" && !isSelf);
 
                   return (
-                    <tr key={member.id}>
+                    <tr key={member.id} className="hover:bg-[var(--table-row-hover)]">
                       <td className="px-5 py-3.5">
-                        <div className="font-medium text-slate-900 dark:text-slate-100">
+                        <div className="font-medium text-[var(--text-primary)]">
                           {member.name}{" "}
                           {isSelf ? (
-                            <span className="text-[11px] text-blue-500">(You)</span>
+                            <span className="text-[11px] text-[var(--accent-primary)] dark:text-[var(--accent-highlight)]">(You)</span>
                           ) : null}
                         </div>
-                        <div className="text-slate-500 dark:text-slate-400">{member.email}</div>
+                        <div className="text-[var(--text-secondary)]">{member.email}</div>
                       </td>
                       <td className="px-5 py-3.5">
                         <Badge
@@ -281,7 +281,7 @@ export function UsersAccessPage() {
                                 role: e.target.value as WorkspaceRole,
                               })
                             }
-                            className="rounded border border-slate-300 bg-white px-2 py-1 text-xs capitalize text-slate-800 dark:border-[#233a63] dark:bg-[#071124] dark:text-slate-200"
+                            className="adx-input !w-auto !px-2 !py-1 text-xs capitalize"
                           >
                             {activeWorkspace?.role === "owner" ? (
                               <option value="owner">Owner (Transfer)</option>
@@ -296,7 +296,7 @@ export function UsersAccessPage() {
                           </Badge>
                         )}
                       </td>
-                      <td className="px-5 py-3.5 text-slate-500 dark:text-slate-400">
+                      <td className="px-5 py-3.5 text-[var(--text-secondary)]">
                         {new Date(member.joinedAt).toLocaleDateString()}
                       </td>
                       <td className="px-5 py-3.5 text-right">
@@ -311,7 +311,7 @@ export function UsersAccessPage() {
                             <Trash2 className="h-3.5 w-3.5" />
                           </button>
                         ) : (
-                          <span className="text-[11px] text-slate-400">—</span>
+                          <span className="text-[11px] text-[var(--text-muted)]">—</span>
                         )}
                       </td>
                     </tr>
@@ -337,17 +337,17 @@ export function UsersAccessPage() {
               description="Invite teammates by email to collaborate inside this workspace."
             />
           ) : (
-            <div className="divide-y divide-slate-100 dark:divide-[#182949]">
+            <div className="divide-y divide-[var(--border-divider)]">
               {(invitationsQuery.data ?? []).map((inv) => (
                 <div
                   key={inv.id}
                   className="flex items-center justify-between gap-4 px-5 py-3.5 text-xs"
                 >
                   <div>
-                    <div className="font-medium text-slate-900 dark:text-slate-100">
+                    <div className="font-medium text-[var(--text-primary)]">
                       {inv.email}
                     </div>
-                    <div className="mt-0.5 text-slate-500 dark:text-slate-400">
+                    <div className="mt-0.5 text-[var(--text-secondary)]">
                       Role: <span className="capitalize">{inv.role}</span> · Expires{" "}
                       {new Date(inv.expiresAt).toLocaleDateString()}
                     </div>
@@ -394,13 +394,13 @@ export function UsersAccessPage() {
           ].map((item) => (
             <div
               key={item.role}
-              className="rounded-md border border-slate-200 p-3 dark:border-[#182949]"
+              className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] p-3"
             >
-              <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-900 dark:text-white">
-                <Shield className="h-3.5 w-3.5 text-blue-500" />
+              <div className="flex items-center gap-1.5 text-xs font-semibold text-[var(--text-primary)]">
+                <Shield className="h-3.5 w-3.5 text-[var(--accent-primary)] dark:text-[var(--accent-highlight)]" />
                 <span>{item.role}</span>
               </div>
-              <p className="mt-1 text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">
+              <p className="mt-1 text-[11px] leading-relaxed text-[var(--text-secondary)]">
                 {item.summary}
               </p>
             </div>
@@ -411,23 +411,23 @@ export function UsersAccessPage() {
       {/* Invite Modal */}
       {inviteOpen ? (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/65 px-4 backdrop-blur-[2px]"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--bg-overlay)] px-4 backdrop-blur-[2px]"
           onClick={() => setInviteOpen(false)}
           role="dialog"
           aria-modal="true"
         >
           <div
-            className="w-full max-w-md rounded-lg border border-slate-200 bg-white p-6 shadow-xl dark:border-[#233a63] dark:bg-[#0b162c]"
+            className="w-full max-w-md rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-[var(--shadow-lg)]"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between">
-              <h2 className="text-base font-semibold text-slate-900 dark:text-white">
+              <h2 className="text-base font-semibold text-[var(--text-primary)]">
                 Invite Workspace Member
               </h2>
               <button
                 type="button"
                 onClick={() => setInviteOpen(false)}
-                className="cursor-pointer rounded p-1 text-slate-400 hover:bg-slate-100 dark:hover:bg-[#10203d]"
+                className="cursor-pointer rounded p-1 text-[var(--text-muted)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)]"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -435,7 +435,7 @@ export function UsersAccessPage() {
 
             <form onSubmit={handleInviteSubmit} className="mt-4 space-y-4">
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-slate-700 dark:text-slate-300">
+                <label className="mb-1.5 block text-xs font-medium text-[var(--text-secondary)]">
                   Invitee email
                 </label>
                 <input
@@ -444,12 +444,12 @@ export function UsersAccessPage() {
                   value={inviteEmail}
                   onChange={(e) => setInviteEmail(e.target.value)}
                   placeholder="teammate@company.com"
-                  className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder-slate-400 focus:border-blue-500 focus:outline-none dark:border-[#233a63] dark:bg-[#071124] dark:text-white"
+                  className="adx-input"
                 />
               </div>
 
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-slate-700 dark:text-slate-300">
+                <label className="mb-1.5 block text-xs font-medium text-[var(--text-secondary)]">
                   Assigned role
                 </label>
                 <select
@@ -457,7 +457,7 @@ export function UsersAccessPage() {
                   onChange={(e) =>
                     setInviteRole(e.target.value as Exclude<WorkspaceRole, "owner">)
                   }
-                  className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-blue-500 focus:outline-none dark:border-[#233a63] dark:bg-[#071124] dark:text-white"
+                  className="adx-input"
                 >
                   <option value="admin">Administrator</option>
                   <option value="member">Member</option>

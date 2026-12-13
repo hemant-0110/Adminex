@@ -142,12 +142,12 @@ export function SecurityAuditPage() {
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
           <div className="flex items-center gap-2.5">
-            <h1 className="text-xl font-semibold tracking-tight text-slate-900 dark:text-white">
+            <h1 className="text-xl font-semibold tracking-tight text-[var(--text-primary)]">
               Security &amp; Audit Management
             </h1>
             <Badge variant="success">Append-Only Protected</Badge>
           </div>
-          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+          <p className="mt-1 text-sm text-[var(--text-secondary)]">
             Immutable administrative audit trails, authentication &amp; suspicious activity
             monitoring, session governance, and credential rotation health.
           </p>
@@ -158,12 +158,12 @@ export function SecurityAuditPage() {
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Card>
           <CardBody>
-            <div className="flex items-center justify-between text-xs font-medium text-slate-500 dark:text-slate-400">
+            <div className="flex items-center justify-between text-xs font-medium text-[var(--text-secondary)]">
               <span>Audit Events (24h)</span>
-              <Activity className="h-4 w-4 text-blue-500" />
+              <Activity className="h-4 w-4 text-[var(--accent-primary)] dark:text-[var(--accent-highlight)]" />
             </div>
             <div className="mt-2 flex items-baseline justify-between">
-              <span className="text-2xl font-semibold text-slate-900 dark:text-white">
+              <span className="text-2xl font-semibold text-[var(--text-primary)]">
                 {overviewQuery.isLoading ? "—" : (overview?.summary.auditEvents24h ?? 0)}
               </span>
               <Badge variant="neutral">
@@ -175,12 +175,12 @@ export function SecurityAuditPage() {
 
         <Card>
           <CardBody>
-            <div className="flex items-center justify-between text-xs font-medium text-slate-500 dark:text-slate-400">
+            <div className="flex items-center justify-between text-xs font-medium text-[var(--text-secondary)]">
               <span>Blocked / Suspicious (7d)</span>
               <AlertTriangle className="h-4 w-4 text-amber-500" />
             </div>
             <div className="mt-2 flex items-baseline justify-between">
-              <span className="text-2xl font-semibold text-slate-900 dark:text-white">
+              <span className="text-2xl font-semibold text-[var(--text-primary)]">
                 {overviewQuery.isLoading ? "—" : (overview?.summary.suspiciousEvents7d ?? 0)}
               </span>
               <Badge
@@ -194,12 +194,12 @@ export function SecurityAuditPage() {
 
         <Card>
           <CardBody>
-            <div className="flex items-center justify-between text-xs font-medium text-slate-500 dark:text-slate-400">
+            <div className="flex items-center justify-between text-xs font-medium text-[var(--text-secondary)]">
               <span>Active Member Sessions</span>
-              <MonitorSmartphone className="h-4 w-4 text-blue-500" />
+              <MonitorSmartphone className="h-4 w-4 text-[var(--accent-primary)] dark:text-[var(--accent-highlight)]" />
             </div>
             <div className="mt-2 flex items-baseline justify-between">
-              <span className="text-2xl font-semibold text-slate-900 dark:text-white">
+              <span className="text-2xl font-semibold text-[var(--text-primary)]">
                 {overviewQuery.isLoading ? "—" : (overview?.summary.activeSessionsCount ?? 0)}
               </span>
               <Badge variant="accent">
@@ -212,12 +212,12 @@ export function SecurityAuditPage() {
 
         <Card>
           <CardBody>
-            <div className="flex items-center justify-between text-xs font-medium text-slate-500 dark:text-slate-400">
+            <div className="flex items-center justify-between text-xs font-medium text-[var(--text-secondary)]">
               <span>Active App Credentials</span>
-              <KeyRound className="h-4 w-4 text-blue-500" />
+              <KeyRound className="h-4 w-4 text-[var(--accent-primary)] dark:text-[var(--accent-highlight)]" />
             </div>
             <div className="mt-2 flex items-baseline justify-between">
-              <span className="text-2xl font-semibold text-slate-900 dark:text-white">
+              <span className="text-2xl font-semibold text-[var(--text-primary)]">
                 {overviewQuery.isLoading ? "—" : (overview?.summary.activeCredentialsCount ?? 0)}
               </span>
               <Badge
@@ -231,14 +231,14 @@ export function SecurityAuditPage() {
       </div>
 
       {/* Tabs */}
-      <div className="flex items-center gap-2 border-b border-slate-200 dark:border-[#182949]">
+      <div className="flex items-center gap-2 border-b border-[var(--border-subtle)]">
         <button
           type="button"
           onClick={() => setActiveTab("audit")}
           className={`cursor-pointer border-b-2 px-3 py-2 text-xs font-semibold transition-colors ${
             activeTab === "audit"
-              ? "border-blue-600 text-blue-600 dark:border-blue-400 dark:text-blue-400"
-              : "border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200"
+              ? "border-[var(--accent-primary)] text-[var(--accent-primary)] dark:text-[var(--accent-highlight)]"
+              : "border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
           }`}
         >
           Immutable Audit Trail ({pagination?.total ?? 0})
@@ -248,8 +248,8 @@ export function SecurityAuditPage() {
           onClick={() => setActiveTab("sessions")}
           className={`cursor-pointer border-b-2 px-3 py-2 text-xs font-semibold transition-colors ${
             activeTab === "sessions"
-              ? "border-blue-600 text-blue-600 dark:border-blue-400 dark:text-blue-400"
-              : "border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200"
+              ? "border-[var(--accent-primary)] text-[var(--accent-primary)] dark:text-[var(--accent-highlight)]"
+              : "border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
           }`}
         >
           Sessions &amp; Login History ({overview?.activeSessions.length ?? 0} active)
@@ -259,8 +259,8 @@ export function SecurityAuditPage() {
           onClick={() => setActiveTab("posture")}
           className={`cursor-pointer border-b-2 px-3 py-2 text-xs font-semibold transition-colors ${
             activeTab === "posture"
-              ? "border-blue-600 text-blue-600 dark:border-blue-400 dark:text-blue-400"
-              : "border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200"
+              ? "border-[var(--accent-primary)] text-[var(--accent-primary)] dark:text-[var(--accent-highlight)]"
+              : "border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
           }`}
         >
           Credentials &amp; Posture
@@ -273,7 +273,7 @@ export function SecurityAuditPage() {
           <Card>
             <CardBody className="flex flex-wrap items-center gap-2.5">
               <div className="relative min-w-[200px] flex-1">
-                <Search className="pointer-events-none absolute top-2.5 left-2.5 h-3.5 w-3.5 text-slate-400" />
+                <Search className="pointer-events-none absolute top-2.5 left-2.5 h-3.5 w-3.5 text-[var(--text-muted)]" />
                 <input
                   type="text"
                   value={searchInput}
@@ -282,7 +282,7 @@ export function SecurityAuditPage() {
                     setPage(1);
                   }}
                   placeholder="Search actor, email, action, summary..."
-                  className="h-8 w-full rounded-md border border-slate-200 bg-white pr-3 pl-8 text-xs text-slate-800 dark:border-[#233a63] dark:bg-[#071124] dark:text-slate-200"
+                  className="adx-input !h-8 !pr-3 !pl-8 !py-0 text-xs"
                 />
               </div>
 
@@ -293,7 +293,7 @@ export function SecurityAuditPage() {
                   setPage(1);
                 }}
                 aria-label="Filter by action"
-                className="h-8 rounded-md border border-slate-200 bg-white px-2 text-xs text-slate-700 dark:border-[#233a63] dark:bg-[#071124] dark:text-slate-200"
+                className="adx-input !h-8 !w-auto !px-2 !py-0 text-xs"
               >
                 <option value="">All Actions</option>
                 {(facets?.actions ?? []).map((act) => (
@@ -310,7 +310,7 @@ export function SecurityAuditPage() {
                   setPage(1);
                 }}
                 aria-label="Filter by resource"
-                className="h-8 rounded-md border border-slate-200 bg-white px-2 text-xs text-slate-700 dark:border-[#233a63] dark:bg-[#071124] dark:text-slate-200"
+                className="adx-input !h-8 !w-auto !px-2 !py-0 text-xs"
               >
                 <option value="">All Resources</option>
                 {(facets?.resources ?? []).map((res) => (
@@ -327,7 +327,7 @@ export function SecurityAuditPage() {
                   setPage(1);
                 }}
                 aria-label="Filter by outcome"
-                className="h-8 rounded-md border border-slate-200 bg-white px-2 text-xs text-slate-700 dark:border-[#233a63] dark:bg-[#071124] dark:text-slate-200"
+                className="adx-input !h-8 !w-auto !px-2 !py-0 text-xs"
               >
                 <option value="">All Outcomes</option>
                 <option value="success">Success</option>
@@ -342,7 +342,7 @@ export function SecurityAuditPage() {
                   setPage(1);
                 }}
                 aria-label="Filter by severity"
-                className="h-8 rounded-md border border-slate-200 bg-white px-2 text-xs text-slate-700 dark:border-[#233a63] dark:bg-[#071124] dark:text-slate-200"
+                className="adx-input !h-8 !w-auto !px-2 !py-0 text-xs"
               >
                 <option value="">All Severities</option>
                 <option value="info">Info</option>
@@ -357,7 +357,7 @@ export function SecurityAuditPage() {
                   setPage(1);
                 }}
                 aria-label="Filter by application"
-                className="h-8 rounded-md border border-slate-200 bg-white px-2 text-xs text-slate-700 dark:border-[#233a63] dark:bg-[#071124] dark:text-slate-200"
+                className="adx-input !h-8 !w-auto !px-2 !py-0 text-xs"
               >
                 <option value="">All Applications</option>
                 {(facets?.applications ?? []).map((app) => (
@@ -376,8 +376,8 @@ export function SecurityAuditPage() {
             />
             {auditQuery.isLoading ? (
               <CardBody className="space-y-2.5">
-                <div className="h-10 animate-pulse rounded bg-slate-100 dark:bg-[#10203d]" />
-                <div className="h-10 animate-pulse rounded bg-slate-100 dark:bg-[#10203d]" />
+                <div className="h-10 animate-pulse rounded bg-[var(--bg-surface-elevated)]" />
+                <div className="h-10 animate-pulse rounded bg-[var(--bg-surface-elevated)]" />
               </CardBody>
             ) : logs.length === 0 ? (
               <StatePanel
@@ -389,7 +389,7 @@ export function SecurityAuditPage() {
               <>
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs">
-                    <thead className="border-b border-slate-200 bg-slate-50 text-[11px] font-semibold text-slate-500 uppercase dark:border-[#182949] dark:bg-[#071124] dark:text-slate-400">
+                    <thead className="border-b border-[var(--border-subtle)] bg-[var(--table-header-bg)] text-[11px] font-semibold text-[var(--text-muted)] uppercase">
                       <tr>
                         <th className="px-4 py-2.5">Timestamp</th>
                         <th className="px-4 py-2.5">Actor</th>
@@ -400,42 +400,42 @@ export function SecurityAuditPage() {
                         <th className="px-4 py-2.5 text-right">Inspect</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100 dark:divide-[#182949]">
+                    <tbody className="divide-y divide-[var(--border-divider)]">
                       {logs.map((entry) => (
                         <tr
                           key={entry.id}
-                          className="hover:bg-slate-50/80 dark:hover:bg-[#0f1d38]/60"
+                          className="hover:bg-[var(--table-row-hover)]"
                         >
-                          <td className="px-4 py-3 whitespace-nowrap text-slate-500 dark:text-slate-400">
+                          <td className="px-4 py-3 whitespace-nowrap text-[var(--text-secondary)]">
                             {new Date(entry.createdAt).toLocaleString()}
                           </td>
                           <td className="px-4 py-3">
-                            <div className="font-medium text-slate-900 dark:text-slate-100">
+                            <div className="font-medium text-[var(--text-primary)]">
                               {entry.actorName}
                             </div>
-                            <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                            <div className="text-[11px] text-[var(--text-secondary)]">
                               {entry.actorEmail}
                             </div>
                           </td>
                           <td className="px-4 py-3">
                             <div className="flex flex-wrap items-center gap-1.5">
-                              <code className="rounded bg-slate-100 px-1.5 py-0.5 text-[11px] text-slate-800 dark:bg-[#10203d] dark:text-blue-300">
+                              <code className="rounded bg-[var(--accent-soft)] px-1.5 py-0.5 text-[11px] text-[var(--accent-primary)] dark:text-[var(--accent-highlight)]">
                                 {entry.action}
                               </code>
                               <Badge variant={SEVERITY_BADGE[entry.severity]}>
                                 {entry.severity}
                               </Badge>
                             </div>
-                            <div className="mt-1 text-slate-700 dark:text-slate-300">
+                            <div className="mt-1 text-[var(--text-secondary)]">
                               {entry.summary}
                             </div>
                           </td>
                           <td className="px-4 py-3 whitespace-nowrap">
-                            <div className="text-slate-700 dark:text-slate-200">
+                            <div className="text-[var(--text-primary)]">
                               {entry.resource}
                             </div>
                             {entry.applicationName ? (
-                              <div className="text-[11px] text-blue-600 dark:text-blue-400">
+                              <div className="text-[11px] text-[var(--accent-primary)] dark:text-[var(--accent-highlight)]">
                                 {entry.applicationName}
                               </div>
                             ) : null}
@@ -443,7 +443,7 @@ export function SecurityAuditPage() {
                           <td className="px-4 py-3 whitespace-nowrap">
                             <Badge variant={OUTCOME_BADGE[entry.outcome]}>{entry.outcome}</Badge>
                           </td>
-                          <td className="px-4 py-3 font-mono text-[11px] whitespace-nowrap text-slate-500 dark:text-slate-400">
+                          <td className="px-4 py-3 font-mono text-[11px] whitespace-nowrap text-[var(--text-secondary)]">
                             {entry.requestContext.ipAddress}
                           </td>
                           <td className="px-4 py-3 text-right whitespace-nowrap">
@@ -462,7 +462,7 @@ export function SecurityAuditPage() {
                 </div>
 
                 {pagination && pagination.totalPages > 1 ? (
-                  <div className="flex items-center justify-between border-t border-slate-100 px-4 py-3 text-xs text-slate-500 dark:border-[#182949] dark:text-slate-400">
+                  <div className="flex items-center justify-between border-t border-[var(--border-divider)] px-4 py-3 text-xs text-[var(--text-secondary)]">
                     <span>
                       Page {pagination.page} of {pagination.totalPages} ({pagination.total} records)
                     </span>
@@ -498,7 +498,7 @@ export function SecurityAuditPage() {
               title="Active Member Sessions"
               description="Revoke active refresh sessions immediately for compromised or stale devices"
             />
-            <div className="divide-y divide-slate-100 dark:divide-[#182949]">
+            <div className="divide-y divide-[var(--border-divider)]">
               {overview && overview.activeSessions.length > 0 ? (
                 overview.activeSessions.map((sess) => (
                   <div
@@ -507,7 +507,7 @@ export function SecurityAuditPage() {
                   >
                     <div className="min-w-0 space-y-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-semibold text-slate-900 dark:text-slate-100">
+                        <span className="font-semibold text-[var(--text-primary)]">
                           {sess.userName}
                         </span>
                         <Badge variant="neutral" className="capitalize">
@@ -517,11 +517,11 @@ export function SecurityAuditPage() {
                           <Badge variant="success">Current Session</Badge>
                         ) : null}
                       </div>
-                      <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                      <div className="text-[11px] text-[var(--text-secondary)]">
                         {sess.userEmail} · IP: <code>{sess.ipAddress}</code>
                       </div>
-                      <div className="truncate text-[11px] text-slate-400">{sess.userAgent}</div>
-                      <div className="text-[10px] text-slate-400">
+                      <div className="truncate text-[11px] text-[var(--text-muted)]">{sess.userAgent}</div>
+                      <div className="text-[10px] text-[var(--text-muted)]">
                         Last active: {new Date(sess.lastUsedAt).toLocaleString()}
                       </div>
                     </div>
@@ -555,12 +555,12 @@ export function SecurityAuditPage() {
               title="Authentication &amp; Suspicious Activity"
               description="Recent sign-ins, failed password attempts, and anomaly flags across workspace members"
             />
-            <div className="divide-y divide-slate-100 dark:divide-[#182949]">
+            <div className="divide-y divide-[var(--border-divider)]">
               {overview && overview.loginHistory.length > 0 ? (
                 overview.loginHistory.map((ev) => (
                   <div key={ev.id} className="space-y-1 px-5 py-3 text-xs">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="font-semibold text-slate-900 dark:text-slate-100">
+                      <span className="font-semibold text-[var(--text-primary)]">
                         {ev.email}
                       </span>
                       <div className="flex items-center gap-1.5">
@@ -588,7 +588,7 @@ export function SecurityAuditPage() {
                         Reason: {ev.failureReason}
                       </div>
                     ) : null}
-                    <div className="flex items-center justify-between text-[11px] text-slate-400">
+                    <div className="flex items-center justify-between text-[11px] text-[var(--text-muted)]">
                       <span>IP: {ev.ipAddress}</span>
                       <span>{new Date(ev.createdAt).toLocaleString()}</span>
                     </div>
@@ -615,7 +615,7 @@ export function SecurityAuditPage() {
             {overview && overview.credentials.length > 0 ? (
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
-                  <thead className="border-b border-slate-200 bg-slate-50 text-[11px] font-semibold text-slate-500 uppercase dark:border-[#182949] dark:bg-[#071124] dark:text-slate-400">
+                  <thead className="border-b border-[var(--border-subtle)] bg-[var(--table-header-bg)] text-[11px] font-semibold text-[var(--text-muted)] uppercase">
                     <tr>
                       <th className="px-4 py-2.5">Application</th>
                       <th className="px-4 py-2.5">Env</th>
@@ -624,17 +624,17 @@ export function SecurityAuditPage() {
                       <th className="px-4 py-2.5">Status</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100 dark:divide-[#182949]">
+                  <tbody className="divide-y divide-[var(--border-divider)]">
                     {overview.credentials.map((cred) => (
-                      <tr key={cred.id}>
-                        <td className="px-4 py-2.5 font-medium text-slate-900 dark:text-slate-100">
+                      <tr key={cred.id} className="hover:bg-[var(--table-row-hover)]">
+                        <td className="px-4 py-2.5 font-medium text-[var(--text-primary)]">
                           <Link
                             to={`/applications/${cred.applicationId}`}
-                            className="text-blue-600 hover:underline dark:text-blue-400"
+                            className="text-[var(--accent-primary)] hover:underline dark:text-[var(--accent-highlight)]"
                           >
                             {cred.applicationName}
                           </Link>
-                          <div className="text-[11px] font-normal text-slate-500">
+                          <div className="text-[11px] font-normal text-[var(--text-secondary)]">
                             {cred.label}
                           </div>
                         </td>
@@ -686,9 +686,9 @@ export function SecurityAuditPage() {
                     ).map(([label, enabled]) => (
                       <div
                         key={label}
-                        className="flex items-center justify-between rounded-md border border-slate-100 px-3 py-2 dark:border-[#182949]"
+                        className="flex items-center justify-between rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] px-3 py-2"
                       >
-                        <span className="text-slate-700 dark:text-slate-200">{label}</span>
+                        <span className="text-[var(--text-primary)]">{label}</span>
                         <Badge variant={enabled ? "success" : "warning"}>
                           {enabled ? "Active" : "Dev Mode"}
                         </Badge>
@@ -708,9 +708,9 @@ export function SecurityAuditPage() {
                   ? (["owner", "admin", "member", "viewer"] as WorkspaceRole[]).map((role) => (
                       <div
                         key={role}
-                        className="flex items-center justify-between rounded-md border border-slate-100 px-3 py-2 dark:border-[#182949]"
+                        className="flex items-center justify-between rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] px-3 py-2"
                       >
-                        <span className="font-semibold capitalize text-slate-800 dark:text-slate-200">
+                        <span className="font-semibold capitalize text-[var(--text-primary)]">
                           {role}
                         </span>
                         <Badge variant="neutral">
@@ -727,19 +727,27 @@ export function SecurityAuditPage() {
 
       {/* Audit Metadata Inspection Modal */}
       {inspectedLog ? (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-lg rounded-lg border border-slate-200 bg-white p-5 shadow-xl dark:border-[#233a63] dark:bg-[#0b162c]">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3 dark:border-[#182949]">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--bg-overlay)] p-4 backdrop-blur-[2px]"
+          onClick={() => setInspectedLog(null)}
+          role="dialog"
+          aria-modal="true"
+        >
+          <div
+            className="w-full max-w-lg rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-[var(--shadow-lg)]"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between border-b border-[var(--border-divider)] pb-3">
               <div className="flex items-center gap-2">
-                <CheckCircle2 className="h-4 w-4 text-blue-500" />
-                <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
+                <CheckCircle2 className="h-4 w-4 text-[var(--accent-primary)] dark:text-[var(--accent-highlight)]" />
+                <h2 className="text-sm font-semibold text-[var(--text-primary)]">
                   Audit Event Context
                 </h2>
               </div>
               <button
                 type="button"
                 onClick={() => setInspectedLog(null)}
-                className="cursor-pointer rounded p-1 text-slate-400 hover:bg-slate-100 dark:hover:bg-[#10203d]"
+                className="cursor-pointer rounded p-1 text-[var(--text-muted)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)]"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -747,29 +755,29 @@ export function SecurityAuditPage() {
 
             <div className="mt-4 space-y-3 text-xs">
               <div>
-                <span className="font-semibold text-slate-500">Action:</span>{" "}
+                <span className="font-semibold text-[var(--text-muted)]">Action:</span>{" "}
                 <code>{inspectedLog.action}</code>
               </div>
               <div>
-                <span className="font-semibold text-slate-500">Actor:</span>{" "}
+                <span className="font-semibold text-[var(--text-muted)]">Actor:</span>{" "}
                 {inspectedLog.actorName} ({inspectedLog.actorEmail})
               </div>
               <div>
-                <span className="font-semibold text-slate-500">Resource:</span>{" "}
+                <span className="font-semibold text-[var(--text-muted)]">Resource:</span>{" "}
                 {inspectedLog.resource}
                 {inspectedLog.resourceId ? ` (${inspectedLog.resourceId})` : ""}
               </div>
               <div>
-                <span className="font-semibold text-slate-500">Request Context:</span>
-                <div className="mt-1 rounded border border-slate-100 bg-slate-50 p-2 font-mono text-[11px] dark:border-[#182949] dark:bg-[#071124]">
+                <span className="font-semibold text-[var(--text-muted)]">Request Context:</span>
+                <div className="mt-1 rounded border border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] p-2 font-mono text-[11px] text-[var(--text-primary)]">
                   <div>IP: {inspectedLog.requestContext.ipAddress}</div>
                   <div>Request ID: {inspectedLog.requestContext.requestId ?? "n/a"}</div>
                   <div className="truncate">UA: {inspectedLog.requestContext.userAgent}</div>
                 </div>
               </div>
               <div>
-                <span className="font-semibold text-slate-500">Scrubbed Metadata:</span>
-                <pre className="mt-1 max-h-48 overflow-auto rounded border border-slate-100 bg-slate-50 p-2 font-mono text-[11px] dark:border-[#182949] dark:bg-[#071124]">
+                <span className="font-semibold text-[var(--text-muted)]">Scrubbed Metadata:</span>
+                <pre className="mt-1 max-h-48 overflow-auto rounded border border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] p-2 font-mono text-[11px] text-[var(--text-primary)]">
                   {JSON.stringify(inspectedLog.metadata, null, 2)}
                 </pre>
               </div>

@@ -25,6 +25,7 @@ import { Badge } from "../components/ui/Badge";
 import { Button } from "../components/ui/Button";
 import { Card, CardBody, CardHeader } from "../components/ui/Card";
 import { StatePanel } from "../components/ui/StatePanel";
+import { CHART_AXIS_TICK, CHART_COLORS, CHART_TOOLTIP_STYLE } from "../styles/chartTheme";
 import { useAuth } from "../context/AuthContext";
 import {
   askAiAssistant,
@@ -144,12 +145,12 @@ export function AiIntelligencePage() {
       <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
         <div>
           <div className="flex items-center gap-2.5">
-            <h1 className="text-xl font-semibold tracking-tight text-slate-900 dark:text-white">
+            <h1 className="text-xl font-semibold tracking-tight text-[var(--text-primary)]">
               AI &amp; API Cost Intelligence
             </h1>
             <Badge variant="accent">Phase 5 · Cost &amp; Assistant</Badge>
           </div>
-          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+          <p className="mt-1 text-sm text-[var(--text-secondary)]">
             Track LLM token usage, estimated vs verified provider spend, monthly budgets, and query
             your operational assistant.
           </p>
@@ -160,7 +161,7 @@ export function AiIntelligencePage() {
             aria-label="Filter by application"
             value={selectedAppId}
             onChange={(e) => setSelectedAppId(e.target.value)}
-            className="rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-700 dark:border-[#233a63] dark:bg-[#0b162c] dark:text-slate-200"
+            className="adx-input !w-auto !px-2.5 !py-1.5 text-xs"
           >
             <option value="">All Applications</option>
             {(data?.applications ?? []).map((app) => (
@@ -174,7 +175,7 @@ export function AiIntelligencePage() {
             aria-label="Filter by provider"
             value={selectedProvider}
             onChange={(e) => setSelectedProvider(e.target.value as AiProviderName | "")}
-            className="rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-700 dark:border-[#233a63] dark:bg-[#0b162c] dark:text-slate-200"
+            className="adx-input !w-auto !px-2.5 !py-1.5 text-xs"
           >
             <option value="">All Providers</option>
             <option value="openai">OpenAI</option>
@@ -184,16 +185,16 @@ export function AiIntelligencePage() {
             <option value="other">Other</option>
           </select>
 
-          <div className="flex items-center rounded-md border border-slate-200 bg-white p-0.5 dark:border-[#233a63] dark:bg-[#0b162c]">
+          <div className="flex items-center rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-0.5">
             {(["7d", "30d", "90d"] as const).map((r) => (
               <button
                 key={r}
                 type="button"
                 onClick={() => setRange(r)}
-                className={`cursor-pointer rounded px-2.5 py-1 text-xs font-medium ${
+                className={`cursor-pointer rounded px-2.5 py-1 text-xs font-medium transition-colors ${
                   range === r
-                    ? "bg-[#2563eb] text-white"
-                    : "text-slate-600 dark:text-slate-400"
+                    ? "bg-[var(--accent-primary)] text-white"
+                    : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                 }`}
               >
                 {r}
@@ -216,7 +217,7 @@ export function AiIntelligencePage() {
       </div>
 
       {feedback ? (
-        <div className="rounded-md border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs text-slate-700 dark:border-[#233a63] dark:bg-[#0b162c] dark:text-slate-200">
+        <div className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] px-3.5 py-2 text-xs text-[var(--text-primary)]">
           {feedback}
         </div>
       ) : null}
@@ -226,13 +227,13 @@ export function AiIntelligencePage() {
         <Card>
           <CardBody>
             <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+              <span className="text-xs font-medium text-[var(--text-secondary)]">
                 Total AI Requests ({range})
               </span>
-              <Cpu className="h-4 w-4 text-blue-500" />
+              <Cpu className="h-4 w-4 text-[var(--accent-primary)] dark:text-[var(--accent-highlight)]" />
             </div>
             <div className="mt-2.5 flex items-baseline justify-between">
-              <span className="text-2xl font-semibold text-slate-900 dark:text-white">
+              <span className="text-2xl font-semibold text-[var(--text-primary)]">
                 {data?.summary.totalRequests ?? 0}
               </span>
               <Badge variant="neutral">
@@ -241,7 +242,7 @@ export function AiIntelligencePage() {
                   : "No latency"}
               </Badge>
             </div>
-            <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
+            <p className="mt-1.5 text-xs text-[var(--text-secondary)]">
               Captured via <code>trackAiUsage()</code> or <code>/ingest/ai-usage</code>.
             </p>
           </CardBody>
@@ -250,15 +251,15 @@ export function AiIntelligencePage() {
         <Card>
           <CardBody>
             <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+              <span className="text-xs font-medium text-[var(--text-secondary)]">
                 Total Tokens
               </span>
-              <Cpu className="h-4 w-4 text-blue-500" />
+              <Cpu className="h-4 w-4 text-[var(--accent-primary)] dark:text-[var(--accent-highlight)]" />
             </div>
-            <div className="mt-2.5 text-2xl font-semibold text-slate-900 dark:text-white">
+            <div className="mt-2.5 text-2xl font-semibold text-[var(--text-primary)]">
               {(data?.summary.totalTokens ?? 0).toLocaleString()}
             </div>
-            <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
+            <p className="mt-1.5 text-xs text-[var(--text-secondary)]">
               In: {(data?.summary.totalInputTokens ?? 0).toLocaleString()} · Out:{" "}
               {(data?.summary.totalOutputTokens ?? 0).toLocaleString()}
             </p>
@@ -268,20 +269,20 @@ export function AiIntelligencePage() {
         <Card>
           <CardBody>
             <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+              <span className="text-xs font-medium text-[var(--text-secondary)]">
                 Estimated vs Verified Cost
               </span>
-              <DollarSign className="h-4 w-4 text-blue-500" />
+              <DollarSign className="h-4 w-4 text-[var(--accent-primary)] dark:text-[var(--accent-highlight)]" />
             </div>
             <div className="mt-2.5 flex items-baseline justify-between">
-              <span className="text-2xl font-semibold text-slate-900 dark:text-white">
+              <span className="text-2xl font-semibold text-[var(--text-primary)]">
                 ${(data?.summary.totalCostUsd ?? 0).toFixed(4)}
               </span>
               <Badge variant={data?.summary.providerVerifiedCostUsd ? "success" : "warning"}>
                 {data?.summary.providerVerifiedCostUsd ? "Has Verified" : "Estimated Only"}
               </Badge>
             </div>
-            <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
+            <p className="mt-1.5 text-xs text-[var(--text-secondary)]">
               Verified: ${(data?.summary.providerVerifiedCostUsd ?? 0).toFixed(4)} · Est/App: $
               {(
                 (data?.summary.estimatedCostUsd ?? 0) + (data?.summary.appReportedCostUsd ?? 0)
@@ -293,13 +294,13 @@ export function AiIntelligencePage() {
         <Card>
           <CardBody>
             <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+              <span className="text-xs font-medium text-[var(--text-secondary)]">
                 Monthly Budgets
               </span>
-              <ShieldAlert className="h-4 w-4 text-blue-500" />
+              <ShieldAlert className="h-4 w-4 text-[var(--accent-primary)] dark:text-[var(--accent-highlight)]" />
             </div>
             <div className="mt-2.5 flex items-baseline justify-between">
-              <span className="text-2xl font-semibold text-slate-900 dark:text-white">
+              <span className="text-2xl font-semibold text-[var(--text-primary)]">
                 {data?.budgets.length ?? 0}
               </span>
               <Badge
@@ -308,7 +309,7 @@ export function AiIntelligencePage() {
                 {data?.summary.budgetsInWarningOrExceeded ?? 0} alert(s)
               </Badge>
             </div>
-            <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
+            <p className="mt-1.5 text-xs text-[var(--text-secondary)]">
               Month-to-date threshold tracking active.
             </p>
           </CardBody>
@@ -330,7 +331,7 @@ export function AiIntelligencePage() {
                 type="button"
                 onClick={() => assistantMutation.mutate(sample)}
                 disabled={assistantMutation.isPending}
-                className="cursor-pointer rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs text-slate-700 transition-colors hover:border-blue-400 hover:bg-blue-50 dark:border-[#233a63] dark:bg-[#081226] dark:text-slate-300 dark:hover:bg-[#10203d]"
+                className="cursor-pointer rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] px-2.5 py-1.5 text-xs text-[var(--text-secondary)] transition-colors hover:border-[var(--accent-primary)] hover:bg-[var(--accent-soft)] hover:text-[var(--text-primary)]"
               >
                 {sample}
               </button>
@@ -343,7 +344,7 @@ export function AiIntelligencePage() {
               value={question}
               onChange={(e) => setQuestion(e.target.value)}
               placeholder="Ask about error rates, AI token spend, provider costs, or 7-day activity..."
-              className="flex-1 rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder-slate-400 focus:border-blue-500 focus:outline-none dark:border-[#233a63] dark:bg-[#071124] dark:text-white"
+              className="adx-input flex-1"
             />
             <Button type="submit" variant="primary" disabled={assistantMutation.isPending}>
               {assistantMutation.isPending ? (
@@ -360,13 +361,13 @@ export function AiIntelligencePage() {
               {conversation.map((item, idx) => (
                 <div
                   key={`${item.question}-${idx}`}
-                  className="rounded-md border border-slate-200 bg-slate-50 p-3.5 text-xs dark:border-[#182949] dark:bg-[#081226]"
+                  className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] p-3.5 text-xs"
                 >
-                  <div className="font-semibold text-slate-900 dark:text-white">
+                  <div className="font-semibold text-[var(--text-primary)]">
                     Q: {item.question}
                   </div>
-                  <div className="mt-2 flex items-start gap-2 text-slate-700 dark:text-slate-200">
-                    <Bot className="mt-0.5 h-4 w-4 shrink-0 text-blue-500" />
+                  <div className="mt-2 flex items-start gap-2 text-[var(--text-secondary)]">
+                    <Bot className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent-primary)] dark:text-[var(--accent-highlight)]" />
                     <p className="leading-relaxed">{item.reply.answer}</p>
                   </div>
                   <div className="mt-2.5 flex flex-wrap items-center gap-2">
@@ -402,11 +403,11 @@ export function AiIntelligencePage() {
               <div className="h-64 w-full">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={data.dailyTrend}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" opacity={0.35} />
-                    <XAxis dataKey="date" tick={{ fontSize: 11, fill: "#94a3b8" }} />
-                    <YAxis tick={{ fontSize: 11, fill: "#94a3b8" }} unit="$" />
-                    <Tooltip />
-                    <Bar dataKey="costUsd" name="Cost (USD)" fill="#3b82f6" radius={[4, 4, 0, 0]} />
+                    <CartesianGrid strokeDasharray="3 3" stroke={CHART_COLORS.grid} />
+                    <XAxis dataKey="date" tick={CHART_AXIS_TICK} />
+                    <YAxis tick={CHART_AXIS_TICK} unit="$" />
+                    <Tooltip contentStyle={CHART_TOOLTIP_STYLE} />
+                    <Bar dataKey="costUsd" name="Cost (USD)" fill={CHART_COLORS.primary} radius={[4, 4, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
@@ -439,14 +440,14 @@ export function AiIntelligencePage() {
                 {data!.budgets.map((b) => (
                   <div
                     key={b.id}
-                    className="rounded-md border border-slate-200 p-3 text-xs dark:border-[#182949]"
+                    className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] p-3 text-xs"
                   >
                     <div className="flex items-center justify-between gap-2">
                       <div>
-                        <span className="font-semibold text-slate-900 dark:text-white">
+                        <span className="font-semibold text-[var(--text-primary)]">
                           {b.name}
                         </span>
-                        <span className="ml-2 text-[11px] capitalize text-slate-500">
+                        <span className="ml-2 text-[11px] capitalize text-[var(--text-secondary)]">
                           ({b.scope}
                           {b.applicationName ? `: ${b.applicationName}` : ""}
                           {b.provider ? `: ${b.provider}` : ""})
@@ -468,7 +469,7 @@ export function AiIntelligencePage() {
                           <button
                             type="button"
                             onClick={() => deleteBudgetMutation.mutate(b.id)}
-                            className="cursor-pointer rounded p-1 text-rose-600 hover:bg-rose-50 dark:text-rose-400"
+                            className="cursor-pointer rounded p-1 text-rose-600 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-500/10"
                             title="Delete budget"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
@@ -476,19 +477,19 @@ export function AiIntelligencePage() {
                         ) : null}
                       </div>
                     </div>
-                    <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-[#10203d]">
+                    <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-[var(--bg-surface-hover)]">
                       <div
                         className={`h-full ${
                           b.status === "exceeded"
                             ? "bg-rose-500"
                             : b.status === "warning"
                               ? "bg-amber-500"
-                              : "bg-blue-500"
+                              : "bg-[var(--accent-primary)]"
                         }`}
                         style={{ width: `${Math.min(100, b.pctUsed)}%` }}
                       />
                     </div>
-                    <div className="mt-1.5 text-[11px] text-slate-500 dark:text-slate-400">
+                    <div className="mt-1.5 text-[11px] text-[var(--text-secondary)]">
                       ${b.mtdSpendUsd.toFixed(4)} spent of ${b.monthlyLimitUsd.toFixed(2)} monthly
                       limit (warn at {b.warningThresholdPct}%)
                     </div>
@@ -504,21 +505,21 @@ export function AiIntelligencePage() {
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <Card>
           <CardHeader title="Cost by Application" />
-          <div className="divide-y divide-slate-100 text-xs dark:divide-[#182949]">
+          <div className="divide-y divide-[var(--border-divider)] text-xs">
             {(data?.byApplication ?? []).length === 0 ? (
-              <div className="px-5 py-6 text-center text-slate-500">No records.</div>
+              <div className="px-5 py-6 text-center text-[var(--text-secondary)]">No records.</div>
             ) : (
               data!.byApplication.map((app) => (
                 <div key={app.applicationId} className="flex items-center justify-between px-5 py-3">
                   <div>
-                    <div className="font-medium text-slate-900 dark:text-white">
+                    <div className="font-medium text-[var(--text-primary)]">
                       {app.applicationName}
                     </div>
-                    <div className="text-[11px] text-slate-500">
+                    <div className="text-[11px] text-[var(--text-secondary)]">
                       {app.totalTokens.toLocaleString()} tokens · {app.requests} reqs
                     </div>
                   </div>
-                  <span className="font-semibold text-slate-900 dark:text-white">
+                  <span className="font-semibold text-[var(--text-primary)]">
                     ${app.totalCostUsd.toFixed(4)}
                   </span>
                 </div>
@@ -529,21 +530,21 @@ export function AiIntelligencePage() {
 
         <Card>
           <CardHeader title="Cost by Provider" />
-          <div className="divide-y divide-slate-100 text-xs dark:divide-[#182949]">
+          <div className="divide-y divide-[var(--border-divider)] text-xs">
             {(data?.byProvider ?? []).length === 0 ? (
-              <div className="px-5 py-6 text-center text-slate-500">No records.</div>
+              <div className="px-5 py-6 text-center text-[var(--text-secondary)]">No records.</div>
             ) : (
               data!.byProvider.map((p) => (
                 <div key={p.provider} className="flex items-center justify-between px-5 py-3">
                   <div>
-                    <div className="font-medium uppercase text-slate-900 dark:text-white">
+                    <div className="font-medium uppercase text-[var(--text-primary)]">
                       {p.provider}
                     </div>
-                    <div className="text-[11px] text-slate-500">
+                    <div className="text-[11px] text-[var(--text-secondary)]">
                       {p.totalTokens.toLocaleString()} tokens · {p.requests} reqs
                     </div>
                   </div>
-                  <span className="font-semibold text-slate-900 dark:text-white">
+                  <span className="font-semibold text-[var(--text-primary)]">
                     ${p.totalCostUsd.toFixed(4)}
                   </span>
                 </div>
@@ -554,21 +555,21 @@ export function AiIntelligencePage() {
 
         <Card>
           <CardHeader title="Cost by Model" />
-          <div className="divide-y divide-slate-100 text-xs dark:divide-[#182949]">
+          <div className="divide-y divide-[var(--border-divider)] text-xs">
             {(data?.byModel ?? []).length === 0 ? (
-              <div className="px-5 py-6 text-center text-slate-500">No records.</div>
+              <div className="px-5 py-6 text-center text-[var(--text-secondary)]">No records.</div>
             ) : (
               data!.byModel.map((m) => (
                 <div key={`${m.provider}-${m.model}`} className="flex items-center justify-between px-5 py-3">
                   <div className="min-w-0">
-                    <div className="truncate font-medium text-slate-900 dark:text-white">
+                    <div className="truncate font-medium text-[var(--text-primary)]">
                       <code>{m.model}</code>
                     </div>
-                    <div className="text-[11px] text-slate-500">
+                    <div className="text-[11px] text-[var(--text-secondary)]">
                       {m.provider} · {m.totalTokens.toLocaleString()} tokens
                     </div>
                   </div>
-                  <span className="shrink-0 font-semibold text-slate-900 dark:text-white">
+                  <span className="shrink-0 font-semibold text-[var(--text-primary)]">
                     ${m.costUsd.toFixed(4)}
                   </span>
                 </div>
@@ -581,23 +582,23 @@ export function AiIntelligencePage() {
       {/* Create Budget Modal */}
       {budgetModalOpen ? (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/65 px-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--bg-overlay)] px-4 backdrop-blur-[2px]"
           onClick={() => setBudgetModalOpen(false)}
           role="dialog"
           aria-modal="true"
         >
           <div
-            className="w-full max-w-md rounded-lg border border-slate-200 bg-white p-6 shadow-xl dark:border-[#233a63] dark:bg-[#0b162c]"
+            className="w-full max-w-md rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-[var(--shadow-lg)]"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between">
-              <h2 className="text-base font-semibold text-slate-900 dark:text-white">
+              <h2 className="text-base font-semibold text-[var(--text-primary)]">
                 Configure Monthly AI Budget
               </h2>
               <button
                 type="button"
                 onClick={() => setBudgetModalOpen(false)}
-                className="cursor-pointer rounded p-1 text-slate-400 hover:bg-slate-100 dark:hover:bg-[#10203d]"
+                className="cursor-pointer rounded p-1 text-[var(--text-muted)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)]"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -605,7 +606,7 @@ export function AiIntelligencePage() {
 
             <form onSubmit={handleCreateBudget} className="mt-4 space-y-4">
               <div>
-                <label className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
+                <label className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">
                   Budget name
                 </label>
                 <input
@@ -615,18 +616,18 @@ export function AiIntelligencePage() {
                   value={budgetName}
                   onChange={(e) => setBudgetName(e.target.value)}
                   placeholder="e.g. Monthly Production AI Cap"
-                  className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm dark:border-[#233a63] dark:bg-[#071124] dark:text-white"
+                  className="adx-input"
                 />
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
+                <label className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">
                   Scope
                 </label>
                 <select
                   value={budgetScope}
                   onChange={(e) => setBudgetScope(e.target.value as AiBudgetScope)}
-                  className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm dark:border-[#233a63] dark:bg-[#071124] dark:text-white"
+                  className="adx-input"
                 >
                   <option value="workspace">Workspace-wide</option>
                   <option value="application">Single Application</option>
@@ -636,14 +637,14 @@ export function AiIntelligencePage() {
 
               {budgetScope === "application" ? (
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
+                  <label className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">
                     Target Application
                   </label>
                   <select
                     required
                     value={budgetAppId}
                     onChange={(e) => setBudgetAppId(e.target.value)}
-                    className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm dark:border-[#233a63] dark:bg-[#071124] dark:text-white"
+                    className="adx-input"
                   >
                     <option value="">Select application</option>
                     {(data?.applications ?? []).map((a) => (
@@ -657,13 +658,13 @@ export function AiIntelligencePage() {
 
               {budgetScope === "provider" ? (
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
+                  <label className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">
                     Target Provider
                   </label>
                   <select
                     value={budgetProvider}
                     onChange={(e) => setBudgetProvider(e.target.value as AiProviderName)}
-                    className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm dark:border-[#233a63] dark:bg-[#071124] dark:text-white"
+                    className="adx-input"
                   >
                     <option value="openai">OpenAI</option>
                     <option value="google">Google Gemini</option>
@@ -676,7 +677,7 @@ export function AiIntelligencePage() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
+                  <label className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">
                     Monthly Limit (USD)
                   </label>
                   <input
@@ -686,11 +687,11 @@ export function AiIntelligencePage() {
                     required
                     value={budgetLimitUsd}
                     onChange={(e) => setBudgetLimitUsd(Number(e.target.value))}
-                    className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm dark:border-[#233a63] dark:bg-[#071124] dark:text-white"
+                    className="adx-input"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
+                  <label className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">
                     Warning Threshold (%)
                   </label>
                   <input
@@ -700,7 +701,7 @@ export function AiIntelligencePage() {
                     required
                     value={budgetWarnPct}
                     onChange={(e) => setBudgetWarnPct(Number(e.target.value))}
-                    className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm dark:border-[#233a63] dark:bg-[#071124] dark:text-white"
+                    className="adx-input"
                   />
                 </div>
               </div>

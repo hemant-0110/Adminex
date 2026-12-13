@@ -2,6 +2,12 @@
 
 All notable changes to Adminex will be documented in this file.
 
+## [1.0.1] - 2026-12-13 (Graphite + Electric Indigo Theme Migration)
+### Changed
+- **Centralized Design Tokens (`frontend/src/styles/index.css`, `frontend/src/styles/chartTheme.ts`):** Migrated Adminex's Tailwind v4 CSS variables and Recharts palette from legacy navy/blue to the **Graphite + Electric Indigo** dark-first & light-mode system, including `.adx-input`, semantic status variables, surface elevations, dividers, and focus rings.
+- **Application-Wide UI Migration:** Updated `BrandMark`, `public/adminex-mark.svg`, `Button`, `Badge`, `Card`, `StatePanel`, `AuthLayout`, `Sidebar`, `TopBar`, `CommandSearchModal`, `CreateWorkspaceModal`, `RegisterApplicationModal`, `BillingPortalPanel`, `ConnectedAppUsersPanel`, `PublicLayout`, public marketing pages, auth pages, and every console page (`Overview`, `Applications`, `ApplicationDetail`, `Monitoring`, `AiIntelligence`, `UsersAccess`, `Revenue`, `Incidents`, `SecurityAudit`, `Integrations`, `Settings`, `ModulePlaceholder`) to consume centralized design tokens while preserving semantic status indicators and existing functionality.
+- **Documentation (`ARCHITECTURE.md`, `PROGRESS.md`):** Documented light/dark palettes, token usage, `.adx-input`, `chartTheme.ts` consumption, and semantic status color rules.
+
 ## [1.0.0] - 2026-12-13 (Phase 12 — Production Readiness)
 ### Added
 - **Security Hardening & Readiness:** Added `sanitizeInputMiddleware` (blocking `$` operator injection & prototype pollution), global `apiRateLimiter`, reverse-proxy `trust proxy`, `403` CORS rejection, and `GET /api/v1/health/ready`.

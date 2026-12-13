@@ -48,8 +48,8 @@ export function VerifyEmailPage() {
       subtitle="Confirm ownership of your Adminex account email address."
     >
       {status === "verifying" ? (
-        <div className="flex items-center justify-center gap-2 py-6 text-sm text-slate-600 dark:text-slate-300">
-          <Loader2 className="h-4 w-4 animate-spin text-blue-500" />
+        <div className="flex items-center justify-center gap-2 py-6 text-sm text-[var(--text-secondary)]">
+          <Loader2 className="h-4 w-4 animate-spin text-[var(--accent-primary)]" />
           <span>Verifying email token...</span>
         </div>
       ) : status === "success" ? (
@@ -80,7 +80,7 @@ export function VerifyEmailPage() {
           ) : null}
 
           <div>
-            <label className="mb-1.5 block text-xs font-medium text-slate-700 dark:text-slate-300">
+            <label className="mb-1.5 block text-xs font-medium text-[var(--text-secondary)]">
               Verification token
             </label>
             <input
@@ -89,7 +89,7 @@ export function VerifyEmailPage() {
               value={manualToken}
               onChange={(e) => setManualToken(e.target.value)}
               placeholder="Paste verification token"
-              className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder-slate-400 focus:border-blue-500 focus:outline-none dark:border-[#233a63] dark:bg-[#071124] dark:text-white"
+              className="adx-input"
             />
           </div>
 

@@ -42,30 +42,30 @@ export function CreateWorkspaceModal({ open, onClose }: CreateWorkspaceModalProp
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/65 px-4 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--bg-overlay)] px-4 backdrop-blur-[2px]"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-label="Create workspace"
     >
       <div
-        className="w-full max-w-md rounded-lg border border-slate-200 bg-white p-6 shadow-xl dark:border-[#233a63] dark:bg-[#0b162c]"
+        className="w-full max-w-md rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-[var(--shadow-lg)]"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between">
-          <h2 className="text-base font-semibold text-slate-900 dark:text-white">
+          <h2 className="text-base font-semibold text-[var(--text-primary)]">
             Create Workspace
           </h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="cursor-pointer rounded p-1 text-slate-400 hover:bg-slate-100 dark:hover:bg-[#10203d]"
+            className="cursor-pointer rounded p-1 text-[var(--text-muted)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)]"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
-        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+        <p className="mt-1 text-xs text-[var(--text-secondary)]">
           Workspaces isolate applications, members, monitoring data, and audit trails.
         </p>
 
@@ -78,7 +78,7 @@ export function CreateWorkspaceModal({ open, onClose }: CreateWorkspaceModalProp
           ) : null}
 
           <div>
-            <label className="mb-1.5 block text-xs font-medium text-slate-700 dark:text-slate-300">
+            <label className="mb-1.5 block text-xs font-medium text-[var(--text-secondary)]">
               Workspace name
             </label>
             <input
@@ -89,12 +89,12 @@ export function CreateWorkspaceModal({ open, onClose }: CreateWorkspaceModalProp
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="e.g. Acme Production Ops"
-              className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder-slate-400 focus:border-blue-500 focus:outline-none dark:border-[#233a63] dark:bg-[#071124] dark:text-white"
+              className="adx-input"
             />
           </div>
 
           <div>
-            <label className="mb-1.5 block text-xs font-medium text-slate-700 dark:text-slate-300">
+            <label className="mb-1.5 block text-xs font-medium text-[var(--text-secondary)]">
               Workspace type
             </label>
             <div className="grid grid-cols-2 gap-2">
@@ -105,8 +105,8 @@ export function CreateWorkspaceModal({ open, onClose }: CreateWorkspaceModalProp
                   onClick={() => setType(option)}
                   className={`cursor-pointer rounded-md border px-3 py-2 text-left text-xs transition-colors ${
                     type === option
-                      ? "border-blue-500 bg-blue-50 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300"
-                      : "border-slate-200 text-slate-600 hover:bg-slate-50 dark:border-[#233a63] dark:text-slate-300 dark:hover:bg-[#10203d]"
+                      ? "border-[var(--accent-primary)] bg-[var(--accent-soft)] text-[var(--accent-primary)] dark:text-[var(--accent-highlight)]"
+                      : "border-[var(--border-subtle)] text-[var(--text-secondary)] hover:bg-[var(--bg-surface-hover)]"
                   }`}
                 >
                   <div className="font-semibold capitalize">{option}</div>

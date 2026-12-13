@@ -293,10 +293,10 @@ export function IncidentsPage() {
       {/* Page Header */}
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight text-slate-900 dark:text-white">
+          <h1 className="text-xl font-semibold tracking-tight text-[var(--text-primary)]">
             Incidents &amp; Alerting
           </h1>
-          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+          <p className="mt-1 text-sm text-[var(--text-secondary)]">
             Track live operational incidents, triage assignments, and external notification
             pipelines across connected applications.
           </p>
@@ -316,12 +316,12 @@ export function IncidentsPage() {
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Card>
           <CardBody>
-            <div className="flex items-center justify-between text-xs font-medium text-slate-500 dark:text-slate-400">
+            <div className="flex items-center justify-between text-xs font-medium text-[var(--text-secondary)]">
               <span>Active Incidents</span>
-              <ShieldAlert className="h-4 w-4 text-blue-500" />
+              <ShieldAlert className="h-4 w-4 text-[var(--accent-primary)] dark:text-[var(--accent-highlight)]" />
             </div>
             <div className="mt-2 flex items-baseline justify-between">
-              <span className="text-2xl font-semibold text-slate-900 dark:text-white">
+              <span className="text-2xl font-semibold text-[var(--text-primary)]">
                 {activeCount}
               </span>
               <Badge variant={activeCount > 0 ? "warning" : "success"}>
@@ -333,12 +333,12 @@ export function IncidentsPage() {
 
         <Card>
           <CardBody>
-            <div className="flex items-center justify-between text-xs font-medium text-slate-500 dark:text-slate-400">
+            <div className="flex items-center justify-between text-xs font-medium text-[var(--text-secondary)]">
               <span>Critical Active</span>
               <AlertTriangle className="h-4 w-4 text-rose-500" />
             </div>
             <div className="mt-2 flex items-baseline justify-between">
-              <span className="text-2xl font-semibold text-slate-900 dark:text-white">
+              <span className="text-2xl font-semibold text-[var(--text-primary)]">
                 {criticalActiveCount}
               </span>
               <Badge variant={criticalActiveCount > 0 ? "danger" : "neutral"}>P1 Severity</Badge>
@@ -348,12 +348,12 @@ export function IncidentsPage() {
 
         <Card>
           <CardBody>
-            <div className="flex items-center justify-between text-xs font-medium text-slate-500 dark:text-slate-400">
+            <div className="flex items-center justify-between text-xs font-medium text-[var(--text-secondary)]">
               <span>Resolved Incidents</span>
               <CheckCircle2 className="h-4 w-4 text-emerald-500" />
             </div>
             <div className="mt-2 flex items-baseline justify-between">
-              <span className="text-2xl font-semibold text-slate-900 dark:text-white">
+              <span className="text-2xl font-semibold text-[var(--text-primary)]">
                 {resolvedCount}
               </span>
               <Badge variant="success">Audited</Badge>
@@ -363,12 +363,12 @@ export function IncidentsPage() {
 
         <Card>
           <CardBody>
-            <div className="flex items-center justify-between text-xs font-medium text-slate-500 dark:text-slate-400">
+            <div className="flex items-center justify-between text-xs font-medium text-[var(--text-secondary)]">
               <span>Unread Notifications</span>
-              <BellRing className="h-4 w-4 text-blue-500" />
+              <BellRing className="h-4 w-4 text-[var(--accent-primary)] dark:text-[var(--accent-highlight)]" />
             </div>
             <div className="mt-2 flex items-baseline justify-between">
-              <span className="text-2xl font-semibold text-slate-900 dark:text-white">
+              <span className="text-2xl font-semibold text-[var(--text-primary)]">
                 {unreadNotificationsCount}
               </span>
               <Badge variant={unreadNotificationsCount > 0 ? "danger" : "neutral"}>
@@ -380,14 +380,14 @@ export function IncidentsPage() {
       </div>
 
       {/* Tabs */}
-      <div className="flex items-center gap-2 border-b border-slate-200 dark:border-[#182949]">
+      <div className="flex items-center gap-2 border-b border-[var(--border-subtle)]">
         <button
           type="button"
           onClick={() => switchTab("incidents")}
           className={`cursor-pointer border-b-2 px-3 py-2 text-xs font-semibold transition-colors ${
             activeTab === "incidents"
-              ? "border-blue-600 text-blue-600 dark:border-blue-400 dark:text-blue-400"
-              : "border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200"
+              ? "border-[var(--accent-primary)] text-[var(--accent-primary)] dark:text-[var(--accent-highlight)]"
+              : "border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
           }`}
         >
           Incidents ({incidents.length})
@@ -397,8 +397,8 @@ export function IncidentsPage() {
           onClick={() => switchTab("notifications")}
           className={`cursor-pointer border-b-2 px-3 py-2 text-xs font-semibold transition-colors ${
             activeTab === "notifications"
-              ? "border-blue-600 text-blue-600 dark:border-blue-400 dark:text-blue-400"
-              : "border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200"
+              ? "border-[var(--accent-primary)] text-[var(--accent-primary)] dark:text-[var(--accent-highlight)]"
+              : "border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
           }`}
         >
           Notifications &amp; Delivery Channels ({unreadNotificationsCount} unread)
@@ -414,7 +414,7 @@ export function IncidentsPage() {
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value as IncidentStatus | "")}
                 aria-label="Filter by status"
-                className="h-8 rounded-md border border-slate-200 bg-white px-2.5 text-xs text-slate-700 dark:border-[#233a63] dark:bg-[#071124] dark:text-slate-200"
+                className="adx-input !h-8 !w-auto !px-2.5 !py-0 text-xs"
               >
                 <option value="">All Statuses</option>
                 <option value="open">Open</option>
@@ -427,7 +427,7 @@ export function IncidentsPage() {
                 value={severityFilter}
                 onChange={(e) => setSeverityFilter(e.target.value as IncidentSeverity | "")}
                 aria-label="Filter by severity"
-                className="h-8 rounded-md border border-slate-200 bg-white px-2.5 text-xs text-slate-700 dark:border-[#233a63] dark:bg-[#071124] dark:text-slate-200"
+                className="adx-input !h-8 !w-auto !px-2.5 !py-0 text-xs"
               >
                 <option value="">All Severities</option>
                 <option value="critical">Critical</option>
@@ -440,7 +440,7 @@ export function IncidentsPage() {
                 value={appFilter}
                 onChange={(e) => setAppFilter(e.target.value)}
                 aria-label="Filter by application"
-                className="h-8 rounded-md border border-slate-200 bg-white px-2.5 text-xs text-slate-700 dark:border-[#233a63] dark:bg-[#071124] dark:text-slate-200"
+                className="adx-input !h-8 !w-auto !px-2.5 !py-0 text-xs"
               >
                 <option value="">All Applications</option>
                 {applications.map((app) => (
@@ -455,8 +455,8 @@ export function IncidentsPage() {
           {incidentsQuery.isLoading ? (
             <Card>
               <CardBody className="space-y-3">
-                <div className="h-12 animate-pulse rounded bg-slate-100 dark:bg-[#10203d]" />
-                <div className="h-12 animate-pulse rounded bg-slate-100 dark:bg-[#10203d]" />
+                <div className="h-12 animate-pulse rounded bg-[var(--bg-surface-elevated)]" />
+                <div className="h-12 animate-pulse rounded bg-[var(--bg-surface-elevated)]" />
               </CardBody>
             </Card>
           ) : incidents.length === 0 ? (
@@ -475,7 +475,7 @@ export function IncidentsPage() {
                   title="Incident Queue"
                   description="Click any incident to inspect notes and update lifecycle state"
                 />
-                <div className="divide-y divide-slate-100 dark:divide-[#182949]">
+                <div className="divide-y divide-[var(--border-divider)]">
                   {incidents.map((incident) => {
                     const isSelected = selectedIncident?.id === incident.id;
                     return (
@@ -485,8 +485,8 @@ export function IncidentsPage() {
                         onClick={() => setSelectedIncidentId(incident.id)}
                         className={`w-full cursor-pointer px-4 py-3.5 text-left transition-colors ${
                           isSelected
-                            ? "bg-blue-50/70 dark:bg-blue-500/10"
-                            : "hover:bg-slate-50 dark:hover:bg-[#0f1d38]"
+                            ? "bg-[var(--accent-soft)]/70"
+                            : "hover:bg-[var(--bg-surface-hover)]"
                         }`}
                       >
                         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -495,10 +495,10 @@ export function IncidentsPage() {
                             {incident.severity}
                           </Badge>
                         </div>
-                        <div className="mt-2 text-sm font-semibold text-slate-900 dark:text-slate-100">
+                        <div className="mt-2 text-sm font-semibold text-[var(--text-primary)]">
                           {incident.title}
                         </div>
-                        <div className="mt-1 flex flex-wrap items-center gap-2 text-[11px] text-slate-500 dark:text-slate-400">
+                        <div className="mt-1 flex flex-wrap items-center gap-2 text-[11px] text-[var(--text-secondary)]">
                           <span>
                             {incident.applicationName}
                             {incident.environment ? ` (${incident.environment})` : ""}
@@ -537,7 +537,7 @@ export function IncidentsPage() {
                   />
                   <CardBody className="space-y-5">
                     {selectedIncident.description ? (
-                      <p className="rounded-md border border-slate-100 bg-slate-50 px-3 py-2.5 text-xs leading-relaxed text-slate-700 dark:border-[#182949] dark:bg-[#071124] dark:text-slate-300">
+                      <p className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] px-3 py-2.5 text-xs leading-relaxed text-[var(--text-secondary)]">
                         {selectedIncident.description}
                       </p>
                     ) : null}
@@ -545,7 +545,7 @@ export function IncidentsPage() {
                     {/* Triage Controls */}
                     <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                       <div>
-                        <label className="block text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                        <label className="block text-[11px] font-medium text-[var(--text-secondary)]">
                           Status
                         </label>
                         <select
@@ -557,7 +557,7 @@ export function IncidentsPage() {
                               status: e.target.value as IncidentStatus,
                             })
                           }
-                          className="mt-1 h-8 w-full rounded-md border border-slate-200 bg-white px-2 text-xs text-slate-800 disabled:opacity-60 dark:border-[#233a63] dark:bg-[#071124] dark:text-slate-200"
+                          className="adx-input mt-1 !h-8 !px-2 !py-0 text-xs"
                         >
                           <option value="open">open</option>
                           <option value="investigating">investigating</option>
@@ -567,7 +567,7 @@ export function IncidentsPage() {
                       </div>
 
                       <div>
-                        <label className="block text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                        <label className="block text-[11px] font-medium text-[var(--text-secondary)]">
                           Severity
                         </label>
                         <select
@@ -579,7 +579,7 @@ export function IncidentsPage() {
                               severity: e.target.value as IncidentSeverity,
                             })
                           }
-                          className="mt-1 h-8 w-full rounded-md border border-slate-200 bg-white px-2 text-xs text-slate-800 disabled:opacity-60 dark:border-[#233a63] dark:bg-[#071124] dark:text-slate-200"
+                          className="adx-input mt-1 !h-8 !px-2 !py-0 text-xs"
                         >
                           <option value="low">low</option>
                           <option value="medium">medium</option>
@@ -589,7 +589,7 @@ export function IncidentsPage() {
                       </div>
 
                       <div>
-                        <label className="block text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                        <label className="block text-[11px] font-medium text-[var(--text-secondary)]">
                           Assignee
                         </label>
                         <select
@@ -601,7 +601,7 @@ export function IncidentsPage() {
                               assigneeId: e.target.value || null,
                             })
                           }
-                          className="mt-1 h-8 w-full rounded-md border border-slate-200 bg-white px-2 text-xs text-slate-800 disabled:opacity-60 dark:border-[#233a63] dark:bg-[#071124] dark:text-slate-200"
+                          className="adx-input mt-1 !h-8 !px-2 !py-0 text-xs"
                         >
                           <option value="">Unassigned</option>
                           {members.map((member) => (
@@ -615,7 +615,7 @@ export function IncidentsPage() {
 
                     {/* Resolution Summary */}
                     <div className="space-y-1.5">
-                      <label className="block text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                      <label className="block text-[11px] font-medium text-[var(--text-secondary)]">
                         Resolution Summary
                       </label>
                       <div className="flex gap-2">
@@ -625,7 +625,7 @@ export function IncidentsPage() {
                           onChange={(e) => setResolutionDraft(e.target.value)}
                           disabled={!canManage}
                           placeholder="Root cause and mitigation steps..."
-                          className="h-8 flex-1 rounded-md border border-slate-200 bg-white px-2.5 text-xs text-slate-800 disabled:opacity-60 dark:border-[#233a63] dark:bg-[#071124] dark:text-slate-200"
+                          className="adx-input !h-8 flex-1 !px-2.5 !py-0 text-xs"
                         />
                         {canManage ? (
                           <Button
@@ -647,8 +647,8 @@ export function IncidentsPage() {
                     </div>
 
                     {/* Investigation Notes */}
-                    <div className="space-y-2.5 border-t border-slate-100 pt-4 dark:border-[#182949]">
-                      <div className="text-xs font-semibold text-slate-900 dark:text-slate-100">
+                    <div className="space-y-2.5 border-t border-[var(--border-divider)] pt-4">
+                      <div className="text-xs font-semibold text-[var(--text-primary)]">
                         Investigation Notes ({selectedIncident.notes.length})
                       </div>
 
@@ -657,20 +657,20 @@ export function IncidentsPage() {
                           {selectedIncident.notes.map((note, idx) => (
                             <div
                               key={note._id ?? `${note.createdAt}-${idx}`}
-                              className="rounded-md border border-slate-100 bg-slate-50 px-3 py-2 text-xs dark:border-[#182949] dark:bg-[#071124]"
+                              className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] px-3 py-2 text-xs"
                             >
-                              <div className="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
-                                <span className="font-semibold text-slate-700 dark:text-slate-200">
+                              <div className="flex items-center justify-between text-[11px] text-[var(--text-muted)]">
+                                <span className="font-semibold text-[var(--text-primary)]">
                                   {note.authorName}
                                 </span>
                                 <span>{new Date(note.createdAt).toLocaleString()}</span>
                               </div>
-                              <p className="mt-1 text-slate-700 dark:text-slate-300">{note.body}</p>
+                              <p className="mt-1 text-[var(--text-secondary)]">{note.body}</p>
                             </div>
                           ))}
                         </div>
                       ) : (
-                        <p className="text-xs text-slate-500 dark:text-slate-400">
+                        <p className="text-xs text-[var(--text-secondary)]">
                           No investigation notes yet.
                         </p>
                       )}
@@ -692,7 +692,7 @@ export function IncidentsPage() {
                             value={noteBody}
                             onChange={(e) => setNoteBody(e.target.value)}
                             placeholder="Add an investigation note or status update..."
-                            className="h-8 flex-1 rounded-md border border-slate-200 bg-white px-2.5 text-xs text-slate-800 dark:border-[#233a63] dark:bg-[#071124] dark:text-slate-200"
+                            className="adx-input !h-8 flex-1 !px-2.5 !py-0 text-xs"
                           />
                           <Button
                             type="submit"
@@ -708,23 +708,23 @@ export function IncidentsPage() {
                     </div>
 
                     {/* Audit Timeline */}
-                    <div className="space-y-2 border-t border-slate-100 pt-4 dark:border-[#182949]">
-                      <div className="text-xs font-semibold text-slate-900 dark:text-slate-100">
+                    <div className="space-y-2 border-t border-[var(--border-divider)] pt-4">
+                      <div className="text-xs font-semibold text-[var(--text-primary)]">
                         Incident History
                       </div>
                       <div className="space-y-1.5">
                         {selectedIncident.timeline.map((entry, idx) => (
                           <div
                             key={entry._id ?? `${entry.createdAt}-${idx}`}
-                            className="flex items-center justify-between gap-3 text-[11px] text-slate-500 dark:text-slate-400"
+                            className="flex items-center justify-between gap-3 text-[11px] text-[var(--text-secondary)]"
                           >
                             <span className="truncate">
-                              <strong className="text-slate-700 dark:text-slate-200">
+                              <strong className="text-[var(--text-primary)]">
                                 {entry.actorName}
                               </strong>{" "}
                               — {entry.event}
                             </span>
-                            <span className="inline-flex shrink-0 items-center gap-1">
+                            <span className="inline-flex shrink-0 items-center gap-1 text-[var(--text-muted)]">
                               <Clock className="h-3 w-3" />
                               {new Date(entry.createdAt).toLocaleString()}
                             </span>
@@ -747,7 +747,7 @@ export function IncidentsPage() {
               description="In-app operational alerts triggered by probes, thresholds, and incidents"
               action={
                 <div className="flex items-center gap-2">
-                  <label className="flex cursor-pointer items-center gap-1.5 text-xs text-slate-600 dark:text-slate-300">
+                  <label className="flex cursor-pointer items-center gap-1.5 text-xs text-[var(--text-secondary)]">
                     <input
                       type="checkbox"
                       checked={unreadOnly}
@@ -772,20 +772,20 @@ export function IncidentsPage() {
 
             {notificationsQuery.isLoading ? (
               <CardBody className="space-y-3">
-                <div className="h-12 animate-pulse rounded bg-slate-100 dark:bg-[#10203d]" />
+                <div className="h-12 animate-pulse rounded bg-[var(--bg-surface-elevated)]" />
               </CardBody>
             ) : notificationsQuery.data && notificationsQuery.data.notifications.length > 0 ? (
-              <div className="divide-y divide-slate-100 dark:divide-[#182949]">
+              <div className="divide-y divide-[var(--border-divider)]">
                 {notificationsQuery.data.notifications.map((note) => (
                   <div
                     key={note.id}
                     className={`flex items-start justify-between gap-4 px-5 py-3.5 ${
-                      note.isRead ? "opacity-75" : "bg-blue-50/40 dark:bg-blue-500/5"
+                      note.isRead ? "opacity-75" : "bg-[var(--accent-soft)]/50"
                     }`}
                   >
                     <div className="min-w-0 space-y-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                        <span className="text-sm font-semibold text-[var(--text-primary)]">
                           {note.title}
                         </span>
                         <Badge variant={NOTIFICATION_SEVERITY_BADGE[note.severity]}>
@@ -794,8 +794,8 @@ export function IncidentsPage() {
                         <Badge variant="neutral">{note.category}</Badge>
                         {!note.isRead ? <Badge variant="accent">Unread</Badge> : null}
                       </div>
-                      <p className="text-xs text-slate-600 dark:text-slate-300">{note.message}</p>
-                      <div className="flex flex-wrap items-center gap-2 text-[11px] text-slate-400">
+                      <p className="text-xs text-[var(--text-secondary)]">{note.message}</p>
+                      <div className="flex flex-wrap items-center gap-2 text-[11px] text-[var(--text-muted)]">
                         <span>{new Date(note.createdAt).toLocaleString()}</span>
                         {note.channelsDelivered.length > 0 ? (
                           <span>· Dispatched via {note.channelsDelivered.join(", ")}</span>
@@ -842,9 +842,9 @@ export function IncidentsPage() {
                     }
                     createChannelMutation.mutate();
                   }}
-                  className="space-y-2.5 rounded-md border border-slate-100 bg-slate-50 p-3 dark:border-[#182949] dark:bg-[#071124]"
+                  className="space-y-2.5 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] p-3"
                 >
-                  <div className="text-xs font-semibold text-slate-800 dark:text-slate-200">
+                  <div className="text-xs font-semibold text-[var(--text-primary)]">
                     Add Notification Channel
                   </div>
                   <input
@@ -852,13 +852,13 @@ export function IncidentsPage() {
                     value={channelName}
                     onChange={(e) => setChannelName(e.target.value)}
                     placeholder="e.g. SRE Slack Alerts"
-                    className="h-8 w-full rounded-md border border-slate-200 bg-white px-2.5 text-xs text-slate-800 dark:border-[#233a63] dark:bg-[#0b162c] dark:text-slate-200"
+                    className="adx-input !h-8 !px-2.5 !py-0 text-xs"
                   />
                   <div className="grid grid-cols-2 gap-2">
                     <select
                       value={channelType}
                       onChange={(e) => setChannelType(e.target.value as NotificationChannelType)}
-                      className="h-8 rounded-md border border-slate-200 bg-white px-2 text-xs text-slate-800 dark:border-[#233a63] dark:bg-[#0b162c] dark:text-slate-200"
+                      className="adx-input !h-8 !px-2 !py-0 text-xs"
                     >
                       <option value="webhook">Webhook</option>
                       <option value="email">Email</option>
@@ -870,7 +870,7 @@ export function IncidentsPage() {
                       onChange={(e) =>
                         setChannelMinSeverity(e.target.value as NotificationSeverity)
                       }
-                      className="h-8 rounded-md border border-slate-200 bg-white px-2 text-xs text-slate-800 dark:border-[#233a63] dark:bg-[#0b162c] dark:text-slate-200"
+                      className="adx-input !h-8 !px-2 !py-0 text-xs"
                     >
                       <option value="info">Min: info</option>
                       <option value="warning">Min: warning</option>
@@ -882,7 +882,7 @@ export function IncidentsPage() {
                     value={channelTarget}
                     onChange={(e) => setChannelTarget(e.target.value)}
                     placeholder={CHANNEL_PLACEHOLDERS[channelType]}
-                    className="h-8 w-full rounded-md border border-slate-200 bg-white px-2.5 text-xs text-slate-800 dark:border-[#233a63] dark:bg-[#0b162c] dark:text-slate-200"
+                    className="adx-input !h-8 !px-2.5 !py-0 text-xs"
                   />
                   {channelError ? (
                     <p className="text-[11px] text-rose-600 dark:text-rose-400">{channelError}</p>
@@ -905,18 +905,18 @@ export function IncidentsPage() {
                   channelsQuery.data.channels.map((ch) => (
                     <div
                       key={ch.id}
-                      className="rounded-md border border-slate-100 p-3 dark:border-[#182949]"
+                      className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] p-3"
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
-                          <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-900 dark:text-slate-100">
-                            <Webhook className="h-3.5 w-3.5 text-blue-500" />
+                          <div className="flex items-center gap-1.5 text-xs font-semibold text-[var(--text-primary)]">
+                            <Webhook className="h-3.5 w-3.5 text-[var(--accent-primary)] dark:text-[var(--accent-highlight)]" />
                             <span className="truncate">{ch.name}</span>
                           </div>
-                          <div className="mt-1 truncate text-[11px] text-slate-500 dark:text-slate-400">
+                          <div className="mt-1 truncate text-[11px] text-[var(--text-secondary)]">
                             {ch.type.toUpperCase()} · {ch.target}
                           </div>
-                          <div className="mt-1 flex items-center gap-2 text-[10px] text-slate-400">
+                          <div className="mt-1 flex items-center gap-2 text-[10px] text-[var(--text-muted)]">
                             <Badge variant={NOTIFICATION_SEVERITY_BADGE[ch.minSeverity]}>
                               min: {ch.minSeverity}
                             </Badge>
@@ -938,7 +938,7 @@ export function IncidentsPage() {
                             type="button"
                             onClick={() => deleteChannelMutation.mutate(ch.id)}
                             aria-label={`Delete channel ${ch.name}`}
-                            className="cursor-pointer rounded p-1 text-slate-400 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-500/10"
+                            className="cursor-pointer rounded p-1 text-[var(--text-muted)] hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-500/10"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                           </button>
@@ -947,7 +947,7 @@ export function IncidentsPage() {
                     </div>
                   ))
                 ) : (
-                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                  <p className="text-xs text-[var(--text-secondary)]">
                     No external channels configured yet. All alerts remain visible in-app.
                   </p>
                 )}
@@ -959,16 +959,24 @@ export function IncidentsPage() {
 
       {/* Create Incident Modal */}
       {createModalOpen ? (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-lg rounded-lg border border-slate-200 bg-white p-5 shadow-xl dark:border-[#233a63] dark:bg-[#0b162c]">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3 dark:border-[#182949]">
-              <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--bg-overlay)] p-4 backdrop-blur-[2px]"
+          onClick={() => setCreateModalOpen(false)}
+          role="dialog"
+          aria-modal="true"
+        >
+          <div
+            className="w-full max-w-lg rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-[var(--shadow-lg)]"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between border-b border-[var(--border-divider)] pb-3">
+              <h2 className="text-sm font-semibold text-[var(--text-primary)]">
                 Create Operational Incident
               </h2>
               <button
                 type="button"
                 onClick={() => setCreateModalOpen(false)}
-                className="cursor-pointer rounded p-1 text-slate-400 hover:bg-slate-100 dark:hover:bg-[#10203d]"
+                className="cursor-pointer rounded p-1 text-[var(--text-muted)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)]"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -987,7 +995,7 @@ export function IncidentsPage() {
               className="mt-4 space-y-3"
             >
               <div>
-                <label className="block text-xs font-medium text-slate-700 dark:text-slate-300">
+                <label className="block text-xs font-medium text-[var(--text-secondary)]">
                   Incident Title
                 </label>
                 <input
@@ -995,19 +1003,19 @@ export function IncidentsPage() {
                   value={newTitle}
                   onChange={(e) => setNewTitle(e.target.value)}
                   placeholder="e.g. Elevated 502 responses on checkout gateway"
-                  className="mt-1 h-9 w-full rounded-md border border-slate-200 bg-white px-3 text-xs text-slate-900 dark:border-[#233a63] dark:bg-[#071124] dark:text-slate-100"
+                  className="adx-input mt-1 text-xs"
                 />
               </div>
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 dark:text-slate-300">
+                  <label className="block text-xs font-medium text-[var(--text-secondary)]">
                     Severity
                   </label>
                   <select
                     value={newSeverity}
                     onChange={(e) => setNewSeverity(e.target.value as IncidentSeverity)}
-                    className="mt-1 h-9 w-full rounded-md border border-slate-200 bg-white px-2.5 text-xs text-slate-900 dark:border-[#233a63] dark:bg-[#071124] dark:text-slate-100"
+                    className="adx-input mt-1 text-xs"
                   >
                     <option value="critical">critical</option>
                     <option value="high">high</option>
@@ -1017,13 +1025,13 @@ export function IncidentsPage() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 dark:text-slate-300">
+                  <label className="block text-xs font-medium text-[var(--text-secondary)]">
                     Assignee
                   </label>
                   <select
                     value={newAssigneeId}
                     onChange={(e) => setNewAssigneeId(e.target.value)}
-                    className="mt-1 h-9 w-full rounded-md border border-slate-200 bg-white px-2.5 text-xs text-slate-900 dark:border-[#233a63] dark:bg-[#071124] dark:text-slate-100"
+                    className="adx-input mt-1 text-xs"
                   >
                     <option value="">Unassigned</option>
                     {members.map((member) => (
@@ -1037,13 +1045,13 @@ export function IncidentsPage() {
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 dark:text-slate-300">
+                  <label className="block text-xs font-medium text-[var(--text-secondary)]">
                     Affected Application
                   </label>
                   <select
                     value={newApplicationId}
                     onChange={(e) => setNewApplicationId(e.target.value)}
-                    className="mt-1 h-9 w-full rounded-md border border-slate-200 bg-white px-2.5 text-xs text-slate-900 dark:border-[#233a63] dark:bg-[#071124] dark:text-slate-100"
+                    className="adx-input mt-1 text-xs"
                   >
                     <option value="">Workspace-wide</option>
                     {applications.map((app) => (
@@ -1056,13 +1064,13 @@ export function IncidentsPage() {
 
                 {newApplicationId ? (
                   <div>
-                    <label className="block text-xs font-medium text-slate-700 dark:text-slate-300">
+                    <label className="block text-xs font-medium text-[var(--text-secondary)]">
                       Environment
                     </label>
                     <select
                       value={newEnvironment}
                       onChange={(e) => setNewEnvironment(e.target.value as EnvironmentName)}
-                      className="mt-1 h-9 w-full rounded-md border border-slate-200 bg-white px-2.5 text-xs text-slate-900 dark:border-[#233a63] dark:bg-[#071124] dark:text-slate-100"
+                      className="adx-input mt-1 text-xs"
                     >
                       <option value="production">production</option>
                       <option value="staging">staging</option>
@@ -1073,7 +1081,7 @@ export function IncidentsPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-700 dark:text-slate-300">
+                <label className="block text-xs font-medium text-[var(--text-secondary)]">
                   Description &amp; Impact
                 </label>
                 <textarea
@@ -1081,7 +1089,7 @@ export function IncidentsPage() {
                   value={newDescription}
                   onChange={(e) => setNewDescription(e.target.value)}
                   placeholder="Observed symptoms, affected endpoints, and customer impact..."
-                  className="mt-1 w-full rounded-md border border-slate-200 bg-white p-2.5 text-xs text-slate-900 dark:border-[#233a63] dark:bg-[#071124] dark:text-slate-100"
+                  className="adx-input mt-1 p-2.5 text-xs"
                 />
               </div>
 

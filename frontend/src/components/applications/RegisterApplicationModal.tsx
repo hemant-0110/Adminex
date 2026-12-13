@@ -115,14 +115,14 @@ export function RegisterApplicationModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 px-4 py-6 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--bg-overlay)] px-4 py-6 backdrop-blur-[2px]"
       onClick={createdResult ? undefined : resetAndClose}
       role="dialog"
       aria-modal="true"
       aria-label="Register application"
     >
       <div
-        className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-lg border border-slate-200 bg-white p-6 shadow-xl dark:border-[#233a63] dark:bg-[#0b162c]"
+        className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-[var(--shadow-lg)]"
         onClick={(e) => e.stopPropagation()}
       >
         {createdResult ? (
@@ -130,12 +130,12 @@ export function RegisterApplicationModal({
             <div className="flex items-start justify-between gap-4">
               <div>
                 <div className="flex items-center gap-2">
-                  <KeyRound className="h-5 w-5 text-blue-500" />
-                  <h2 className="text-base font-semibold text-slate-900 dark:text-white">
+                  <KeyRound className="h-5 w-5 text-[var(--accent-primary)] dark:text-[var(--accent-highlight)]" />
+                  <h2 className="text-base font-semibold text-[var(--text-primary)]">
                     Application Registered — Save Your Secret Credentials
                   </h2>
                 </div>
-                <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                <p className="mt-1 text-xs text-[var(--text-secondary)]">
                   <strong>{createdResult.application.name}</strong> (
                   <code>{createdResult.application.publicAppId}</code>) is ready.
                 </p>
@@ -155,10 +155,10 @@ export function RegisterApplicationModal({
               {createdResult.initialCredentials.map((cred) => (
                 <div
                   key={cred.credentialId}
-                  className="rounded-md border border-slate-200 bg-slate-50 p-3.5 text-xs dark:border-[#182949] dark:bg-[#060d1b]"
+                  className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] p-3.5 text-xs"
                 >
                   <div className="flex items-center justify-between">
-                    <span className="font-semibold capitalize text-slate-900 dark:text-white">
+                    <span className="font-semibold capitalize text-[var(--text-primary)]">
                       {cred.environmentName}
                     </span>
                     <Badge variant="accent">Active</Badge>
@@ -166,15 +166,15 @@ export function RegisterApplicationModal({
 
                   <div className="mt-2.5 space-y-2">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-slate-500 dark:text-slate-400">Public Key:</span>
+                      <span className="text-[var(--text-secondary)]">Public Key:</span>
                       <div className="flex items-center gap-1.5">
-                        <code className="rounded bg-white px-2 py-0.5 text-[11px] text-slate-800 dark:bg-[#0b162c] dark:text-slate-200">
+                        <code className="rounded border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-0.5 text-[11px] text-[var(--text-primary)]">
                           {cred.publicKey}
                         </code>
                         <button
                           type="button"
                           onClick={() => void handleCopy(cred.publicKey, `pk-${cred.credentialId}`)}
-                          className="cursor-pointer rounded p-1 text-slate-500 hover:bg-slate-200 dark:hover:bg-[#10203d]"
+                          className="cursor-pointer rounded p-1 text-[var(--text-muted)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)]"
                           title="Copy public key"
                         >
                           {copiedKey === `pk-${cred.credentialId}` ? (
@@ -187,15 +187,15 @@ export function RegisterApplicationModal({
                     </div>
 
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-slate-500 dark:text-slate-400">Secret Key:</span>
+                      <span className="text-[var(--text-secondary)]">Secret Key:</span>
                       <div className="flex items-center gap-1.5">
-                        <code className="max-w-[320px] truncate rounded bg-white px-2 py-0.5 text-[11px] text-emerald-700 dark:bg-[#0b162c] dark:text-emerald-300">
+                        <code className="max-w-[320px] truncate rounded border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-0.5 text-[11px] text-emerald-700 dark:text-emerald-300">
                           {cred.secretKey}
                         </code>
                         <button
                           type="button"
                           onClick={() => void handleCopy(cred.secretKey, `sk-${cred.credentialId}`)}
-                          className="cursor-pointer rounded p-1 text-slate-500 hover:bg-slate-200 dark:hover:bg-[#10203d]"
+                          className="cursor-pointer rounded p-1 text-[var(--text-muted)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)]"
                           title="Copy secret key"
                         >
                           {copiedKey === `sk-${cred.credentialId}` ? (
@@ -221,17 +221,17 @@ export function RegisterApplicationModal({
           <>
             <div className="flex items-center justify-between">
               <div>
-                <h2 className="text-base font-semibold text-slate-900 dark:text-white">
+                <h2 className="text-base font-semibold text-[var(--text-primary)]">
                   Register Application
                 </h2>
-                <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
                   Create an application record with isolated environments and API credentials.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={resetAndClose}
-                className="cursor-pointer rounded p-1 text-slate-400 hover:bg-slate-100 dark:hover:bg-[#10203d]"
+                className="cursor-pointer rounded p-1 text-[var(--text-muted)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)]"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -247,7 +247,7 @@ export function RegisterApplicationModal({
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
-                  <label className="mb-1.5 block text-xs font-medium text-slate-700 dark:text-slate-300">
+                  <label className="mb-1.5 block text-xs font-medium text-[var(--text-secondary)]">
                     Application name *
                   </label>
                   <input
@@ -258,18 +258,18 @@ export function RegisterApplicationModal({
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="e.g. FinFlow Core API"
-                    className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder-slate-400 focus:border-blue-500 focus:outline-none dark:border-[#233a63] dark:bg-[#071124] dark:text-white"
+                    className="adx-input"
                   />
                 </div>
 
                 <div>
-                  <label className="mb-1.5 block text-xs font-medium text-slate-700 dark:text-slate-300">
+                  <label className="mb-1.5 block text-xs font-medium text-[var(--text-secondary)]">
                     Application type *
                   </label>
                   <select
                     value={type}
                     onChange={(e) => setType(e.target.value as ApplicationType)}
-                    className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-blue-500 focus:outline-none dark:border-[#233a63] dark:bg-[#071124] dark:text-white"
+                    className="adx-input"
                   >
                     {APP_TYPE_OPTIONS.map((opt) => (
                       <option key={opt.value} value={opt.value}>
@@ -281,7 +281,7 @@ export function RegisterApplicationModal({
               </div>
 
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-slate-700 dark:text-slate-300">
+                <label className="mb-1.5 block text-xs font-medium text-[var(--text-secondary)]">
                   Description
                 </label>
                 <textarea
@@ -290,26 +290,26 @@ export function RegisterApplicationModal({
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="Brief summary of what this application handles..."
-                  className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder-slate-400 focus:border-blue-500 focus:outline-none dark:border-[#233a63] dark:bg-[#071124] dark:text-white"
+                  className="adx-input"
                 />
               </div>
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                 <div className="sm:col-span-2">
-                  <label className="mb-1.5 block text-xs font-medium text-slate-700 dark:text-slate-300">
-                    Application URL <span className="text-slate-400">(optional)</span>
+                  <label className="mb-1.5 block text-xs font-medium text-[var(--text-secondary)]">
+                    Application URL <span className="text-[var(--text-muted)]">(optional)</span>
                   </label>
                   <input
                     type="url"
                     value={appUrl}
                     onChange={(e) => setAppUrl(e.target.value)}
                     placeholder="https://app.example.com"
-                    className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder-slate-400 focus:border-blue-500 focus:outline-none dark:border-[#233a63] dark:bg-[#071124] dark:text-white"
+                    className="adx-input"
                   />
                 </div>
 
                 <div>
-                  <label className="mb-1.5 block text-xs font-medium text-slate-700 dark:text-slate-300">
+                  <label className="mb-1.5 block text-xs font-medium text-[var(--text-secondary)]">
                     Version
                   </label>
                   <input
@@ -318,41 +318,41 @@ export function RegisterApplicationModal({
                     value={version}
                     onChange={(e) => setVersion(e.target.value)}
                     placeholder="1.0.0"
-                    className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder-slate-400 focus:border-blue-500 focus:outline-none dark:border-[#233a63] dark:bg-[#071124] dark:text-white"
+                    className="adx-input"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
-                  <label className="mb-1.5 block text-xs font-medium text-slate-700 dark:text-slate-300">
-                    Technology stack <span className="text-slate-400">(comma-separated)</span>
+                  <label className="mb-1.5 block text-xs font-medium text-[var(--text-secondary)]">
+                    Technology stack <span className="text-[var(--text-muted)]">(comma-separated)</span>
                   </label>
                   <input
                     type="text"
                     value={techStackInput}
                     onChange={(e) => setTechStackInput(e.target.value)}
                     placeholder="React, Node.js, MongoDB"
-                    className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder-slate-400 focus:border-blue-500 focus:outline-none dark:border-[#233a63] dark:bg-[#071124] dark:text-white"
+                    className="adx-input"
                   />
                 </div>
 
                 <div>
-                  <label className="mb-1.5 block text-xs font-medium text-slate-700 dark:text-slate-300">
-                    Logo URL <span className="text-slate-400">(optional)</span>
+                  <label className="mb-1.5 block text-xs font-medium text-[var(--text-secondary)]">
+                    Logo URL <span className="text-[var(--text-muted)]">(optional)</span>
                   </label>
                   <input
                     type="url"
                     value={logoUrl}
                     onChange={(e) => setLogoUrl(e.target.value)}
                     placeholder="https://example.com/logo.png"
-                    className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder-slate-400 focus:border-blue-500 focus:outline-none dark:border-[#233a63] dark:bg-[#071124] dark:text-white"
+                    className="adx-input"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-slate-700 dark:text-slate-300">
+                <label className="mb-1.5 block text-xs font-medium text-[var(--text-secondary)]">
                   Provision environments
                 </label>
                 <div className="grid grid-cols-3 gap-2">
@@ -365,8 +365,8 @@ export function RegisterApplicationModal({
                         onClick={() => toggleEnvironment(envName)}
                         className={`cursor-pointer rounded-md border px-3 py-2 text-xs font-medium capitalize transition-colors ${
                           checked
-                            ? "border-blue-500 bg-blue-50 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300"
-                            : "border-slate-200 text-slate-600 hover:bg-slate-50 dark:border-[#233a63] dark:text-slate-400 dark:hover:bg-[#10203d]"
+                            ? "border-[var(--accent-primary)] bg-[var(--accent-soft)] text-[var(--accent-primary)] dark:text-[var(--accent-highlight)]"
+                            : "border-[var(--border-subtle)] text-[var(--text-secondary)] hover:bg-[var(--bg-surface-hover)]"
                         }`}
                       >
                         {envName}

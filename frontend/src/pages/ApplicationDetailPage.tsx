@@ -305,8 +305,8 @@ export function ApplicationDetailPage() {
 
   if (detailQuery.isLoading) {
     return (
-      <div className="flex items-center gap-2 py-12 text-sm text-slate-500">
-        <Loader2 className="h-4 w-4 animate-spin text-blue-500" />
+      <div className="flex items-center gap-2 py-12 text-sm text-[var(--text-secondary)]">
+        <Loader2 className="h-4 w-4 animate-spin text-[var(--accent-primary)]" />
         <span>Loading application workspace...</span>
       </div>
     );
@@ -352,14 +352,14 @@ export function ApplicationDetailPage() {
         <div>
           <Link
             to="/applications"
-            className="mb-2 inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-blue-600 dark:text-slate-400 dark:hover:text-blue-400"
+            className="mb-2 inline-flex items-center gap-1.5 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--accent-primary)] dark:hover:text-[var(--accent-highlight)]"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             <span>Back to Applications</span>
           </Link>
 
           <div className="flex flex-wrap items-center gap-2.5">
-            <h1 className="text-xl font-semibold tracking-tight text-slate-900 dark:text-white">
+            <h1 className="text-xl font-semibold tracking-tight text-[var(--text-primary)]">
               {application.name}
             </h1>
             <Badge variant={application.status === "active" ? "success" : "neutral"}>
@@ -368,13 +368,13 @@ export function ApplicationDetailPage() {
             <Badge variant="accent">v{application.version}</Badge>
           </div>
 
-          <div className="mt-1.5 flex flex-wrap items-center gap-3 text-xs text-slate-500 dark:text-slate-400">
+          <div className="mt-1.5 flex flex-wrap items-center gap-3 text-xs text-[var(--text-secondary)]">
             <span className="inline-flex items-center gap-1">
               App ID: <code>{application.publicAppId}</code>
               <button
                 type="button"
                 onClick={() => void handleCopy(application.publicAppId, "app-id")}
-                className="cursor-pointer rounded p-0.5 hover:bg-slate-100 dark:hover:bg-[#10203d]"
+                className="cursor-pointer rounded p-0.5 hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)]"
                 title="Copy Application ID"
               >
                 {copiedId === "app-id" ? (
@@ -391,7 +391,7 @@ export function ApplicationDetailPage() {
                 href={application.appUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1 text-blue-600 hover:underline dark:text-blue-400"
+                className="inline-flex items-center gap-1 text-[var(--accent-primary)] hover:underline dark:text-[var(--accent-highlight)]"
               >
                 <span>{application.appUrl}</span>
                 <ExternalLink className="h-3 w-3" />
@@ -472,7 +472,7 @@ export function ApplicationDetailPage() {
                 Dismiss
               </Button>
             </div>
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded border border-slate-200 bg-slate-50 px-3 py-2 text-xs dark:border-[#182949] dark:bg-[#060d1b]">
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded border border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] px-3 py-2 text-xs">
               <code className="break-all text-emerald-700 dark:text-emerald-300">
                 {revealedSecret.secretKey}
               </code>
@@ -496,7 +496,7 @@ export function ApplicationDetailPage() {
             <form onSubmit={handleSaveEdit} className="space-y-4">
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
+                  <label className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">
                     Name
                   </label>
                   <input
@@ -504,17 +504,17 @@ export function ApplicationDetailPage() {
                     required
                     value={editName}
                     onChange={(e) => setEditName(e.target.value)}
-                    className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm dark:border-[#233a63] dark:bg-[#071124] dark:text-white"
+                    className="adx-input"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
+                  <label className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">
                     Type
                   </label>
                   <select
                     value={editType}
                     onChange={(e) => setEditType(e.target.value as ApplicationType)}
-                    className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm dark:border-[#233a63] dark:bg-[#071124] dark:text-white"
+                    className="adx-input"
                   >
                     <option value="web">Web Application</option>
                     <option value="backend_api">Backend API</option>
@@ -525,52 +525,52 @@ export function ApplicationDetailPage() {
                   </select>
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
+                  <label className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">
                     Version
                   </label>
                   <input
                     type="text"
                     value={editVersion}
                     onChange={(e) => setEditVersion(e.target.value)}
-                    className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm dark:border-[#233a63] dark:bg-[#071124] dark:text-white"
+                    className="adx-input"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
+                  <label className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">
                     Application URL
                   </label>
                   <input
                     type="url"
                     value={editUrl}
                     onChange={(e) => setEditUrl(e.target.value)}
-                    className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm dark:border-[#233a63] dark:bg-[#071124] dark:text-white"
+                    className="adx-input"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
+                  <label className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">
                     Tech Stack (comma-separated)
                   </label>
                   <input
                     type="text"
                     value={editTech}
                     onChange={(e) => setEditTech(e.target.value)}
-                    className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm dark:border-[#233a63] dark:bg-[#071124] dark:text-white"
+                    className="adx-input"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
+                <label className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">
                   Description
                 </label>
                 <textarea
                   rows={2}
                   value={editDesc}
                   onChange={(e) => setEditDesc(e.target.value)}
-                  className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm dark:border-[#233a63] dark:bg-[#071124] dark:text-white"
+                  className="adx-input"
                 />
               </div>
 
@@ -591,11 +591,11 @@ export function ApplicationDetailPage() {
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Card>
           <CardBody>
-            <div className="text-xs font-medium text-slate-500 dark:text-slate-400">
+            <div className="text-xs font-medium text-[var(--text-secondary)]">
               SDK Connectivity
             </div>
             <div className="mt-2 flex items-center justify-between">
-              <span className="text-base font-semibold text-slate-900 dark:text-white">
+              <span className="text-base font-semibold text-[var(--text-primary)]">
                 {telemetry?.sdkConnected || application.lastActivityAt
                   ? "Connected"
                   : "Awaiting SDK"}
@@ -614,7 +614,7 @@ export function ApplicationDetailPage() {
                 </Badge>
               ) : null}
             </div>
-            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+            <p className="mt-1 text-xs text-[var(--text-secondary)]">
               {application.lastActivityAt
                 ? `Last activity: ${new Date(application.lastActivityAt).toLocaleString()}`
                 : "Send a health report or event via @adminex/sdk."}
@@ -624,7 +624,7 @@ export function ApplicationDetailPage() {
 
         <Card>
           <CardBody>
-            <div className="text-xs font-medium text-slate-500 dark:text-slate-400">
+            <div className="text-xs font-medium text-[var(--text-secondary)]">
               Technology Stack
             </div>
             <div className="mt-2 flex flex-wrap gap-1.5">
@@ -635,7 +635,7 @@ export function ApplicationDetailPage() {
                   </Badge>
                 ))
               ) : (
-                <span className="text-xs text-slate-400">Not specified</span>
+                <span className="text-xs text-[var(--text-muted)]">Not specified</span>
               )}
             </div>
           </CardBody>
@@ -643,11 +643,11 @@ export function ApplicationDetailPage() {
 
         <Card>
           <CardBody>
-            <div className="text-xs font-medium text-slate-500 dark:text-slate-400">
+            <div className="text-xs font-medium text-[var(--text-secondary)]">
               Open Error Groups
             </div>
             <div className="mt-2 flex items-center justify-between">
-              <span className="text-xl font-semibold text-slate-900 dark:text-white">
+              <span className="text-xl font-semibold text-[var(--text-primary)]">
                 {telemetry?.summary24h.openErrorGroupsCount ?? 0}
               </span>
               <Badge
@@ -658,7 +658,7 @@ export function ApplicationDetailPage() {
                 {activeEnv?.name ?? "all"}
               </Badge>
             </div>
-            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+            <p className="mt-1 text-xs text-[var(--text-secondary)]">
               Grouped errors captured via SDK ingestion.
             </p>
           </CardBody>
@@ -666,18 +666,18 @@ export function ApplicationDetailPage() {
 
         <Card>
           <CardBody>
-            <div className="text-xs font-medium text-slate-500 dark:text-slate-400">
+            <div className="text-xs font-medium text-[var(--text-secondary)]">
               API &amp; Event Activity (24h)
             </div>
             <div className="mt-2 flex items-center justify-between">
-              <span className="text-xl font-semibold text-slate-900 dark:text-white">
+              <span className="text-xl font-semibold text-[var(--text-primary)]">
                 {telemetry?.summary24h.apiRequestsCount ?? 0} req
               </span>
               <Badge variant="accent">
                 {telemetry?.summary24h.eventsCount ?? 0} events
               </Badge>
             </div>
-            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+            <p className="mt-1 text-xs text-[var(--text-secondary)]">
               {telemetry?.summary24h.avgLatencyMs !== null &&
               telemetry?.summary24h.avgLatencyMs !== undefined
                 ? `Avg ${telemetry.summary24h.avgLatencyMs}ms · P95 ${telemetry.summary24h.p95LatencyMs}ms`
@@ -693,7 +693,7 @@ export function ApplicationDetailPage() {
           title={`Live Telemetry (${activeEnv?.name ?? "All Environments"})`}
           description="Real events, grouped errors, API metrics, and SDK integration snippet."
           action={
-            <div className="flex items-center gap-1 rounded-md border border-slate-200 bg-slate-50 p-1 dark:border-[#182949] dark:bg-[#060d1b]">
+            <div className="flex items-center gap-1 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] p-1">
               {(
                 [
                   { id: "events", label: `Events (${telemetry?.recentEvents.length ?? 0})` },
@@ -708,8 +708,8 @@ export function ApplicationDetailPage() {
                   onClick={() => setTelemetryTab(tab.id)}
                   className={`cursor-pointer rounded px-2.5 py-1 text-xs font-medium transition-colors ${
                     telemetryTab === tab.id
-                      ? "bg-[#2563eb] text-white"
-                      : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
+                      ? "bg-[var(--accent-primary)] text-white"
+                      : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                   }`}
                 >
                   {tab.label}
@@ -721,11 +721,11 @@ export function ApplicationDetailPage() {
         <CardBody>
           {telemetryTab === "sdk" ? (
             <div className="space-y-3">
-              <p className="text-xs text-slate-600 dark:text-slate-300">
+              <p className="text-xs text-[var(--text-secondary)]">
                 Install <code>@adminex/sdk</code> and initialize it with your{" "}
-                <strong>{activeEnv?.name}</strong> API key:
+                <strong className="text-[var(--text-primary)]">{activeEnv?.name}</strong> API key:
               </p>
-              <pre className="overflow-x-auto rounded-md border border-slate-200 bg-slate-50 p-3.5 text-xs leading-relaxed text-slate-800 dark:border-[#182949] dark:bg-[#060d1b] dark:text-slate-200">
+              <pre className="overflow-x-auto rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] p-3.5 text-xs leading-relaxed text-[var(--text-primary)]">
 {`import Adminex from "@adminex/sdk";
 
 const adminex = new Adminex({
@@ -742,24 +742,24 @@ adminex.captureError(new Error("Example error"));`}
             </div>
           ) : telemetryTab === "events" ? (
             (telemetry?.recentEvents ?? []).length === 0 ? (
-              <p className="py-4 text-center text-xs text-slate-500 dark:text-slate-400">
+              <p className="py-4 text-center text-xs text-[var(--text-secondary)]">
                 No custom events ingested yet for this environment.
               </p>
             ) : (
-              <div className="divide-y divide-slate-100 dark:divide-[#182949]">
+              <div className="divide-y divide-[var(--border-divider)]">
                 {telemetry!.recentEvents.map((ev) => (
                   <div key={ev.id} className="flex items-start justify-between gap-4 py-2.5 text-xs">
                     <div>
-                      <div className="font-semibold text-slate-900 dark:text-slate-100">
+                      <div className="font-semibold text-[var(--text-primary)]">
                         <code>{ev.name}</code>
                       </div>
                       {Object.keys(ev.properties).length > 0 ? (
-                        <div className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
+                        <div className="mt-1 text-[11px] text-[var(--text-secondary)]">
                           <code>{JSON.stringify(ev.properties)}</code>
                         </div>
                       ) : null}
                     </div>
-                    <span className="shrink-0 text-[11px] text-slate-400">
+                    <span className="shrink-0 text-[11px] text-[var(--text-muted)]">
                       {new Date(ev.recordedAt).toLocaleString()}
                     </span>
                   </div>
@@ -768,11 +768,11 @@ adminex.captureError(new Error("Example error"));`}
             )
           ) : telemetryTab === "errors" ? (
             (telemetry?.recentErrors ?? []).length === 0 ? (
-              <p className="py-4 text-center text-xs text-slate-500 dark:text-slate-400">
+              <p className="py-4 text-center text-xs text-[var(--text-secondary)]">
                 No error events captured yet for this environment.
               </p>
             ) : (
-              <div className="divide-y divide-slate-100 dark:divide-[#182949]">
+              <div className="divide-y divide-[var(--border-divider)]">
                 {telemetry!.recentErrors.map((err) => (
                   <div key={err.id} className="flex items-start justify-between gap-4 py-2.5 text-xs">
                     <div className="min-w-0">
@@ -786,16 +786,16 @@ adminex.captureError(new Error("Example error"));`}
                         >
                           {err.severity}
                         </Badge>
-                        <span className="font-semibold text-slate-900 dark:text-slate-100">
+                        <span className="font-semibold text-[var(--text-primary)]">
                           {err.name}: {err.message}
                         </span>
                       </div>
-                      <div className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
+                      <div className="mt-1 text-[11px] text-[var(--text-secondary)]">
                         Category: {err.category} · Occurrences: {err.occurrenceCount} · Status:{" "}
                         {err.resolutionStatus}
                       </div>
                     </div>
-                    <span className="shrink-0 text-[11px] text-slate-400">
+                    <span className="shrink-0 text-[11px] text-[var(--text-muted)]">
                       {new Date(err.lastSeenAt).toLocaleString()}
                     </span>
                   </div>
@@ -803,13 +803,13 @@ adminex.captureError(new Error("Example error"));`}
               </div>
             )
           ) : (telemetry?.recentMetrics ?? []).length === 0 ? (
-            <p className="py-4 text-center text-xs text-slate-500 dark:text-slate-400">
+            <p className="py-4 text-center text-xs text-[var(--text-secondary)]">
               No API performance metrics recorded yet for this environment.
             </p>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="border-b border-slate-100 text-[11px] text-slate-500 uppercase dark:border-[#182949]">
+                <thead className="border-b border-[var(--border-subtle)] bg-[var(--table-header-bg)] text-[11px] text-[var(--text-muted)] uppercase">
                   <tr>
                     <th className="py-2">Method</th>
                     <th className="py-2">Endpoint</th>
@@ -818,9 +818,9 @@ adminex.captureError(new Error("Example error"));`}
                     <th className="py-2 text-right">Time</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-[#182949]">
+                <tbody className="divide-y divide-[var(--border-divider)]">
                   {telemetry!.recentMetrics.map((m) => (
-                    <tr key={m.id}>
+                    <tr key={m.id} className="hover:bg-[var(--table-row-hover)]">
                       <td className="py-2 font-semibold">{m.method}</td>
                       <td className="py-2">
                         <code>{m.endpoint}</code>
@@ -831,7 +831,7 @@ adminex.captureError(new Error("Example error"));`}
                         </Badge>
                       </td>
                       <td className="py-2">{m.durationMs} ms</td>
-                      <td className="py-2 text-right text-slate-400">
+                      <td className="py-2 text-right text-[var(--text-muted)]">
                         {new Date(m.recordedAt).toLocaleTimeString()}
                       </td>
                     </tr>
@@ -849,7 +849,7 @@ adminex.captureError(new Error("Example error"));`}
           title="Environments & API Credentials"
           description="Each environment maintains isolated configuration, public identifiers, and hashed secret API keys."
           action={
-            <div className="flex items-center gap-1 rounded-md border border-slate-200 bg-slate-50 p-1 dark:border-[#182949] dark:bg-[#060d1b]">
+            <div className="flex items-center gap-1 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] p-1">
               {environments.map((envItem) => (
                 <button
                   key={envItem.id}
@@ -857,8 +857,8 @@ adminex.captureError(new Error("Example error"));`}
                   onClick={() => setSelectedEnvId(envItem.id)}
                   className={`cursor-pointer rounded px-2.5 py-1 text-xs font-medium capitalize transition-colors ${
                     activeEnv?.id === envItem.id
-                      ? "bg-[#2563eb] text-white"
-                      : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
+                      ? "bg-[var(--accent-primary)] text-white"
+                      : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                   }`}
                 >
                   {envItem.name as EnvironmentName}
@@ -873,11 +873,11 @@ adminex.captureError(new Error("Example error"));`}
             {/* Environment Config */}
             <form
               onSubmit={handleSaveEnv}
-              className="rounded-md border border-slate-200 bg-slate-50/70 p-4 dark:border-[#182949] dark:bg-[#081226]"
+              className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] p-4"
             >
               <div className="mb-3 flex items-center justify-between">
-                <div className="flex items-center gap-2 text-xs font-semibold capitalize text-slate-900 dark:text-white">
-                  <Activity className="h-4 w-4 text-blue-500" />
+                <div className="flex items-center gap-2 text-xs font-semibold capitalize text-[var(--text-primary)]">
+                  <Activity className="h-4 w-4 text-[var(--accent-primary)] dark:text-[var(--accent-highlight)]" />
                   <span>{activeEnv.name} Environment Settings</span>
                 </div>
                 {canUpdate ? (
@@ -894,7 +894,7 @@ adminex.captureError(new Error("Example error"));`}
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                 <div>
-                  <label className="mb-1 block text-[11px] font-medium text-slate-600 dark:text-slate-400">
+                  <label className="mb-1 block text-[11px] font-medium text-[var(--text-secondary)]">
                     Health Check URL (Phase 4)
                   </label>
                   <input
@@ -903,11 +903,11 @@ adminex.captureError(new Error("Example error"));`}
                     value={healthUrl}
                     onChange={(e) => setHealthUrl(e.target.value)}
                     placeholder="https://api.example.com/health"
-                    className="w-full rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs dark:border-[#233a63] dark:bg-[#071124] dark:text-white"
+                    className="adx-input !px-2.5 !py-1.5 text-xs"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-[11px] font-medium text-slate-600 dark:text-slate-400">
+                  <label className="mb-1 block text-[11px] font-medium text-[var(--text-secondary)]">
                     Check Interval (seconds)
                   </label>
                   <input
@@ -917,11 +917,11 @@ adminex.captureError(new Error("Example error"));`}
                     disabled={!canUpdate}
                     value={healthInterval}
                     onChange={(e) => setHealthInterval(Number(e.target.value))}
-                    className="w-full rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs dark:border-[#233a63] dark:bg-[#071124] dark:text-white"
+                    className="adx-input !px-2.5 !py-1.5 text-xs"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-[11px] font-medium text-slate-600 dark:text-slate-400">
+                  <label className="mb-1 block text-[11px] font-medium text-[var(--text-secondary)]">
                     Allowed Origins (comma-separated)
                   </label>
                   <input
@@ -930,7 +930,7 @@ adminex.captureError(new Error("Example error"));`}
                     value={allowedOriginsInput}
                     onChange={(e) => setAllowedOriginsInput(e.target.value)}
                     placeholder="https://app.example.com"
-                    className="w-full rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs dark:border-[#233a63] dark:bg-[#071124] dark:text-white"
+                    className="adx-input !px-2.5 !py-1.5 text-xs"
                   />
                 </div>
               </div>
@@ -939,8 +939,8 @@ adminex.captureError(new Error("Example error"));`}
             {/* Credentials List */}
             <div>
               <div className="mb-3 flex items-center justify-between">
-                <div className="flex items-center gap-2 text-xs font-semibold text-slate-900 dark:text-white">
-                  <KeyRound className="h-4 w-4 text-blue-500" />
+                <div className="flex items-center gap-2 text-xs font-semibold text-[var(--text-primary)]">
+                  <KeyRound className="h-4 w-4 text-[var(--accent-primary)] dark:text-[var(--accent-highlight)]" />
                   <span className="capitalize">{activeEnv.name} API Credentials</span>
                 </div>
 
@@ -958,17 +958,17 @@ adminex.captureError(new Error("Example error"));`}
               </div>
 
               {!hasPermission("credential:read") ? (
-                <p className="text-xs text-slate-500 dark:text-slate-400">
+                <p className="text-xs text-[var(--text-secondary)]">
                   Viewer accounts do not have permission to inspect application credentials.
                 </p>
               ) : envCredentials.length === 0 ? (
-                <p className="text-xs text-slate-500 dark:text-slate-400">
+                <p className="text-xs text-[var(--text-secondary)]">
                   No credentials found for this environment.
                 </p>
               ) : (
-                <div className="overflow-x-auto rounded-md border border-slate-200 dark:border-[#182949]">
+                <div className="overflow-x-auto rounded-md border border-[var(--border-subtle)]">
                   <table className="w-full text-left text-xs">
-                    <thead className="border-b border-slate-200 bg-slate-50 text-[11px] font-semibold tracking-wider text-slate-500 uppercase dark:border-[#182949] dark:bg-[#081226] dark:text-slate-400">
+                    <thead className="border-b border-[var(--border-subtle)] bg-[var(--table-header-bg)] text-[11px] font-semibold tracking-wider text-[var(--text-muted)] uppercase">
                       <tr>
                         <th className="px-4 py-2.5">Label</th>
                         <th className="px-4 py-2.5">Public Key</th>
@@ -977,19 +977,19 @@ adminex.captureError(new Error("Example error"));`}
                         <th className="px-4 py-2.5 text-right">Actions</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100 dark:divide-[#182949]">
+                    <tbody className="divide-y divide-[var(--border-divider)]">
                       {envCredentials.map((cred) => (
-                        <tr key={cred.id}>
-                          <td className="px-4 py-3 font-medium text-slate-900 dark:text-slate-100">
+                        <tr key={cred.id} className="hover:bg-[var(--table-row-hover)]">
+                          <td className="px-4 py-3 font-medium text-[var(--text-primary)]">
                             {cred.label}
                           </td>
                           <td className="px-4 py-3">
-                            <code className="text-[11px] text-slate-700 dark:text-slate-300">
+                            <code className="text-[11px] text-[var(--text-secondary)]">
                               {cred.publicKey}
                             </code>
                           </td>
                           <td className="px-4 py-3">
-                            <code className="text-[11px] text-slate-500 dark:text-slate-400">
+                            <code className="text-[11px] text-[var(--text-muted)]">
                               {cred.maskedSecret}
                             </code>
                           </td>
@@ -1021,7 +1021,7 @@ adminex.captureError(new Error("Example error"));`}
                                 </Button>
                               </div>
                             ) : (
-                              <span className="text-[11px] text-slate-400">
+                              <span className="text-[11px] text-[var(--text-muted)]">
                                 {cred.revokedAt
                                   ? `Revoked ${new Date(cred.revokedAt).toLocaleDateString()}`
                                   : "—"}
@@ -1060,7 +1060,7 @@ adminex.captureError(new Error("Example error"));`}
 
             <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
               <div className="flex-1">
-                <label className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
+                <label className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">
                   Management Webhook URL
                 </label>
                 <input
@@ -1068,7 +1068,7 @@ adminex.captureError(new Error("Example error"));`}
                   value={mgmtWebhookUrl}
                   onChange={(e) => setMgmtWebhookUrl(e.target.value)}
                   placeholder="https://api.yourapp.com/adminex/user-actions"
-                  className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm dark:border-[#233a63] dark:bg-[#071124] dark:text-white"
+                  className="adx-input"
                 />
               </div>
               <div className="flex gap-2">
@@ -1099,20 +1099,20 @@ adminex.captureError(new Error("Example error"));`}
       {/* Delete Confirmation Modal */}
       {deleteOpen ? (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/65 px-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--bg-overlay)] px-4 backdrop-blur-[2px]"
           onClick={() => setDeleteOpen(false)}
           role="dialog"
           aria-modal="true"
         >
           <div
-            className="w-full max-w-md rounded-lg border border-slate-200 bg-white p-6 shadow-xl dark:border-[#233a63] dark:bg-[#0b162c]"
+            className="w-full max-w-md rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-[var(--shadow-lg)]"
             onClick={(e) => e.stopPropagation()}
           >
             <h2 className="text-base font-semibold text-rose-600 dark:text-rose-400">
               Delete Application Permanently
             </h2>
-            <p className="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-              This will permanently delete <strong>{application.name}</strong>, all its
+            <p className="mt-1.5 text-xs leading-relaxed text-[var(--text-secondary)]">
+              This will permanently delete <strong className="text-[var(--text-primary)]">{application.name}</strong>, all its
               environments, and all associated API credentials. Type{" "}
               <code>{application.name}</code> to confirm.
             </p>
@@ -1121,16 +1121,15 @@ adminex.captureError(new Error("Example error"));`}
               value={confirmDeleteName}
               onChange={(e) => setConfirmDeleteName(e.target.value)}
               placeholder={application.name}
-              className="mt-3 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm dark:border-[#233a63] dark:bg-[#071124] dark:text-white"
+              className="adx-input mt-3"
             />
             <div className="mt-4 flex justify-end gap-2">
               <Button variant="secondary" size="sm" onClick={() => setDeleteOpen(false)}>
                 Cancel
               </Button>
               <Button
-                variant="primary"
+                variant="danger"
                 size="sm"
-                className="bg-rose-600 hover:bg-rose-700 dark:bg-rose-600 dark:hover:bg-rose-700"
                 disabled={confirmDeleteName !== application.name || deleteMutation.isPending}
                 onClick={() => deleteMutation.mutate()}
               >

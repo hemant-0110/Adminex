@@ -50,7 +50,7 @@ function RootLayoutGate() {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[var(--bg-canvas)] text-[var(--text-secondary)]">
         <div className="flex items-center gap-2.5 text-sm">
-          <Loader2 className="h-4 w-4 animate-spin text-blue-500" />
+          <Loader2 className="h-4 w-4 animate-spin text-[var(--accent-primary)]" />
           <span>Loading Adminex...</span>
         </div>
       </div>
@@ -68,10 +68,10 @@ function BillingPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-xl font-semibold tracking-tight text-slate-900 dark:text-white">
+        <h1 className="text-xl font-semibold tracking-tight text-[var(--text-primary)]">
           Workspace Plan &amp; Billing
         </h1>
-        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+        <p className="mt-1 text-sm text-[var(--text-secondary)]">
           Manage subscription tier, free trials, metered resource limits, and plan history.
         </p>
       </div>

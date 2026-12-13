@@ -2,42 +2,141 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* ============================================================================
+   Adminex Design System — Graphite + Electric Indigo
+   Single source of truth for light (:root) and dark (.dark) mode tokens.
+   ============================================================================ */
+
 :root {
-  --bg-canvas: #f4f7fb;
+  color-scheme: light;
+
+  /* Backgrounds & Surfaces */
+  --bg-canvas: #f7f7fa;
   --bg-surface: #ffffff;
-  --bg-surface-elevated: #f8fafc;
-  --bg-sidebar: #071124;
-  --bg-sidebar-hover: #0e1d38;
-  --border-subtle: #e2e8f0;
-  --border-strong: #cbd5e1;
-  --text-primary: #0b1324;
-  --text-secondary: #475569;
-  --text-muted: #64748b;
-  --accent-primary: #2563eb;
-  --accent-hover: #1d4ed8;
-  --accent-soft: rgba(37, 99, 235, 0.1);
+  --bg-surface-elevated: #f0f0f5;
+  --bg-surface-hover: #e9eaf2;
+  --bg-overlay: rgba(23, 25, 35, 0.48);
+
+  /* Sidebar */
+  --bg-sidebar: #ffffff;
+  --bg-sidebar-hover: #e9eaf2;
+  --bg-sidebar-active: #e9e9ff;
+  --border-sidebar: #e2e3eb;
+
+  /* Borders & Dividers */
+  --border-subtle: #e2e3eb;
+  --border-divider: #e9eaf2;
+  --border-strong: #cdd0dc;
+
+  /* Text Hierarchy */
+  --text-primary: #171923;
+  --text-secondary: #565b6b;
+  --text-muted: #777d8c;
+  --text-on-accent: #ffffff;
+  --text-disabled: #9ca2b0;
+
+  /* Brand Accent (Electric Indigo) */
+  --accent-primary: #4f46e5;
+  --accent-hover: #4338ca;
+  --accent-soft: #e9e9ff;
+  --accent-highlight: #6366f1;
+  --focus-ring: #6366f1;
+
+  /* Component Tokens */
+  --btn-secondary-bg: #ffffff;
+  --btn-secondary-border: #e2e3eb;
+  --btn-secondary-hover: #f0f0f5;
+  --input-bg: #ffffff;
+  --input-border: #d5d7e2;
+  --input-placeholder: #777d8c;
+  --table-header-bg: #f0f0f5;
+  --table-row-hover: #f0f0f5;
+  --tooltip-bg: #ffffff;
+  --tooltip-border: #e2e3eb;
+  --shadow-sm: 0 1px 2px rgba(23, 25, 35, 0.05);
+  --shadow-md: 0 8px 24px rgba(23, 25, 35, 0.08);
+
+  /* Semantic Status Colors (Preserved across themes) */
   --status-success: #059669;
+  --status-success-soft: rgba(5, 150, 105, 0.1);
   --status-warning: #d97706;
+  --status-warning-soft: rgba(217, 119, 6, 0.12);
   --status-danger: #dc2626;
+  --status-danger-soft: rgba(220, 38, 38, 0.1);
+
+  /* Data Visualization (Recharts) */
+  --chart-primary: #4f46e5;
+  --chart-secondary: #6366f1;
+  --chart-tertiary: #818cf8;
+  --chart-neutral: #777d8c;
+  --chart-grid: #e2e3eb;
+  --chart-axis: #565b6b;
 }
 
 .dark {
-  --bg-canvas: #060d1b;
-  --bg-surface: #0b162c;
-  --bg-surface-elevated: #10203d;
-  --bg-sidebar: #050b17;
-  --bg-sidebar-hover: #0e1c36;
-  --border-subtle: #182949;
-  --border-strong: #233a63;
-  --text-primary: #f1f5f9;
-  --text-secondary: #94a3b8;
-  --text-muted: #64748b;
-  --accent-primary: #3b82f6;
-  --accent-hover: #2563eb;
-  --accent-soft: rgba(59, 130, 246, 0.14);
+  color-scheme: dark;
+
+  /* Backgrounds & Surfaces */
+  --bg-canvas: #090b10;
+  --bg-surface: #151821;
+  --bg-surface-elevated: #1c202b;
+  --bg-surface-hover: #242938;
+  --bg-overlay: rgba(9, 11, 16, 0.72);
+
+  /* Sidebar */
+  --bg-sidebar: #151821;
+  --bg-sidebar-hover: #242938;
+  --bg-sidebar-active: #27264b;
+  --border-sidebar: #2a2f3b;
+
+  /* Borders & Dividers */
+  --border-subtle: #2a2f3b;
+  --border-divider: #222633;
+  --border-strong: #373d4c;
+
+  /* Text Hierarchy */
+  --text-primary: #f1f2f6;
+  --text-secondary: #a1a6b5;
+  --text-muted: #747b8c;
+  --text-on-accent: #ffffff;
+  --text-disabled: #555b6b;
+
+  /* Brand Accent (Electric Indigo) */
+  --accent-primary: #6366f1;
+  --accent-hover: #4f46e5;
+  --accent-soft: #27264b;
+  --accent-highlight: #a5b4fc;
+  --focus-ring: #818cf8;
+
+  /* Component Tokens */
+  --btn-secondary-bg: #1c202b;
+  --btn-secondary-border: #2a2f3b;
+  --btn-secondary-hover: #242938;
+  --input-bg: #090b10;
+  --input-border: #2a2f3b;
+  --input-placeholder: #747b8c;
+  --table-header-bg: #1c202b;
+  --table-row-hover: #242938;
+  --tooltip-bg: #1c202b;
+  --tooltip-border: #2a2f3b;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.28);
+  --shadow-md: 0 12px 28px rgba(0, 0, 0, 0.45);
+
+  /* Semantic Status Colors (Preserved across themes) */
   --status-success: #10b981;
+  --status-success-soft: rgba(16, 185, 129, 0.14);
   --status-warning: #f59e0b;
+  --status-warning-soft: rgba(245, 158, 11, 0.14);
   --status-danger: #ef4444;
+  --status-danger-soft: rgba(239, 68, 68, 0.14);
+
+  /* Data Visualization (Recharts) */
+  --chart-primary: #6366f1;
+  --chart-secondary: #a5b4fc;
+  --chart-tertiary: #818cf8;
+  --chart-neutral: #747b8c;
+  --chart-grid: #2a2f3b;
+  --chart-axis: #a1a6b5;
 }
 
 @layer base {
@@ -59,6 +158,11 @@
     margin: 0;
   }
 
+  :focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+
   code,
   pre,
   kbd {
@@ -70,5 +174,36 @@
       Monaco,
       Consolas,
       monospace;
+  }
+}
+
+@layer components {
+  .adx-input {
+    width: 100%;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    background-color: var(--input-bg);
+    border: 1px solid var(--input-border);
+    color: var(--text-primary);
+    border-radius: 0.375rem;
+    transition:
+      border-color 150ms ease,
+      box-shadow 150ms ease;
+  }
+
+  .adx-input::placeholder {
+    color: var(--input-placeholder);
+  }
+
+  .adx-input:focus {
+    outline: none;
+    border-color: var(--accent-primary);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--focus-ring) 24%, transparent);
+  }
+
+  .adx-input:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
   }
 }

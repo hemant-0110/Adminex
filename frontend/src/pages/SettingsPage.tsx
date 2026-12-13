@@ -117,10 +117,10 @@ export function SettingsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-xl font-semibold tracking-tight text-slate-900 dark:text-white">
+        <h1 className="text-xl font-semibold tracking-tight text-[var(--text-primary)]">
           Settings
         </h1>
-        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+        <p className="mt-1 text-sm text-[var(--text-secondary)]">
           Manage your user profile, active sessions, and workspace configuration.
         </p>
       </div>
@@ -132,13 +132,13 @@ export function SettingsPage() {
           <CardBody>
             <form onSubmit={handleProfileSubmit} className="space-y-4">
               {profileMsg ? (
-                <div className="rounded border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-700 dark:border-[#233a63] dark:bg-[#081226] dark:text-slate-200">
+                <div className="rounded border border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] px-3 py-2 text-xs text-[var(--text-primary)]">
                   {profileMsg}
                 </div>
               ) : null}
 
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-slate-700 dark:text-slate-300">
+                <label className="mb-1.5 block text-xs font-medium text-[var(--text-secondary)]">
                   Full name
                 </label>
                 <input
@@ -147,32 +147,32 @@ export function SettingsPage() {
                   minLength={2}
                   value={profileName}
                   onChange={(e) => setProfileName(e.target.value)}
-                  className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-blue-500 focus:outline-none dark:border-[#233a63] dark:bg-[#071124] dark:text-white"
+                  className="adx-input"
                 />
               </div>
 
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-slate-700 dark:text-slate-300">
+                <label className="mb-1.5 block text-xs font-medium text-[var(--text-secondary)]">
                   Email address
                 </label>
                 <input
                   type="email"
                   disabled
                   value={user?.email ?? ""}
-                  className="w-full rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-500 dark:border-[#182949] dark:bg-[#081226] dark:text-slate-400"
+                  className="adx-input"
                 />
               </div>
 
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-slate-700 dark:text-slate-300">
-                  Profile image URL <span className="text-slate-400">(optional)</span>
+                <label className="mb-1.5 block text-xs font-medium text-[var(--text-secondary)]">
+                  Profile image URL <span className="text-[var(--text-muted)]">(optional)</span>
                 </label>
                 <input
                   type="url"
                   value={avatarUrl}
                   onChange={(e) => setAvatarUrl(e.target.value)}
                   placeholder="https://example.com/avatar.png"
-                  className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-blue-500 focus:outline-none dark:border-[#233a63] dark:bg-[#071124] dark:text-white"
+                  className="adx-input"
                 />
               </div>
 
@@ -192,13 +192,13 @@ export function SettingsPage() {
           <CardBody className="space-y-4">
             <form onSubmit={handleWorkspaceSubmit} className="space-y-4">
               {wsMsg ? (
-                <div className="rounded border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-700 dark:border-[#233a63] dark:bg-[#081226] dark:text-slate-200">
+                <div className="rounded border border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] px-3 py-2 text-xs text-[var(--text-primary)]">
                   {wsMsg}
                 </div>
               ) : null}
 
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-slate-700 dark:text-slate-300">
+                <label className="mb-1.5 block text-xs font-medium text-[var(--text-secondary)]">
                   Workspace name
                 </label>
                 <input
@@ -208,19 +208,19 @@ export function SettingsPage() {
                   disabled={!canUpdateWorkspace}
                   value={wsName}
                   onChange={(e) => setWsName(e.target.value)}
-                  className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-blue-500 focus:outline-none disabled:opacity-60 dark:border-[#233a63] dark:bg-[#071124] dark:text-white"
+                  className="adx-input"
                 />
               </div>
 
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-slate-700 dark:text-slate-300">
+                <label className="mb-1.5 block text-xs font-medium text-[var(--text-secondary)]">
                   Workspace type
                 </label>
                 <select
                   disabled={!canUpdateWorkspace}
                   value={wsType}
                   onChange={(e) => setWsType(e.target.value as WorkspaceType)}
-                  className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-blue-500 focus:outline-none disabled:opacity-60 dark:border-[#233a63] dark:bg-[#071124] dark:text-white"
+                  className="adx-input"
                 >
                   <option value="personal">Personal</option>
                   <option value="organization">Organization</option>
@@ -237,14 +237,14 @@ export function SettingsPage() {
                   {updateWsMutation.isPending ? "Saving..." : "Update Workspace"}
                 </Button>
               ) : (
-                <p className="text-xs text-slate-500 dark:text-slate-400">
+                <p className="text-xs text-[var(--text-secondary)]">
                   Only workspace Owners and Administrators can modify workspace settings.
                 </p>
               )}
             </form>
 
             {canDeleteWorkspace ? (
-              <div className="border-t border-slate-100 pt-4 dark:border-[#182949]">
+              <div className="border-t border-[var(--border-divider)] pt-4">
                 <div className="text-xs font-semibold text-rose-600 dark:text-rose-400">
                   Danger Zone
                 </div>
@@ -258,9 +258,8 @@ export function SettingsPage() {
                       Cancel
                     </Button>
                     <Button
-                      variant="primary"
+                      variant="danger"
                       size="sm"
-                      className="bg-rose-600 hover:bg-rose-700 dark:bg-rose-600 dark:hover:bg-rose-700"
                       onClick={() => deleteWsMutation.mutate()}
                       disabled={deleteWsMutation.isPending}
                     >
@@ -297,25 +296,25 @@ export function SettingsPage() {
           }
         />
         {sessionsQuery.isLoading ? (
-          <CardBody className="flex items-center gap-2 text-xs text-slate-500">
-            <Loader2 className="h-4 w-4 animate-spin text-blue-500" />
+          <CardBody className="flex items-center gap-2 text-xs text-[var(--text-secondary)]">
+            <Loader2 className="h-4 w-4 animate-spin text-[var(--accent-primary)]" />
             <span>Loading active sessions...</span>
           </CardBody>
         ) : (
-          <div className="divide-y divide-slate-100 dark:divide-[#182949]">
+          <div className="divide-y divide-[var(--border-divider)]">
             {(sessionsQuery.data ?? []).map((session) => (
               <div
                 key={session.id}
                 className="flex flex-col justify-between gap-3 px-5 py-3.5 text-xs sm:flex-row sm:items-center"
               >
                 <div className="flex items-start gap-3">
-                  <Laptop className="mt-0.5 h-4 w-4 shrink-0 text-blue-500" />
+                  <Laptop className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent-primary)] dark:text-[var(--accent-highlight)]" />
                   <div>
-                    <div className="flex items-center gap-2 font-medium text-slate-900 dark:text-slate-100">
+                    <div className="flex items-center gap-2 font-medium text-[var(--text-primary)]">
                       <span className="max-w-md truncate">{session.userAgent}</span>
                       {session.isCurrent ? <Badge variant="success">Current</Badge> : null}
                     </div>
-                    <div className="mt-0.5 text-slate-500 dark:text-slate-400">
+                    <div className="mt-0.5 text-[var(--text-secondary)]">
                       IP: {session.ipAddress} · Last active{" "}
                       {new Date(session.lastUsedAt).toLocaleString()}
                     </div>

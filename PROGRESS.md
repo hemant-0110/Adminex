@@ -31,3 +31,4 @@
 - [x] Production deployment baseline: `backend/Dockerfile`, `frontend/Dockerfile`, `frontend/nginx.conf`, `docker-compose.yml`, `.dockerignore`, `frontend/vercel.json`, and `.github/workflows/ci.yml`.
 - [x] Complete documentation & runbooks: `docs/DEPLOYMENT_GUIDE.md` plus updated `README.md`, `API_DOCUMENTATION.md`, `SECURITY.md`, and `CHANGELOG.md`.
 - [x] Full regression & E2E verification (`phase12.production-readiness.test.ts` validating readiness, security headers, CORS, NoSQL sanitization, E2E telemetry/outage/billing flow, and strict cross-tenant isolation across all 13 workspace routes).
+- [x] Complete **Graphite + Electric Indigo** visual design-system migration (`frontend/src/styles/index.css`, `frontend/src/styles/chartTheme.ts`, all UI primitives, layouts, charts, modals, forms, and public/auth/workspace pages) verified across Dark and Light themes.

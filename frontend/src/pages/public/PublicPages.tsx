@@ -88,16 +88,18 @@ export function LandingPage() {
   return (
     <div>
       {/* Hero */}
-      <section className="border-b border-slate-200 bg-gradient-to-b from-slate-950 via-[#08152b] to-[#0a1b36] py-20 text-white dark:border-[#182949]">
+      <section className="border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] py-20 text-[var(--text-primary)]">
         <div className="mx-auto max-w-6xl px-4 text-center sm:px-6 lg:px-8">
-          <div className="inline-flex items-center gap-2 rounded-full border border-blue-400/30 bg-blue-500/10 px-3 py-1 text-xs font-medium text-blue-200">
+          <div className="inline-flex items-center gap-2 rounded-full border border-[var(--accent-primary)]/25 bg-[var(--accent-soft)] px-3 py-1 text-xs font-medium text-[var(--accent-primary)] dark:text-[var(--accent-highlight)]">
             <span>Universal Application &amp; Operations Platform</span>
           </div>
-          <h1 className="mx-auto mt-6 max-w-3xl text-3xl font-bold tracking-tight sm:text-5xl">
+          <h1 className="mx-auto mt-6 max-w-3xl text-3xl font-bold tracking-tight text-[var(--text-primary)] sm:text-5xl">
             Your entire digital ecosystem.{" "}
-            <span className="text-blue-400">One control center.</span>
+            <span className="text-[var(--accent-primary)] dark:text-[var(--accent-highlight)]">
+              One control center.
+            </span>
           </h1>
-          <p className="mx-auto mt-5 max-w-2xl text-sm leading-relaxed text-slate-300 sm:text-base">
+          <p className="mx-auto mt-5 max-w-2xl text-sm leading-relaxed text-[var(--text-secondary)] sm:text-base">
             Connect React frontends, Node.js microservices, AI products, and payment pipelines
             across stacks into one secure, multi-tenant operational workspace — backed by real
             telemetry, never fabricated statistics.
@@ -121,10 +123,10 @@ export function LandingPage() {
       {/* Capabilities Grid */}
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
         <div className="text-center">
-          <h2 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-white">
+          <h2 className="text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
             Engineered for Multi-App Teams &amp; Builders
           </h2>
-          <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
+          <p className="mt-2 text-sm text-[var(--text-secondary)]">
             Every core operational capability built with API-first isolation and transparent
             telemetry.
           </p>
@@ -136,13 +138,13 @@ export function LandingPage() {
             return (
               <Card key={item.title}>
                 <CardBody className="space-y-2.5">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-md bg-blue-50 text-blue-600 dark:bg-blue-500/15 dark:text-blue-400">
+                  <div className="flex h-9 w-9 items-center justify-center rounded-md bg-[var(--accent-soft)] text-[var(--accent-primary)] dark:text-[var(--accent-highlight)]">
                     <Icon className="h-4 w-4" />
                   </div>
-                  <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
+                  <h3 className="text-sm font-semibold text-[var(--text-primary)]">
                     {item.title}
                   </h3>
-                  <p className="text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+                  <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
                     {item.desc}
                   </p>
                 </CardBody>
@@ -160,10 +162,10 @@ export function FeaturesPage() {
     <div className="mx-auto max-w-7xl space-y-10 px-4 py-14 sm:px-6 lg:px-8">
       <div>
         <Badge variant="accent">Platform Architecture</Badge>
-        <h1 className="mt-3 text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
+        <h1 className="mt-3 text-3xl font-bold tracking-tight text-[var(--text-primary)]">
           Everything You Need to Operate Connected Applications
         </h1>
-        <p className="mt-2 max-w-2xl text-sm text-slate-500 dark:text-slate-400">
+        <p className="mt-2 max-w-2xl text-sm text-[var(--text-secondary)]">
           From SDK event ingestion and latency percentiles to append-only security audit trails and
           verified billing analytics, Adminex unifies engineering and business visibility.
         </p>
@@ -175,14 +177,14 @@ export function FeaturesPage() {
           return (
             <Card key={item.title}>
               <CardBody className="flex items-start gap-4">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600 dark:bg-blue-500/15 dark:text-blue-400">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[var(--accent-soft)] text-[var(--accent-primary)] dark:text-[var(--accent-highlight)]">
                   <Icon className="h-5 w-5" />
                 </div>
                 <div>
-                  <h2 className="text-base font-semibold text-slate-900 dark:text-white">
+                  <h2 className="text-base font-semibold text-[var(--text-primary)]">
                     {item.title}
                   </h2>
-                  <p className="mt-1 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+                  <p className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
                     {item.desc}
                   </p>
                 </div>
@@ -201,10 +203,10 @@ export function PublicIntegrationsPage() {
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
           <Badge variant="accent">Extensible Ecosystem</Badge>
-          <h1 className="mt-3 text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
+          <h1 className="mt-3 text-3xl font-bold tracking-tight text-[var(--text-primary)]">
             Verified Third-Party Integrations &amp; @adminex/sdk
           </h1>
-          <p className="mt-2 max-w-2xl text-sm text-slate-500 dark:text-slate-400">
+          <p className="mt-2 max-w-2xl text-sm text-[var(--text-secondary)]">
             Adminex verifies authorization before reporting an integration connected and encrypts all
             stored tokens with AES-256-GCM.
           </p>
@@ -221,13 +223,13 @@ export function PublicIntegrationsPage() {
           <Card key={item.name}>
             <CardBody className="space-y-2">
               <div className="flex items-center justify-between">
-                <span className="flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-white">
-                  <Plug className="h-4 w-4 text-blue-500" />
+                <span className="flex items-center gap-2 text-sm font-semibold text-[var(--text-primary)]">
+                  <Plug className="h-4 w-4 text-[var(--accent-primary)] dark:text-[var(--accent-highlight)]" />
                   {item.name}
                 </span>
                 <Badge variant="neutral">{item.category}</Badge>
               </div>
-              <p className="text-xs text-slate-500 dark:text-slate-400">{item.desc}</p>
+              <p className="text-xs text-[var(--text-secondary)]">{item.desc}</p>
             </CardBody>
           </Card>
         ))}
@@ -250,22 +252,22 @@ export function PricingPage() {
     <div className="mx-auto max-w-7xl space-y-10 px-4 py-14 sm:px-6 lg:px-8">
       <div className="text-center">
         <Badge variant="accent">Transparent SaaS Tiers</Badge>
-        <h1 className="mt-3 text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
+        <h1 className="mt-3 text-3xl font-bold tracking-tight text-[var(--text-primary)]">
           Plans Built to Scale With Your Ecosystem
         </h1>
-        <p className="mx-auto mt-2 max-w-2xl text-sm text-slate-500 dark:text-slate-400">
+        <p className="mx-auto mt-2 max-w-2xl text-sm text-[var(--text-secondary)]">
           Start free with up to 3 connected applications. Upgrade anytime with a 14-day trial on
           Pro, Team, or Enterprise.
         </p>
 
-        <div className="mt-6 inline-flex rounded-lg border border-slate-200 bg-white p-1 dark:border-[#233a63] dark:bg-[#0b162c]">
+        <div className="mt-6 inline-flex rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-1">
           <button
             type="button"
             onClick={() => setCycle("monthly")}
-            className={`cursor-pointer rounded-md px-3 py-1.5 text-xs font-semibold ${
+            className={`cursor-pointer rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${
               cycle === "monthly"
-                ? "bg-blue-600 text-white"
-                : "text-slate-600 dark:text-slate-300"
+                ? "bg-[var(--accent-primary)] text-white"
+                : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
             }`}
           >
             Monthly
@@ -273,10 +275,10 @@ export function PricingPage() {
           <button
             type="button"
             onClick={() => setCycle("yearly")}
-            className={`cursor-pointer rounded-md px-3 py-1.5 text-xs font-semibold ${
+            className={`cursor-pointer rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${
               cycle === "yearly"
-                ? "bg-blue-600 text-white"
-                : "text-slate-600 dark:text-slate-300"
+                ? "bg-[var(--accent-primary)] text-white"
+                : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
             }`}
           >
             Yearly (2 months free)
@@ -291,30 +293,30 @@ export function PricingPage() {
             <Card
               key={plan.id}
               className={
-                plan.id === "pro" ? "ring-2 ring-blue-500 dark:ring-blue-400" : undefined
+                plan.id === "pro" ? "ring-2 ring-[var(--accent-primary)]" : undefined
               }
             >
               <CardBody className="flex h-full flex-col justify-between space-y-6">
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
-                    <h2 className="text-base font-semibold text-slate-900 dark:text-white">
+                    <h2 className="text-base font-semibold text-[var(--text-primary)]">
                       {plan.name}
                     </h2>
                     {plan.id === "pro" ? <Badge variant="accent">Popular</Badge> : null}
                   </div>
                   <div className="flex items-baseline gap-1">
-                    <span className="text-3xl font-bold text-slate-900 dark:text-white">
+                    <span className="text-3xl font-bold text-[var(--text-primary)]">
                       ${price ?? 0}
                     </span>
-                    <span className="text-xs text-slate-500">
+                    <span className="text-xs text-[var(--text-muted)]">
                       /{cycle === "yearly" ? "year" : "month"}
                     </span>
                   </div>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">{plan.tagline}</p>
+                  <p className="text-xs text-[var(--text-secondary)]">{plan.tagline}</p>
 
-                  <ul className="space-y-2 border-t border-slate-100 pt-4 text-xs dark:border-[#182949]">
+                  <ul className="space-y-2 border-t border-[var(--border-divider)] pt-4 text-xs">
                     {plan.highlights.map((item) => (
-                      <li key={item} className="flex items-start gap-2 text-slate-700 dark:text-slate-300">
+                      <li key={item} className="flex items-start gap-2 text-[var(--text-secondary)]">
                         <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-500" />
                         <span>{item}</span>
                       </li>
@@ -349,10 +351,10 @@ export function DocsPage() {
     <div className="mx-auto max-w-5xl space-y-8 px-4 py-14 sm:px-6 lg:px-8">
       <div>
         <Badge variant="accent">Developer Reference</Badge>
-        <h1 className="mt-3 text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
+        <h1 className="mt-3 text-3xl font-bold tracking-tight text-[var(--text-primary)]">
           Adminex SDK &amp; API Quickstart
         </h1>
-        <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
+        <p className="mt-2 text-sm text-[var(--text-secondary)]">
           Connect any Node.js, Express, React, or REST-compatible service in under five minutes.
         </p>
       </div>
@@ -363,7 +365,7 @@ export function DocsPage() {
           description="Non-blocking telemetry with automatic secret scrubbing and retry backoff"
         />
         <CardBody>
-          <pre className="overflow-x-auto rounded-md bg-slate-950 p-4 font-mono text-xs text-slate-100">
+          <pre className="overflow-x-auto rounded-md border border-[var(--border-subtle)] bg-[#090b10] p-4 font-mono text-xs text-[#f1f2f6]">
 {`import Adminex from "@adminex/sdk";
 
 const adminex = new Adminex({
@@ -383,11 +385,11 @@ adminex.captureError(new Error("Gateway timeout"));`}
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <Card>
           <CardBody className="space-y-2">
-            <div className="flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-white">
-              <Code2 className="h-4 w-4 text-blue-500" />
+            <div className="flex items-center gap-2 text-sm font-semibold text-[var(--text-primary)]">
+              <Code2 className="h-4 w-4 text-[var(--accent-primary)] dark:text-[var(--accent-highlight)]" />
               Versioned REST Namespaces
             </div>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+            <p className="text-xs text-[var(--text-secondary)]">
               All APIs live under <code>/api/v1/workspaces/:workspaceId/*</code> for applications,
               monitoring, AI cost intelligence, incidents, audit logs, integrations, automations,
               and billing.
@@ -396,11 +398,11 @@ adminex.captureError(new Error("Gateway timeout"));`}
         </Card>
         <Card>
           <CardBody className="space-y-2">
-            <div className="flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-white">
-              <BookOpen className="h-4 w-4 text-blue-500" />
+            <div className="flex items-center gap-2 text-sm font-semibold text-[var(--text-primary)]">
+              <BookOpen className="h-4 w-4 text-[var(--accent-primary)] dark:text-[var(--accent-highlight)]" />
               Tenant Isolation &amp; Security
             </div>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+            <p className="text-xs text-[var(--text-secondary)]">
               Every workspace call verifies authenticated `WorkspaceMember` permissions server-side,
               scrubs sensitive fields, and records append-only `AuditLog` trails.
             </p>
@@ -471,7 +473,7 @@ export function ContactPage() {
             <form onSubmit={handleSubmit} className="space-y-3 text-xs">
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div>
-                  <label className="block font-medium text-slate-700 dark:text-slate-300">
+                  <label className="block font-medium text-[var(--text-secondary)]">
                     Your Name
                   </label>
                   <input
@@ -480,11 +482,11 @@ export function ContactPage() {
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="Alex Rivera"
-                    className="mt-1 h-9 w-full rounded-md border border-slate-200 bg-white px-3 text-slate-900 dark:border-[#233a63] dark:bg-[#071124] dark:text-slate-100"
+                    className="adx-input mt-1 text-xs"
                   />
                 </div>
                 <div>
-                  <label className="block font-medium text-slate-700 dark:text-slate-300">
+                  <label className="block font-medium text-[var(--text-secondary)]">
                     Work Email
                   </label>
                   <input
@@ -493,12 +495,12 @@ export function ContactPage() {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="alex@company.com"
-                    className="mt-1 h-9 w-full rounded-md border border-slate-200 bg-white px-3 text-slate-900 dark:border-[#233a63] dark:bg-[#071124] dark:text-slate-100"
+                    className="adx-input mt-1 text-xs"
                   />
                 </div>
               </div>
               <div>
-                <label className="block font-medium text-slate-700 dark:text-slate-300">
+                <label className="block font-medium text-[var(--text-secondary)]">
                   Company / Organization (Optional)
                 </label>
                 <input
@@ -506,11 +508,11 @@ export function ContactPage() {
                   value={company}
                   onChange={(e) => setCompany(e.target.value)}
                   placeholder="Acme Digital"
-                  className="mt-1 h-9 w-full rounded-md border border-slate-200 bg-white px-3 text-slate-900 dark:border-[#233a63] dark:bg-[#071124] dark:text-slate-100"
+                  className="adx-input mt-1 text-xs"
                 />
               </div>
               <div>
-                <label className="block font-medium text-slate-700 dark:text-slate-300">
+                <label className="block font-medium text-[var(--text-secondary)]">
                   How Can We Help?
                 </label>
                 <textarea
@@ -519,7 +521,7 @@ export function ContactPage() {
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
                   placeholder="Tell us about your applications, volume, and requirements..."
-                  className="mt-1 w-full rounded-md border border-slate-200 bg-white p-3 text-slate-900 dark:border-[#233a63] dark:bg-[#071124] dark:text-slate-100"
+                  className="adx-input mt-1 p-3 text-xs"
                 />
               </div>
               {errorMsg ? (

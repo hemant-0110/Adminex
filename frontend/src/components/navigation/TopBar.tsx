@@ -93,8 +93,17 @@ export function TopBar({ onOpenMobileMenu, onOpenSearch }: TopBarProps) {
         setActivePopover(null);
       }
     };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setActivePopover(null);
+      }
+    };
     document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
   }, []);
 
   const togglePopover = (name: Exclude<ActivePopover, null>) => {
@@ -112,41 +121,43 @@ export function TopBar({ onOpenMobileMenu, onOpenSearch }: TopBarProps) {
     <>
       <header
         ref={popoverRootRef}
-        className="sticky top-0 z-30 flex h-14 shrink-0 items-center justify-between gap-3 border-b border-slate-200 bg-white/95 px-4 backdrop-blur-xs lg:px-6 dark:border-[#182949] dark:bg-[#071124]/95"
+        className="sticky top-0 z-30 flex h-14 shrink-0 items-center justify-between gap-3 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 px-4 backdrop-blur-xs lg:px-6"
       >
         {/* Left: Mobile menu + Workspace selector + Global Search */}
-        <div className="flex min-w-0 items-center gap-2.5">
+        <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-2.5">
           <button
             type="button"
             onClick={onOpenMobileMenu}
             aria-label="Open navigation menu"
-            className="cursor-pointer rounded-md p-1.5 text-slate-600 hover:bg-slate-100 lg:hidden dark:text-slate-300 dark:hover:bg-[#10203d]"
+            className="shrink-0 cursor-pointer rounded-md p-1.5 text-[var(--text-secondary)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)] lg:hidden"
           >
             <Menu className="h-5 w-5" />
           </button>
 
           {/* Workspace selector */}
-          <div className="relative">
+          <div className="relative min-w-0 max-w-full">
             <button
               type="button"
               onClick={() => togglePopover("workspace")}
-              className="flex cursor-pointer items-center gap-2 rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-medium text-slate-800 transition-colors hover:bg-slate-100 dark:border-[#233a63] dark:bg-[#0b162c] dark:text-slate-200 dark:hover:bg-[#10203d]"
+              className="flex max-w-full min-w-0 cursor-pointer items-center gap-1.5 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] px-2 py-1.5 text-xs font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-surface-hover)] sm:gap-2 sm:px-2.5"
             >
-              <Building2 className="h-3.5 w-3.5 text-blue-500" />
-              <span className="max-w-[140px] truncate sm:max-w-[200px]">
+              <Building2 className="h-3.5 w-3.5 shrink-0 text-[var(--accent-primary)] dark:text-[var(--accent-highlight)]" />
+              <span className="min-w-0 max-w-[120px] truncate sm:max-w-[180px] xl:max-w-[220px]">
                 {activeWorkspace?.name ?? "Select Workspace"}
               </span>
               {activeWorkspace ? (
-                <Badge variant="accent" className="hidden capitalize sm:inline-flex">
-                  {activeWorkspace.role}
-                </Badge>
+                <span className="hidden shrink-0 md:inline-flex">
+                  <Badge variant="accent" className="capitalize">
+                    {activeWorkspace.role}
+                  </Badge>
+                </span>
               ) : null}
-              <ChevronDown className="h-3.5 w-3.5 text-slate-400" />
+              <ChevronDown className="h-3.5 w-3.5 shrink-0 text-[var(--text-muted)]" />
             </button>
 
             {activePopover === "workspace" ? (
-              <div className="absolute left-0 mt-2 w-72 rounded-lg border border-slate-200 bg-white p-2 shadow-lg dark:border-[#233a63] dark:bg-[#0b162c]">
-                <div className="px-2 py-1 text-[11px] font-semibold tracking-wider text-slate-400 uppercase">
+              <div className="absolute left-0 mt-2 w-72 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2 shadow-[var(--shadow-lg)]">
+                <div className="px-2 py-1 text-[11px] font-semibold tracking-wider text-[var(--text-muted)] uppercase">
                   Your Workspaces ({workspaces.length})
                 </div>
                 <div className="mt-1 max-h-60 space-y-1 overflow-y-auto">
@@ -162,8 +173,8 @@ export function TopBar({ onOpenMobileMenu, onOpenSearch }: TopBarProps) {
                         }}
                         className={`flex w-full cursor-pointer items-center justify-between rounded-md px-2.5 py-2 text-left transition-colors ${
                           isSelected
-                            ? "bg-blue-50 text-blue-700 dark:bg-blue-500/15 dark:text-blue-200"
-                            : "text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-[#10203d]"
+                            ? "bg-[var(--accent-soft)] text-[var(--accent-primary)] dark:text-[var(--accent-highlight)]"
+                            : "text-[var(--text-secondary)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)]"
                         }`}
                       >
                         <div className="min-w-0">
@@ -172,12 +183,14 @@ export function TopBar({ onOpenMobileMenu, onOpenSearch }: TopBarProps) {
                             {ws.type} · {ws.role}
                           </div>
                         </div>
-                        {isSelected ? <Check className="h-4 w-4 shrink-0 text-blue-500" /> : null}
+                        {isSelected ? (
+                          <Check className="h-4 w-4 shrink-0 text-[var(--accent-primary)] dark:text-[var(--accent-highlight)]" />
+                        ) : null}
                       </button>
                     );
                   })}
                 </div>
-                <div className="my-1.5 border-t border-slate-100 dark:border-[#182949]" />
+                <div className="my-1.5 border-t border-[var(--border-divider)]" />
                 {hasPermission("application:create") ? (
                   <button
                     type="button"
@@ -185,9 +198,9 @@ export function TopBar({ onOpenMobileMenu, onOpenSearch }: TopBarProps) {
                       setActivePopover(null);
                       navigate("/applications?register=1");
                     }}
-                    className="flex w-full cursor-pointer items-center gap-2.5 rounded-md px-2.5 py-2 text-left text-xs text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-[#10203d]"
+                    className="flex w-full cursor-pointer items-center gap-2.5 rounded-md px-2.5 py-2 text-left text-xs text-[var(--text-secondary)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)]"
                   >
-                    <AppWindow className="h-3.5 w-3.5 text-blue-500" />
+                    <AppWindow className="h-3.5 w-3.5 text-[var(--accent-primary)] dark:text-[var(--accent-highlight)]" />
                     <span>Register Application</span>
                   </button>
                 ) : null}
@@ -197,7 +210,7 @@ export function TopBar({ onOpenMobileMenu, onOpenSearch }: TopBarProps) {
                     setActivePopover(null);
                     setCreateModalOpen(true);
                   }}
-                  className="flex w-full cursor-pointer items-center gap-2 rounded-md px-2.5 py-2 text-xs font-medium text-blue-600 hover:bg-blue-50 dark:text-blue-400 dark:hover:bg-[#10203d]"
+                  className="flex w-full cursor-pointer items-center gap-2 rounded-md px-2.5 py-2 text-xs font-medium text-[var(--accent-primary)] hover:bg-[var(--accent-soft)] dark:text-[var(--accent-highlight)]"
                 >
                   <Plus className="h-3.5 w-3.5" />
                   <span>Create New Workspace</span>
@@ -210,25 +223,25 @@ export function TopBar({ onOpenMobileMenu, onOpenSearch }: TopBarProps) {
           <button
             type="button"
             onClick={onOpenSearch}
-            className="hidden cursor-pointer items-center justify-between gap-6 rounded-md border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs text-slate-500 transition-colors hover:border-slate-300 hover:bg-slate-100 md:flex dark:border-[#233a63] dark:bg-[#0b162c] dark:text-slate-400 dark:hover:border-[#2e4c80] dark:hover:bg-[#10203d]"
+            className="hidden shrink-0 cursor-pointer items-center justify-between gap-4 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] px-3 py-1.5 text-xs text-[var(--text-muted)] transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--bg-surface-hover)] lg:flex xl:gap-6"
           >
             <span className="flex items-center gap-2">
               <Search className="h-3.5 w-3.5" />
               <span>Jump to module...</span>
             </span>
-            <kbd className="rounded border border-slate-300 bg-white px-1.5 py-0.5 text-[10px] text-slate-500 dark:border-[#233a63] dark:bg-[#071124] dark:text-slate-400">
+            <kbd className="rounded border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-1.5 py-0.5 text-[10px] text-[var(--text-muted)]">
               Ctrl K
             </kbd>
           </button>
         </div>
 
         {/* Right: Utility actions */}
-        <div className="flex items-center gap-1.5">
+        <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
           <button
             type="button"
             onClick={onOpenSearch}
             aria-label="Open search"
-            className="cursor-pointer rounded-md p-2 text-slate-600 hover:bg-slate-100 md:hidden dark:text-slate-300 dark:hover:bg-[#10203d]"
+            className="cursor-pointer rounded-md p-2 text-[var(--text-secondary)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)] lg:hidden"
           >
             <Search className="h-4 w-4" />
           </button>
@@ -240,14 +253,14 @@ export function TopBar({ onOpenMobileMenu, onOpenSearch }: TopBarProps) {
               onClick={() => togglePopover("quick-actions")}
               title="Quick actions"
               aria-label="Quick actions"
-              className="flex cursor-pointer items-center gap-1.5 rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 dark:border-[#233a63] dark:bg-[#0b162c] dark:text-slate-200 dark:hover:bg-[#10203d]"
+              className="flex cursor-pointer items-center gap-1.5 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-1.5 text-xs font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-surface-hover)] sm:px-2.5"
             >
-              <Plus className="h-3.5 w-3.5 text-blue-500" />
-              <span className="hidden sm:inline">Quick Actions</span>
+              <Plus className="h-3.5 w-3.5 text-[var(--accent-primary)] dark:text-[var(--accent-highlight)]" />
+              <span className="hidden md:inline">Quick Actions</span>
             </button>
 
             {activePopover === "quick-actions" ? (
-              <div className="absolute right-0 mt-2 w-60 rounded-lg border border-slate-200 bg-white p-2 shadow-lg dark:border-[#233a63] dark:bg-[#0b162c]">
+              <div className="absolute right-0 mt-2 w-60 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2 shadow-[var(--shadow-lg)]">
                 {hasPermission("application:create") ? (
                   <button
                     type="button"
@@ -255,9 +268,9 @@ export function TopBar({ onOpenMobileMenu, onOpenSearch }: TopBarProps) {
                       setActivePopover(null);
                       navigate("/applications?register=1");
                     }}
-                    className="flex w-full cursor-pointer items-center gap-2.5 rounded-md px-2.5 py-2 text-left text-xs text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-[#10203d]"
+                    className="flex w-full cursor-pointer items-center gap-2.5 rounded-md px-2.5 py-2 text-left text-xs text-[var(--text-secondary)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)]"
                   >
-                    <AppWindow className="h-3.5 w-3.5 text-blue-500" />
+                    <AppWindow className="h-3.5 w-3.5 text-[var(--accent-primary)] dark:text-[var(--accent-highlight)]" />
                     <span>Register Application</span>
                   </button>
                 ) : null}
@@ -267,9 +280,9 @@ export function TopBar({ onOpenMobileMenu, onOpenSearch }: TopBarProps) {
                     setActivePopover(null);
                     setCreateModalOpen(true);
                   }}
-                  className="flex w-full cursor-pointer items-center gap-2.5 rounded-md px-2.5 py-2 text-left text-xs text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-[#10203d]"
+                  className="flex w-full cursor-pointer items-center gap-2.5 rounded-md px-2.5 py-2 text-left text-xs text-[var(--text-secondary)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)]"
                 >
-                  <Building2 className="h-3.5 w-3.5 text-blue-500" />
+                  <Building2 className="h-3.5 w-3.5 text-[var(--accent-primary)] dark:text-[var(--accent-highlight)]" />
                   <span>New Workspace</span>
                 </button>
                 {hasPermission("member:invite") ? (
@@ -279,9 +292,9 @@ export function TopBar({ onOpenMobileMenu, onOpenSearch }: TopBarProps) {
                       setActivePopover(null);
                       navigate("/users");
                     }}
-                    className="flex w-full cursor-pointer items-center gap-2.5 rounded-md px-2.5 py-2 text-left text-xs text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-[#10203d]"
+                    className="flex w-full cursor-pointer items-center gap-2.5 rounded-md px-2.5 py-2 text-left text-xs text-[var(--text-secondary)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)]"
                   >
-                    <UserPlus className="h-3.5 w-3.5 text-blue-500" />
+                    <UserPlus className="h-3.5 w-3.5 text-[var(--accent-primary)] dark:text-[var(--accent-highlight)]" />
                     <span>Invite Team Member</span>
                   </button>
                 ) : null}
@@ -291,9 +304,9 @@ export function TopBar({ onOpenMobileMenu, onOpenSearch }: TopBarProps) {
                     setActivePopover(null);
                     navigate("/accept-invite");
                   }}
-                  className="flex w-full cursor-pointer items-center gap-2.5 rounded-md px-2.5 py-2 text-left text-xs text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-[#10203d]"
+                  className="flex w-full cursor-pointer items-center gap-2.5 rounded-md px-2.5 py-2 text-left text-xs text-[var(--text-secondary)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)]"
                 >
-                  <Users className="h-3.5 w-3.5 text-blue-500" />
+                  <Users className="h-3.5 w-3.5 text-[var(--accent-primary)] dark:text-[var(--accent-highlight)]" />
                   <span>Redeem Workspace Invite</span>
                 </button>
               </div>
@@ -307,21 +320,21 @@ export function TopBar({ onOpenMobileMenu, onOpenSearch }: TopBarProps) {
               onClick={() => togglePopover("docs")}
               title="Platform documentation"
               aria-label="Platform documentation"
-              className="cursor-pointer rounded-md p-2 text-slate-600 transition-colors hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-[#10203d]"
+              className="cursor-pointer rounded-md p-2 text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)]"
             >
               <BookOpen className="h-4 w-4" />
             </button>
 
             {activePopover === "docs" ? (
-              <div className="absolute right-0 mt-2 w-72 rounded-lg border border-slate-200 bg-white p-3.5 shadow-lg dark:border-[#233a63] dark:bg-[#0b162c]">
-                <div className="text-xs font-semibold text-slate-900 dark:text-slate-100">
+              <div className="absolute right-0 mt-2 w-72 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3.5 shadow-[var(--shadow-lg)]">
+                <div className="text-xs font-semibold text-[var(--text-primary)]">
                   Adminex Documentation
                 </div>
-                <p className="mt-1 text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">
+                <p className="mt-1 text-[11px] leading-relaxed text-[var(--text-secondary)]">
                   Phase 1 core platform APIs, tenant isolation policies, and schemas are documented
                   in the repository root:
                 </p>
-                <ul className="mt-2 space-y-1 text-[11px] text-slate-600 dark:text-slate-300">
+                <ul className="mt-2 space-y-1 text-[11px] text-[var(--text-secondary)]">
                   <li>
                     <code>API_DOCUMENTATION.md</code>
                   </li>
@@ -343,18 +356,18 @@ export function TopBar({ onOpenMobileMenu, onOpenSearch }: TopBarProps) {
               onClick={() => togglePopover("notifications")}
               title="Notification center"
               aria-label="Notification center"
-              className="relative cursor-pointer rounded-md p-2 text-slate-600 transition-colors hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-[#10203d]"
+              className="relative cursor-pointer rounded-md p-2 text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)]"
             >
               <Bell className="h-4 w-4" />
               {unreadCount > 0 ? (
-                <span className="absolute top-1 right-1 flex h-2 w-2 rounded-full bg-rose-500 ring-2 ring-white dark:ring-[#071124]" />
+                <span className="absolute top-1 right-1 flex h-2 w-2 rounded-full bg-rose-500 ring-2 ring-[var(--bg-surface)]" />
               ) : null}
             </button>
 
             {activePopover === "notifications" ? (
-              <div className="absolute right-0 mt-2 w-80 rounded-lg border border-slate-200 bg-white p-3 shadow-lg dark:border-[#233a63] dark:bg-[#0b162c]">
-                <div className="flex items-center justify-between border-b border-slate-100 pb-2 dark:border-[#182949]">
-                  <span className="text-xs font-semibold text-slate-900 dark:text-slate-100">
+              <div className="absolute right-0 mt-2 w-80 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 shadow-[var(--shadow-lg)]">
+                <div className="flex items-center justify-between border-b border-[var(--border-divider)] pb-2">
+                  <span className="text-xs font-semibold text-[var(--text-primary)]">
                     Notification Center
                   </span>
                   <div className="flex items-center gap-2">
@@ -366,7 +379,7 @@ export function TopBar({ onOpenMobileMenu, onOpenSearch }: TopBarProps) {
                         type="button"
                         onClick={() => markAllReadMutation.mutate()}
                         disabled={markAllReadMutation.isPending}
-                        className="inline-flex cursor-pointer items-center gap-1 text-[11px] font-medium text-blue-600 hover:underline dark:text-blue-400"
+                        className="inline-flex cursor-pointer items-center gap-1 text-[11px] font-medium text-[var(--accent-primary)] hover:underline dark:text-[var(--accent-highlight)]"
                       >
                         <CheckCheck className="h-3 w-3" />
                         Mark all
@@ -390,12 +403,12 @@ export function TopBar({ onOpenMobileMenu, onOpenSearch }: TopBarProps) {
                         }}
                         className={`w-full cursor-pointer rounded-md border px-2.5 py-2 text-left transition-colors ${
                           item.isRead
-                            ? "border-slate-100 bg-slate-50/50 opacity-75 hover:bg-slate-100 dark:border-[#182949] dark:bg-[#071124]/60 dark:hover:bg-[#10203d]"
-                            : "border-blue-100 bg-blue-50/60 hover:bg-blue-50 dark:border-blue-500/20 dark:bg-blue-500/10 dark:hover:bg-[#10203d]"
+                            ? "border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] opacity-80 hover:bg-[var(--bg-surface-hover)]"
+                            : "border-[var(--accent-primary)]/30 bg-[var(--accent-soft)]/60 hover:bg-[var(--accent-soft)]"
                         }`}
                       >
                         <div className="flex items-center justify-between gap-2">
-                          <span className="truncate text-xs font-semibold text-slate-900 dark:text-slate-100">
+                          <span className="truncate text-xs font-semibold text-[var(--text-primary)]">
                             {item.title}
                           </span>
                           <Badge
@@ -410,30 +423,30 @@ export function TopBar({ onOpenMobileMenu, onOpenSearch }: TopBarProps) {
                             {item.severity}
                           </Badge>
                         </div>
-                        <p className="mt-0.5 line-clamp-2 text-[11px] text-slate-600 dark:text-slate-300">
+                        <p className="mt-0.5 line-clamp-2 text-[11px] text-[var(--text-secondary)]">
                           {item.message}
                         </p>
-                        <div className="mt-1 text-[10px] text-slate-400">
+                        <div className="mt-1 text-[10px] text-[var(--text-muted)]">
                           {new Date(item.createdAt).toLocaleString()}
                         </div>
                       </button>
                     ))}
                   </div>
                 ) : (
-                  <p className="mt-3 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+                  <p className="mt-3 text-xs leading-relaxed text-[var(--text-secondary)]">
                     No notifications recorded yet. Health probe outages, alert threshold breaches,
                     and incidents appear here automatically.
                   </p>
                 )}
 
-                <div className="mt-2.5 border-t border-slate-100 pt-2 dark:border-[#182949]">
+                <div className="mt-2.5 border-t border-[var(--border-divider)] pt-2">
                   <button
                     type="button"
                     onClick={() => {
                       setActivePopover(null);
                       navigate("/incidents");
                     }}
-                    className="w-full cursor-pointer rounded-md py-1 text-center text-xs font-medium text-blue-600 hover:bg-blue-50 dark:text-blue-400 dark:hover:bg-[#10203d]"
+                    className="w-full cursor-pointer rounded-md py-1 text-center text-xs font-medium text-[var(--accent-primary)] hover:bg-[var(--accent-soft)] dark:text-[var(--accent-highlight)]"
                   >
                     Open Incidents & Alert Channels
                   </button>
@@ -448,7 +461,7 @@ export function TopBar({ onOpenMobileMenu, onOpenSearch }: TopBarProps) {
             onClick={toggleTheme}
             title={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
             aria-label="Toggle color theme"
-            className="cursor-pointer rounded-md p-2 text-slate-600 transition-colors hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-[#10203d]"
+            className="cursor-pointer rounded-md p-2 text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)]"
           >
             {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
           </button>
@@ -459,7 +472,7 @@ export function TopBar({ onOpenMobileMenu, onOpenSearch }: TopBarProps) {
               type="button"
               onClick={() => togglePopover("profile")}
               aria-label="User profile menu"
-              className="flex cursor-pointer items-center gap-2 rounded-md border border-slate-200 bg-slate-50 px-2 py-1 text-slate-700 transition-colors hover:bg-slate-100 dark:border-[#233a63] dark:bg-[#0b162c] dark:text-slate-200 dark:hover:bg-[#10203d]"
+              className="flex cursor-pointer items-center gap-2 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] px-2 py-1 text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-surface-hover)]"
             >
               {user?.avatarUrl ? (
                 <img
@@ -468,23 +481,23 @@ export function TopBar({ onOpenMobileMenu, onOpenSearch }: TopBarProps) {
                   className="h-6 w-6 rounded-full object-cover"
                 />
               ) : (
-                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-blue-600 text-[11px] font-semibold text-white">
+                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[var(--accent-primary)] text-[11px] font-semibold text-white">
                   {userInitials}
                 </span>
               )}
-              <span className="hidden max-w-[110px] truncate text-xs font-medium sm:inline">
+              <span className="hidden max-w-[110px] truncate text-xs font-medium md:inline">
                 {user?.name}
               </span>
-              <ChevronDown className="h-3.5 w-3.5 text-slate-400" />
+              <ChevronDown className="h-3.5 w-3.5 text-[var(--text-muted)]" />
             </button>
 
             {activePopover === "profile" && user ? (
-              <div className="absolute right-0 mt-2 w-64 rounded-lg border border-slate-200 bg-white p-2 shadow-lg dark:border-[#233a63] dark:bg-[#0b162c]">
-                <div className="border-b border-slate-100 px-2.5 py-2 dark:border-[#182949]">
-                  <div className="truncate text-xs font-semibold text-slate-900 dark:text-white">
+              <div className="absolute right-0 mt-2 w-64 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2 shadow-[var(--shadow-lg)]">
+                <div className="border-b border-[var(--border-divider)] px-2.5 py-2">
+                  <div className="truncate text-xs font-semibold text-[var(--text-primary)]">
                     {user.name}
                   </div>
-                  <div className="truncate text-[11px] text-slate-500 dark:text-slate-400">
+                  <div className="truncate text-[11px] text-[var(--text-secondary)]">
                     {user.email}
                   </div>
                   <div className="mt-1.5">
@@ -500,9 +513,9 @@ export function TopBar({ onOpenMobileMenu, onOpenSearch }: TopBarProps) {
                       setActivePopover(null);
                       navigate("/settings");
                     }}
-                    className="flex w-full cursor-pointer items-center gap-2 rounded-md px-2.5 py-2 text-left text-xs text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-[#10203d]"
+                    className="flex w-full cursor-pointer items-center gap-2 rounded-md px-2.5 py-2 text-left text-xs text-[var(--text-secondary)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)]"
                   >
-                    <Settings className="h-3.5 w-3.5 text-slate-400" />
+                    <Settings className="h-3.5 w-3.5 text-[var(--text-muted)]" />
                     <span>Account & Workspace Settings</span>
                   </button>
                   <button

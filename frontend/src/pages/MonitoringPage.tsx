@@ -28,6 +28,7 @@ import { Badge } from "../components/ui/Badge";
 import { Button } from "../components/ui/Button";
 import { Card, CardBody, CardHeader } from "../components/ui/Card";
 import { StatePanel } from "../components/ui/StatePanel";
+import { CHART_AXIS_TICK, CHART_COLORS, CHART_TOOLTIP_STYLE } from "../styles/chartTheme";
 import { useAuth } from "../context/AuthContext";
 import { ApiClientError } from "../services/apiClient";
 import {
@@ -168,12 +169,12 @@ export function MonitoringPage() {
       <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
         <div>
           <div className="flex items-center gap-2.5">
-            <h1 className="text-xl font-semibold tracking-tight text-slate-900 dark:text-white">
+            <h1 className="text-xl font-semibold tracking-tight text-[var(--text-primary)]">
               Monitoring &amp; Observability
             </h1>
             <Badge variant="accent">Phase 4 · Live Telemetry</Badge>
           </div>
-          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+          <p className="mt-1 text-sm text-[var(--text-secondary)]">
             Real-time health probes, API latency percentiles, grouped errors, and threshold alerts.
           </p>
         </div>
@@ -183,7 +184,7 @@ export function MonitoringPage() {
             aria-label="Filter by application"
             value={selectedAppId}
             onChange={(e) => setSelectedAppId(e.target.value)}
-            className="rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-700 dark:border-[#233a63] dark:bg-[#0b162c] dark:text-slate-200"
+            className="adx-input !w-auto !px-2.5 !py-1.5 text-xs"
           >
             <option value="">All Applications</option>
             {(data?.applications ?? []).map((app) => (
@@ -197,7 +198,7 @@ export function MonitoringPage() {
             aria-label="Filter by environment"
             value={selectedEnv}
             onChange={(e) => setSelectedEnv(e.target.value as EnvironmentName | "")}
-            className="rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-700 dark:border-[#233a63] dark:bg-[#0b162c] dark:text-slate-200"
+            className="adx-input !w-auto !px-2.5 !py-1.5 text-xs"
           >
             <option value="">All Environments</option>
             <option value="production">Production</option>
@@ -205,16 +206,16 @@ export function MonitoringPage() {
             <option value="development">Development</option>
           </select>
 
-          <div className="flex items-center rounded-md border border-slate-200 bg-white p-0.5 dark:border-[#233a63] dark:bg-[#0b162c]">
+          <div className="flex items-center rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-0.5">
             {(["1h", "24h", "7d"] as const).map((r) => (
               <button
                 key={r}
                 type="button"
                 onClick={() => setRange(r)}
-                className={`cursor-pointer rounded px-2.5 py-1 text-xs font-medium ${
+                className={`cursor-pointer rounded px-2.5 py-1 text-xs font-medium transition-colors ${
                   range === r
-                    ? "bg-[#2563eb] text-white"
-                    : "text-slate-600 dark:text-slate-400"
+                    ? "bg-[var(--accent-primary)] text-white"
+                    : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                 }`}
               >
                 {r}
@@ -256,20 +257,20 @@ export function MonitoringPage() {
         <Card>
           <CardBody>
             <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+              <span className="text-xs font-medium text-[var(--text-secondary)]">
                 Uptime ({range})
               </span>
-              <Activity className="h-4 w-4 text-blue-500" />
+              <Activity className="h-4 w-4 text-[var(--accent-primary)] dark:text-[var(--accent-highlight)]" />
             </div>
             <div className="mt-2.5 flex items-baseline justify-between">
-              <span className="text-2xl font-semibold text-slate-900 dark:text-white">
+              <span className="text-2xl font-semibold text-[var(--text-primary)]">
                 {data?.summary.uptimePct !== null && data?.summary.uptimePct !== undefined
                   ? `${data.summary.uptimePct}%`
                   : "—"}
               </span>
               <Badge variant="neutral">{data?.summary.totalHealthChecks ?? 0} checks</Badge>
             </div>
-            <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
+            <p className="mt-1.5 text-xs text-[var(--text-secondary)]">
               {data?.summary.totalHealthChecks
                 ? "Derived from active probes & SDK heartbeats."
                 : "No health checks recorded in this window."}
@@ -280,13 +281,13 @@ export function MonitoringPage() {
         <Card>
           <CardBody>
             <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+              <span className="text-xs font-medium text-[var(--text-secondary)]">
                 API Volume &amp; 5xx Rate
               </span>
-              <Clock className="h-4 w-4 text-blue-500" />
+              <Clock className="h-4 w-4 text-[var(--accent-primary)] dark:text-[var(--accent-highlight)]" />
             </div>
             <div className="mt-2.5 flex items-baseline justify-between">
-              <span className="text-2xl font-semibold text-slate-900 dark:text-white">
+              <span className="text-2xl font-semibold text-[var(--text-primary)]">
                 {data?.summary.totalRequests ?? 0}
               </span>
               <Badge
@@ -295,7 +296,7 @@ export function MonitoringPage() {
                 {data?.summary.errorRatePct ?? 0}% 5xx
               </Badge>
             </div>
-            <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
+            <p className="mt-1.5 text-xs text-[var(--text-secondary)]">
               {data?.summary.errorRequests5xx ?? 0} server errors ·{" "}
               {data?.summary.clientErrorRequests4xx ?? 0} 4xx responses
             </p>
@@ -305,13 +306,13 @@ export function MonitoringPage() {
         <Card>
           <CardBody>
             <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+              <span className="text-xs font-medium text-[var(--text-secondary)]">
                 Latency (Avg / P95)
               </span>
-              <Activity className="h-4 w-4 text-blue-500" />
+              <Activity className="h-4 w-4 text-[var(--accent-primary)] dark:text-[var(--accent-highlight)]" />
             </div>
             <div className="mt-2.5 flex items-baseline justify-between">
-              <span className="text-2xl font-semibold text-slate-900 dark:text-white">
+              <span className="text-2xl font-semibold text-[var(--text-primary)]">
                 {data?.summary.avgLatencyMs !== null && data?.summary.avgLatencyMs !== undefined
                   ? `${data.summary.avgLatencyMs} ms`
                   : "—"}
@@ -323,7 +324,7 @@ export function MonitoringPage() {
                   : "—"}
               </Badge>
             </div>
-            <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
+            <p className="mt-1.5 text-xs text-[var(--text-secondary)]">
               {data?.summary.p99LatencyMs !== null && data?.summary.p99LatencyMs !== undefined
                 ? `P99: ${data.summary.p99LatencyMs}ms · `
                 : ""}
@@ -335,13 +336,13 @@ export function MonitoringPage() {
         <Card>
           <CardBody>
             <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+              <span className="text-xs font-medium text-[var(--text-secondary)]">
                 Open Errors &amp; Alerts
               </span>
-              <ShieldAlert className="h-4 w-4 text-blue-500" />
+              <ShieldAlert className="h-4 w-4 text-[var(--accent-primary)] dark:text-[var(--accent-highlight)]" />
             </div>
             <div className="mt-2.5 flex items-baseline justify-between">
-              <span className="text-2xl font-semibold text-slate-900 dark:text-white">
+              <span className="text-2xl font-semibold text-[var(--text-primary)]">
                 {data?.summary.openErrorGroupsCount ?? 0}
               </span>
               <Badge
@@ -350,7 +351,7 @@ export function MonitoringPage() {
                 {data?.summary.activeAlertRulesCount ?? 0} rules
               </Badge>
             </div>
-            <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
+            <p className="mt-1.5 text-xs text-[var(--text-secondary)]">
               {data?.summary.recentAlertTriggersCount ?? 0} alert trigger event(s) logged
             </p>
           </CardBody>
@@ -375,24 +376,24 @@ export function MonitoringPage() {
               <div className="h-64 w-full">
                 <ResponsiveContainer width="100%" height="100%">
                   <AreaChart data={data.timeSeries}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" opacity={0.35} />
-                    <XAxis dataKey="label" tick={{ fontSize: 11, fill: "#94a3b8" }} />
-                    <YAxis tick={{ fontSize: 11, fill: "#94a3b8" }} allowDecimals={false} />
-                    <Tooltip />
+                    <CartesianGrid strokeDasharray="3 3" stroke={CHART_COLORS.grid} />
+                    <XAxis dataKey="label" tick={CHART_AXIS_TICK} />
+                    <YAxis tick={CHART_AXIS_TICK} allowDecimals={false} />
+                    <Tooltip contentStyle={CHART_TOOLTIP_STYLE} />
                     <Area
                       type="monotone"
                       dataKey="requests"
                       name="Requests"
-                      stroke="#3b82f6"
-                      fill="#3b82f6"
+                      stroke={CHART_COLORS.primary}
+                      fill={CHART_COLORS.primary}
                       fillOpacity={0.2}
                     />
                     <Area
                       type="monotone"
                       dataKey="errors"
                       name="5xx Errors"
-                      stroke="#ef4444"
-                      fill="#ef4444"
+                      stroke={CHART_COLORS.danger}
+                      fill={CHART_COLORS.danger}
                       fillOpacity={0.25}
                     />
                   </AreaChart>
@@ -418,15 +419,15 @@ export function MonitoringPage() {
               <div className="h-64 w-full">
                 <ResponsiveContainer width="100%" height="100%">
                   <LineChart data={data.timeSeries}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" opacity={0.35} />
-                    <XAxis dataKey="label" tick={{ fontSize: 11, fill: "#94a3b8" }} />
-                    <YAxis tick={{ fontSize: 11, fill: "#94a3b8" }} unit="ms" />
-                    <Tooltip />
+                    <CartesianGrid strokeDasharray="3 3" stroke={CHART_COLORS.grid} />
+                    <XAxis dataKey="label" tick={CHART_AXIS_TICK} />
+                    <YAxis tick={CHART_AXIS_TICK} unit="ms" />
+                    <Tooltip contentStyle={CHART_TOOLTIP_STYLE} />
                     <Line
                       type="monotone"
                       dataKey="avgLatencyMs"
                       name="Avg (ms)"
-                      stroke="#3b82f6"
+                      stroke={CHART_COLORS.primary}
                       strokeWidth={2}
                       dot={false}
                     />
@@ -434,7 +435,7 @@ export function MonitoringPage() {
                       type="monotone"
                       dataKey="p95LatencyMs"
                       name="P95 (ms)"
-                      stroke="#f59e0b"
+                      stroke={CHART_COLORS.warning}
                       strokeWidth={2}
                       dot={false}
                     />
@@ -468,7 +469,7 @@ export function MonitoringPage() {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="border-b border-slate-100 bg-slate-50 text-[11px] font-semibold tracking-wider text-slate-500 uppercase dark:border-[#182949] dark:bg-[#081226] dark:text-slate-400">
+              <thead className="border-b border-[var(--border-subtle)] bg-[var(--table-header-bg)] text-[11px] font-semibold tracking-wider text-[var(--text-muted)] uppercase">
                 <tr>
                   <th className="px-5 py-3">Application</th>
                   <th className="px-5 py-3">Environment</th>
@@ -479,23 +480,23 @@ export function MonitoringPage() {
                   <th className="px-5 py-3 text-right">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-[#182949]">
+              <tbody className="divide-y divide-[var(--border-divider)]">
                 {data!.environmentsHealth.map((env) => (
-                  <tr key={env.environmentId}>
-                    <td className="px-5 py-3 font-medium text-slate-900 dark:text-white">
+                  <tr key={env.environmentId} className="hover:bg-[var(--table-row-hover)]">
+                    <td className="px-5 py-3 font-medium text-[var(--text-primary)]">
                       <Link
                         to={`/applications/${env.applicationId}`}
-                        className="hover:text-blue-600 dark:hover:text-blue-400"
+                        className="hover:text-[var(--accent-primary)] dark:hover:text-[var(--accent-highlight)]"
                       >
                         {env.applicationName}
                       </Link>
                     </td>
                     <td className="px-5 py-3 capitalize">{env.environment}</td>
-                    <td className="px-5 py-3 text-slate-500 dark:text-slate-400">
+                    <td className="px-5 py-3 text-[var(--text-secondary)]">
                       {env.healthCheckUrl ? (
                         <code>{env.healthCheckUrl}</code>
                       ) : (
-                        <span className="italic">Not configured</span>
+                        <span className="italic text-[var(--text-muted)]">Not configured</span>
                       )}
                     </td>
                     <td className="px-5 py-3">
@@ -514,7 +515,7 @@ export function MonitoringPage() {
                       </Badge>
                     </td>
                     <td className="px-5 py-3">{env.consecutiveFailures}</td>
-                    <td className="px-5 py-3 text-slate-500 dark:text-slate-400">
+                    <td className="px-5 py-3 text-[var(--text-secondary)]">
                       {env.lastCheckedAt
                         ? `${new Date(env.lastCheckedAt).toLocaleTimeString()} (${env.lastLatencyMs ?? 0}ms)`
                         : "Never"}
@@ -531,7 +532,7 @@ export function MonitoringPage() {
                           <span>Probe Now</span>
                         </Button>
                       ) : (
-                        <span className="text-[11px] text-slate-400">—</span>
+                        <span className="text-[11px] text-[var(--text-muted)]">—</span>
                       )}
                     </td>
                   </tr>
@@ -555,7 +556,7 @@ export function MonitoringPage() {
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="border-b border-slate-100 text-[11px] text-slate-500 uppercase dark:border-[#182949]">
+                <thead className="border-b border-[var(--border-subtle)] bg-[var(--table-header-bg)] text-[11px] text-[var(--text-muted)] uppercase">
                   <tr>
                     <th className="px-4 py-2.5">Endpoint</th>
                     <th className="px-4 py-2.5">Reqs</th>
@@ -563,11 +564,13 @@ export function MonitoringPage() {
                     <th className="px-4 py-2.5">Avg / P95</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-[#182949]">
+                <tbody className="divide-y divide-[var(--border-divider)]">
                   {data!.endpoints.map((ep) => (
-                    <tr key={`${ep.method}-${ep.endpoint}`}>
+                    <tr key={`${ep.method}-${ep.endpoint}`} className="hover:bg-[var(--table-row-hover)]">
                       <td className="px-4 py-2.5">
-                        <span className="mr-1.5 font-semibold text-blue-500">{ep.method}</span>
+                        <span className="mr-1.5 font-semibold text-[var(--accent-primary)] dark:text-[var(--accent-highlight)]">
+                          {ep.method}
+                        </span>
                         <code>{ep.endpoint}</code>
                       </td>
                       <td className="px-4 py-2.5">{ep.requests}</td>
@@ -592,7 +595,7 @@ export function MonitoringPage() {
               description="Grouped exceptions and occurrence counts appear here when captured via SDK."
             />
           ) : (
-            <div className="divide-y divide-slate-100 dark:divide-[#182949]">
+            <div className="divide-y divide-[var(--border-divider)]">
               {data!.errors.map((err) => {
                 const expanded = expandedErrorId === err.id;
                 return (
@@ -612,11 +615,11 @@ export function MonitoringPage() {
                           <Badge variant={err.resolutionStatus === "resolved" ? "success" : "neutral"}>
                             {err.resolutionStatus}
                           </Badge>
-                          <span className="font-semibold text-slate-900 dark:text-white">
+                          <span className="font-semibold text-[var(--text-primary)]">
                             {err.message}
                           </span>
                         </div>
-                        <div className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
+                        <div className="mt-1 text-[11px] text-[var(--text-secondary)]">
                           {err.applicationName} ({err.environment}) · {err.occurrenceCount}x · Last
                           seen {new Date(err.lastSeenAt).toLocaleString()}
                         </div>
@@ -632,7 +635,7 @@ export function MonitoringPage() {
                               status: e.target.value as ErrorResolutionStatus,
                             })
                           }
-                          className="rounded border border-slate-200 bg-white px-2 py-1 text-[11px] dark:border-[#233a63] dark:bg-[#071124] dark:text-slate-200"
+                          className="adx-input !w-auto !px-2 !py-1 text-[11px]"
                         >
                           <option value="open">Open</option>
                           <option value="acknowledged">Acknowledged</option>
@@ -646,12 +649,12 @@ export function MonitoringPage() {
                         <button
                           type="button"
                           onClick={() => setExpandedErrorId(expanded ? null : err.id)}
-                          className="cursor-pointer text-[11px] font-medium text-blue-600 hover:underline dark:text-blue-400"
+                          className="cursor-pointer text-[11px] font-medium text-[var(--accent-primary)] hover:underline dark:text-[var(--accent-highlight)]"
                         >
                           {expanded ? "Hide stack trace" : "View stack trace"}
                         </button>
                         {expanded ? (
-                          <pre className="mt-1.5 overflow-x-auto rounded border border-slate-200 bg-slate-50 p-2.5 text-[10px] dark:border-[#182949] dark:bg-[#060d1b]">
+                          <pre className="mt-1.5 overflow-x-auto rounded border border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] p-2.5 text-[10px] text-[var(--text-primary)]">
                             {err.stack}
                           </pre>
                         ) : null}
@@ -681,11 +684,11 @@ export function MonitoringPage() {
         />
         <CardBody className="grid grid-cols-1 gap-6 lg:grid-cols-2">
           <div>
-            <h3 className="mb-2.5 text-xs font-semibold text-slate-800 dark:text-slate-200">
+            <h3 className="mb-2.5 text-xs font-semibold text-[var(--text-primary)]">
               Configured Rules ({data?.alertRules.length ?? 0})
             </h3>
             {(data?.alertRules ?? []).length === 0 ? (
-              <p className="text-xs text-slate-500 dark:text-slate-400">
+              <p className="text-xs text-[var(--text-secondary)]">
                 No alert rules configured yet.
               </p>
             ) : (
@@ -693,13 +696,13 @@ export function MonitoringPage() {
                 {data!.alertRules.map((rule) => (
                   <div
                     key={rule.id}
-                    className="flex items-center justify-between gap-3 rounded-md border border-slate-200 px-3 py-2.5 text-xs dark:border-[#182949]"
+                    className="flex items-center justify-between gap-3 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] px-3 py-2.5 text-xs"
                   >
                     <div>
-                      <div className="font-semibold text-slate-900 dark:text-white">
+                      <div className="font-semibold text-[var(--text-primary)]">
                         {rule.name}
                       </div>
-                      <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                      <div className="text-[11px] text-[var(--text-secondary)]">
                         {rule.applicationName} ({rule.environment}) · {METRIC_LABELS[rule.metric]}:{" "}
                         <strong>{rule.threshold}</strong>
                       </div>
@@ -735,12 +738,12 @@ export function MonitoringPage() {
           </div>
 
           <div>
-            <h3 className="mb-2.5 text-xs font-semibold text-slate-800 dark:text-slate-200">
+            <h3 className="mb-2.5 text-xs font-semibold text-[var(--text-primary)]">
               Recent Triggered Alerts ({data?.recentAlertEvents.length ?? 0})
             </h3>
             {(data?.recentAlertEvents ?? []).length === 0 ? (
-              <div className="flex items-center gap-2 rounded-md border border-slate-100 px-3 py-4 text-xs text-slate-500 dark:border-[#182949] dark:text-slate-400">
-                <Bell className="h-4 w-4 text-slate-400" />
+              <div className="flex items-center gap-2 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] px-3 py-4 text-xs text-[var(--text-secondary)]">
+                <Bell className="h-4 w-4 text-[var(--text-muted)]" />
                 <span>No threshold breaches triggered recently.</span>
               </div>
             ) : (
@@ -765,23 +768,23 @@ export function MonitoringPage() {
       {/* Create Alert Modal */}
       {alertModalOpen ? (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/65 px-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--bg-overlay)] px-4 backdrop-blur-[2px]"
           onClick={() => setAlertModalOpen(false)}
           role="dialog"
           aria-modal="true"
         >
           <div
-            className="w-full max-w-md rounded-lg border border-slate-200 bg-white p-6 shadow-xl dark:border-[#233a63] dark:bg-[#0b162c]"
+            className="w-full max-w-md rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-[var(--shadow-lg)]"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between">
-              <h2 className="text-base font-semibold text-slate-900 dark:text-white">
+              <h2 className="text-base font-semibold text-[var(--text-primary)]">
                 Create Alert Rule
               </h2>
               <button
                 type="button"
                 onClick={() => setAlertModalOpen(false)}
-                className="cursor-pointer rounded p-1 text-slate-400 hover:bg-slate-100 dark:hover:bg-[#10203d]"
+                className="cursor-pointer rounded p-1 text-[var(--text-muted)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)]"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -789,7 +792,7 @@ export function MonitoringPage() {
 
             <form onSubmit={handleCreateAlert} className="mt-4 space-y-4">
               <div>
-                <label className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
+                <label className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">
                   Rule name
                 </label>
                 <input
@@ -799,19 +802,19 @@ export function MonitoringPage() {
                   value={ruleName}
                   onChange={(e) => setRuleName(e.target.value)}
                   placeholder="e.g. Production Downtime Alert"
-                  className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm dark:border-[#233a63] dark:bg-[#071124] dark:text-white"
+                  className="adx-input"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
+                  <label className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">
                     Application
                   </label>
                   <select
                     value={ruleAppId}
                     onChange={(e) => setRuleAppId(e.target.value)}
-                    className="w-full rounded-md border border-slate-300 bg-white px-2.5 py-2 text-xs dark:border-[#233a63] dark:bg-[#071124] dark:text-white"
+                    className="adx-input !px-2.5 text-xs"
                   >
                     <option value="">All Applications</option>
                     {(data?.applications ?? []).map((app) => (
@@ -823,13 +826,13 @@ export function MonitoringPage() {
                 </div>
 
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
+                  <label className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">
                     Environment
                   </label>
                   <select
                     value={ruleEnv}
                     onChange={(e) => setRuleEnv(e.target.value as EnvironmentName | "all")}
-                    className="w-full rounded-md border border-slate-300 bg-white px-2.5 py-2 text-xs dark:border-[#233a63] dark:bg-[#071124] dark:text-white"
+                    className="adx-input !px-2.5 text-xs"
                   >
                     <option value="all">All</option>
                     <option value="production">Production</option>
@@ -841,13 +844,13 @@ export function MonitoringPage() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
+                  <label className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">
                     Metric
                   </label>
                   <select
                     value={ruleMetric}
                     onChange={(e) => setRuleMetric(e.target.value as AlertRuleMetric)}
-                    className="w-full rounded-md border border-slate-300 bg-white px-2.5 py-2 text-xs dark:border-[#233a63] dark:bg-[#071124] dark:text-white"
+                    className="adx-input !px-2.5 text-xs"
                   >
                     <option value="downtime">Downtime (Failures)</option>
                     <option value="error_rate">5xx Error Rate (%)</option>
@@ -857,7 +860,7 @@ export function MonitoringPage() {
                 </div>
 
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
+                  <label className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">
                     Threshold
                   </label>
                   <input
@@ -866,7 +869,7 @@ export function MonitoringPage() {
                     required
                     value={ruleThreshold}
                     onChange={(e) => setRuleThreshold(Number(e.target.value))}
-                    className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm dark:border-[#233a63] dark:bg-[#071124] dark:text-white"
+                    className="adx-input"
                   />
                 </div>
               </div>

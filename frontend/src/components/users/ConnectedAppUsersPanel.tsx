@@ -119,7 +119,7 @@ export function ConnectedAppUsersPanel() {
       {/* Filters */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
         <div className="relative flex-1">
-          <Search className="absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400" />
+          <Search className="absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]" />
           <input
             type="text"
             value={search}
@@ -128,7 +128,7 @@ export function ConnectedAppUsersPanel() {
               setPage(1);
             }}
             placeholder="Search by user name, email, or externalUserId..."
-            className="w-full rounded-md border border-slate-200 bg-white py-2 pr-3 pl-9 text-xs text-slate-900 placeholder-slate-400 focus:border-blue-500 focus:outline-none dark:border-[#233a63] dark:bg-[#0b162c] dark:text-white"
+            className="adx-input !py-2 !pl-9 text-xs"
           />
         </div>
 
@@ -139,7 +139,7 @@ export function ConnectedAppUsersPanel() {
             setAppFilter(e.target.value);
             setPage(1);
           }}
-          className="rounded-md border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 dark:border-[#233a63] dark:bg-[#0b162c] dark:text-slate-200"
+          className="adx-input !w-auto !py-2 text-xs"
         >
           <option value="">All Applications</option>
           {(data?.applications ?? []).map((app) => (
@@ -156,7 +156,7 @@ export function ConnectedAppUsersPanel() {
             setStatusFilter(e.target.value as ExternalUserStatus | "");
             setPage(1);
           }}
-          className="rounded-md border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 dark:border-[#233a63] dark:bg-[#0b162c] dark:text-slate-200"
+          className="adx-input !w-auto !py-2 text-xs"
         >
           <option value="">All Statuses</option>
           <option value="active">Active</option>
@@ -183,8 +183,8 @@ export function ConnectedAppUsersPanel() {
           description="App-scoped external identities reported via @adminex/sdk. Same emails across separate apps are never merged automatically."
         />
         {listQuery.isLoading ? (
-          <CardBody className="flex items-center gap-2 text-xs text-slate-500">
-            <Loader2 className="h-4 w-4 animate-spin text-blue-500" />
+          <CardBody className="flex items-center gap-2 text-xs text-[var(--text-secondary)]">
+            <Loader2 className="h-4 w-4 animate-spin text-[var(--accent-primary)]" />
             <span>Loading connected application users...</span>
           </CardBody>
         ) : (data?.users ?? []).length === 0 ? (
@@ -197,7 +197,7 @@ export function ConnectedAppUsersPanel() {
           <>
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="border-b border-slate-100 bg-slate-50 text-[11px] font-semibold tracking-wider text-slate-500 uppercase dark:border-[#182949] dark:bg-[#081226] dark:text-slate-400">
+                <thead className="border-b border-[var(--border-subtle)] bg-[var(--table-header-bg)] text-[11px] font-semibold tracking-wider text-[var(--text-muted)] uppercase">
                   <tr>
                     <th className="px-5 py-3">User / External ID</th>
                     <th className="px-5 py-3">Application</th>
@@ -207,23 +207,23 @@ export function ConnectedAppUsersPanel() {
                     <th className="px-5 py-3 text-right">Details</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-[#182949]">
+                <tbody className="divide-y divide-[var(--border-divider)]">
                   {data!.users.map((u) => (
-                    <tr key={u.id}>
+                    <tr key={u.id} className="hover:bg-[var(--table-row-hover)]">
                       <td className="px-5 py-3.5">
-                        <div className="font-medium text-slate-900 dark:text-white">
+                        <div className="font-medium text-[var(--text-primary)]">
                           {u.displayName}
                         </div>
-                        <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                        <div className="text-[11px] text-[var(--text-secondary)]">
                           {u.email ? `${u.email} · ` : ""}
                           <code>{u.externalUserId}</code>
                         </div>
                       </td>
                       <td className="px-5 py-3.5">
-                        <div className="font-medium text-slate-800 dark:text-slate-200">
+                        <div className="font-medium text-[var(--text-primary)]">
                           {u.applicationName}
                         </div>
-                        <div className="text-[11px] capitalize text-slate-500">{u.environment}</div>
+                        <div className="text-[11px] capitalize text-[var(--text-muted)]">{u.environment}</div>
                       </td>
                       <td className="px-5 py-3.5">
                         <Badge
@@ -238,10 +238,10 @@ export function ConnectedAppUsersPanel() {
                           {u.status}
                         </Badge>
                       </td>
-                      <td className="px-5 py-3.5 text-slate-500 dark:text-slate-400">
+                      <td className="px-5 py-3.5 text-[var(--text-secondary)]">
                         {new Date(u.registeredAt).toLocaleDateString()}
                       </td>
-                      <td className="px-5 py-3.5 text-slate-500 dark:text-slate-400">
+                      <td className="px-5 py-3.5 text-[var(--text-secondary)]">
                         {u.lastActivityAt
                           ? new Date(u.lastActivityAt).toLocaleString()
                           : "—"}
@@ -266,7 +266,7 @@ export function ConnectedAppUsersPanel() {
             </div>
 
             {data!.pagination.totalPages > 1 ? (
-              <div className="flex items-center justify-between border-t border-slate-100 px-5 py-3 text-xs text-slate-500 dark:border-[#182949]">
+              <div className="flex items-center justify-between border-t border-[var(--border-divider)] px-5 py-3 text-xs text-[var(--text-secondary)]">
                 <span>
                   Page {data!.pagination.page} of {data!.pagination.totalPages} (
                   {data!.pagination.total} users)
@@ -298,22 +298,22 @@ export function ConnectedAppUsersPanel() {
       {/* External User Detail Modal */}
       {selectedUserId ? (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/65 px-4 py-6 backdrop-blur-[2px]"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--bg-overlay)] px-4 py-6 backdrop-blur-[2px]"
           onClick={() => setSelectedUserId(null)}
           role="dialog"
           aria-modal="true"
         >
           <div
-            className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-lg border border-slate-200 bg-white p-6 shadow-xl dark:border-[#233a63] dark:bg-[#0b162c]"
+            className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-[var(--shadow-lg)]"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start justify-between gap-4">
               <div>
-                <h2 className="text-base font-semibold text-slate-900 dark:text-white">
+                <h2 className="text-base font-semibold text-[var(--text-primary)]">
                   {detail?.user.displayName ?? "External User Details"}
                 </h2>
                 {detail ? (
-                  <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                  <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
                     {detail.user.applicationName} ({detail.user.environment}) · ID:{" "}
                     <code>{detail.user.externalUserId}</code>
                   </p>
@@ -322,7 +322,7 @@ export function ConnectedAppUsersPanel() {
               <button
                 type="button"
                 onClick={() => setSelectedUserId(null)}
-                className="cursor-pointer rounded p-1 text-slate-400 hover:bg-slate-100 dark:hover:bg-[#10203d]"
+                className="cursor-pointer rounded p-1 text-[var(--text-muted)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)]"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -341,18 +341,18 @@ export function ConnectedAppUsersPanel() {
             ) : null}
 
             {detailQuery.isLoading || !detail ? (
-              <div className="flex items-center gap-2 py-8 text-xs text-slate-500">
-                <Loader2 className="h-4 w-4 animate-spin text-blue-500" />
+              <div className="flex items-center gap-2 py-8 text-xs text-[var(--text-secondary)]">
+                <Loader2 className="h-4 w-4 animate-spin text-[var(--accent-primary)]" />
                 <span>Loading user details...</span>
               </div>
             ) : (
               <div className="mt-5 space-y-5 text-xs">
                 {/* Account Metadata */}
                 <div>
-                  <div className="mb-1.5 font-semibold text-slate-800 dark:text-slate-200">
+                  <div className="mb-1.5 font-semibold text-[var(--text-primary)]">
                     Permitted Account Metadata
                   </div>
-                  <pre className="overflow-x-auto rounded-md border border-slate-200 bg-slate-50 p-3 text-[11px] dark:border-[#182949] dark:bg-[#060d1b]">
+                  <pre className="overflow-x-auto rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] p-3 text-[11px] text-[var(--text-primary)]">
                     {JSON.stringify(
                       {
                         email: detail.user.email,
@@ -368,12 +368,12 @@ export function ConnectedAppUsersPanel() {
 
                 {/* Admin Management Actions */}
                 {canManageAppUsers ? (
-                  <div className="rounded-md border border-slate-200 bg-slate-50/70 p-4 dark:border-[#182949] dark:bg-[#081226]">
-                    <div className="font-semibold text-slate-900 dark:text-white">
+                  <div className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] p-4">
+                    <div className="font-semibold text-[var(--text-primary)]">
                       Audited Administrative Actions
                     </div>
                     {!detail.user.managementConfigured ? (
-                      <p className="mt-1 text-slate-500 dark:text-slate-400">
+                      <p className="mt-1 text-[var(--text-secondary)]">
                         Configure a Management Webhook URL on{" "}
                         <strong>{detail.user.applicationName}</strong> before executing remote
                         suspend, reactivate, or session revocation actions.
@@ -385,14 +385,13 @@ export function ConnectedAppUsersPanel() {
                           value={actionReason}
                           onChange={(e) => setActionReason(e.target.value)}
                           placeholder="Optional audit reason (e.g. Compromised credentials)"
-                          className="w-full rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs dark:border-[#233a63] dark:bg-[#071124] dark:text-white"
+                          className="adx-input !py-1.5 text-xs"
                         />
                         <div className="flex flex-wrap gap-2">
                           {detail.user.status !== "suspended" ? (
                             <Button
-                              variant="secondary"
+                              variant="danger"
                               size="sm"
-                              className="text-rose-600 dark:text-rose-400"
                               onClick={() => suspendMutation.mutate()}
                               disabled={suspendMutation.isPending}
                             >
@@ -427,17 +426,17 @@ export function ConnectedAppUsersPanel() {
 
                 {/* User Activity History */}
                 <div>
-                  <div className="mb-1.5 font-semibold text-slate-800 dark:text-slate-200">
+                  <div className="mb-1.5 font-semibold text-[var(--text-primary)]">
                     Recent Application Activity ({detail.recentEvents.length})
                   </div>
                   {detail.recentEvents.length === 0 ? (
-                    <p className="text-slate-500">No user-attributed events recorded yet.</p>
+                    <p className="text-[var(--text-secondary)]">No user-attributed events recorded yet.</p>
                   ) : (
-                    <div className="divide-y divide-slate-100 rounded-md border border-slate-200 dark:divide-[#182949] dark:border-[#182949]">
+                    <div className="divide-y divide-[var(--border-divider)] rounded-md border border-[var(--border-subtle)]">
                       {detail.recentEvents.map((ev) => (
                         <div key={ev.id} className="flex items-center justify-between px-3 py-2">
                           <code>{ev.name}</code>
-                          <span className="text-[11px] text-slate-400">
+                          <span className="text-[11px] text-[var(--text-muted)]">
                             {new Date(ev.recordedAt).toLocaleString()}
                           </span>
                         </div>
@@ -448,13 +447,13 @@ export function ConnectedAppUsersPanel() {
 
                 {/* Audit Action Log */}
                 <div>
-                  <div className="mb-1.5 font-semibold text-slate-800 dark:text-slate-200">
+                  <div className="mb-1.5 font-semibold text-[var(--text-primary)]">
                     Management Action Audit Trail ({detail.adminActions.length})
                   </div>
                   {detail.adminActions.length === 0 ? (
-                    <p className="text-slate-500">No administrative actions executed yet.</p>
+                    <p className="text-[var(--text-secondary)]">No administrative actions executed yet.</p>
                   ) : (
-                    <div className="divide-y divide-slate-100 rounded-md border border-slate-200 dark:divide-[#182949] dark:border-[#182949]">
+                    <div className="divide-y divide-[var(--border-divider)] rounded-md border border-[var(--border-subtle)]">
                       {detail.adminActions.map((act) => (
                         <div key={act.id} className="flex items-center justify-between px-3 py-2">
                           <div>
@@ -464,7 +463,7 @@ export function ConnectedAppUsersPanel() {
                             by {act.actorName} (HTTP {act.webhookStatus})
                             {act.reason ? ` — ${act.reason}` : ""}
                           </div>
-                          <span className="text-[11px] text-slate-400">
+                          <span className="text-[11px] text-[var(--text-muted)]">
                             {new Date(act.createdAt).toLocaleString()}
                           </span>
                         </div>

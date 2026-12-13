@@ -4,9 +4,9 @@ type BadgeVariant = "neutral" | "accent" | "success" | "warning" | "danger";
 
 const variantClasses: Record<BadgeVariant, string> = {
   neutral:
-    "border-slate-200 bg-slate-100 text-slate-700 dark:border-[#233a63] dark:bg-[#10203d] dark:text-slate-300",
+    "border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] text-[var(--text-secondary)]",
   accent:
-    "border-blue-200 bg-blue-50 text-blue-700 dark:border-blue-500/30 dark:bg-blue-500/15 dark:text-blue-300",
+    "border-indigo-500/25 bg-[var(--accent-soft)] text-indigo-700 dark:border-indigo-400/30 dark:text-[#A5B4FC]",
   success:
     "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-300",
   warning:

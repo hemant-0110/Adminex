@@ -6,7 +6,7 @@ function FullscreenLoading() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-[var(--bg-canvas)] text-[var(--text-secondary)]">
       <div className="flex items-center gap-2.5 text-sm">
-        <Loader2 className="h-4 w-4 animate-spin text-blue-500" />
+        <Loader2 className="h-4 w-4 animate-spin text-[var(--accent-primary)]" />
         <span>Verifying session...</span>
       </div>
     </div>

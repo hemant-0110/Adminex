@@ -49,7 +49,10 @@ export function RegisterPage() {
       footer={
         <>
           Already have an account?{" "}
-          <Link to="/login" className="font-medium text-blue-600 hover:underline dark:text-blue-400">
+          <Link
+            to="/login"
+            className="font-medium text-[var(--accent-primary)] hover:underline dark:text-[var(--accent-highlight)]"
+          >
             Sign in
           </Link>
         </>
@@ -64,7 +67,7 @@ export function RegisterPage() {
         ) : null}
 
         <div>
-          <label className="mb-1.5 block text-xs font-medium text-slate-700 dark:text-slate-300">
+          <label className="mb-1.5 block text-xs font-medium text-[var(--text-secondary)]">
             Full name
           </label>
           <input
@@ -74,12 +77,12 @@ export function RegisterPage() {
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="Alex Rivera"
-            className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder-slate-400 focus:border-blue-500 focus:outline-none dark:border-[#233a63] dark:bg-[#071124] dark:text-white"
+            className="adx-input"
           />
         </div>
 
         <div>
-          <label className="mb-1.5 block text-xs font-medium text-slate-700 dark:text-slate-300">
+          <label className="mb-1.5 block text-xs font-medium text-[var(--text-secondary)]">
             Work email
           </label>
           <input
@@ -88,12 +91,12 @@ export function RegisterPage() {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="alex@company.com"
-            className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder-slate-400 focus:border-blue-500 focus:outline-none dark:border-[#233a63] dark:bg-[#071124] dark:text-white"
+            className="adx-input"
           />
         </div>
 
         <div>
-          <label className="mb-1.5 block text-xs font-medium text-slate-700 dark:text-slate-300">
+          <label className="mb-1.5 block text-xs font-medium text-[var(--text-secondary)]">
             Password (minimum 8 characters)
           </label>
           <input
@@ -103,13 +106,13 @@ export function RegisterPage() {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             placeholder="••••••••"
-            className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder-slate-400 focus:border-blue-500 focus:outline-none dark:border-[#233a63] dark:bg-[#071124] dark:text-white"
+            className="adx-input"
           />
         </div>
 
         <div>
-          <label className="mb-1.5 block text-xs font-medium text-slate-700 dark:text-slate-300">
-            Initial workspace name <span className="text-slate-400">(optional)</span>
+          <label className="mb-1.5 block text-xs font-medium text-[var(--text-secondary)]">
+            Initial workspace name <span className="text-[var(--text-muted)]">(optional)</span>
           </label>
           <input
             type="text"
@@ -117,7 +120,7 @@ export function RegisterPage() {
             value={workspaceName}
             onChange={(e) => setWorkspaceName(e.target.value)}
             placeholder="e.g. Acme Engineering"
-            className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder-slate-400 focus:border-blue-500 focus:outline-none dark:border-[#233a63] dark:bg-[#071124] dark:text-white"
+            className="adx-input"
           />
         </div>
 

@@ -1,15 +1,17 @@
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 
-type ButtonVariant = "primary" | "secondary" | "ghost";
+type ButtonVariant = "primary" | "secondary" | "ghost" | "danger";
 type ButtonSize = "sm" | "md";
 
 const variantClasses: Record<ButtonVariant, string> = {
   primary:
-    "bg-[#2563eb] text-white hover:bg-[#1d4ed8] border border-transparent shadow-xs dark:bg-[#3b82f6] dark:hover:bg-[#2563eb]",
+    "bg-[var(--accent-primary)] text-[var(--text-on-accent)] border border-transparent shadow-[var(--shadow-sm)] hover:bg-[var(--accent-hover)]",
   secondary:
-    "bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 dark:bg-[#0b162c] dark:text-slate-200 dark:border-[#233a63] dark:hover:bg-[#10203d]",
+    "bg-[var(--btn-secondary-bg)] text-[var(--text-primary)] border border-[var(--btn-secondary-border)] hover:bg-[var(--btn-secondary-hover)]",
   ghost:
-    "bg-transparent text-slate-600 border border-transparent hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-[#10203d] dark:hover:text-white",
+    "bg-transparent text-[var(--text-secondary)] border border-transparent hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)]",
+  danger:
+    "bg-rose-600 text-white border border-transparent hover:bg-rose-700 dark:bg-rose-500 dark:hover:bg-rose-600",
 };
 
 const sizeClasses: Record<ButtonSize, string> = {
@@ -32,7 +34,7 @@ export function Button({
 }: ButtonProps) {
   return (
     <button
-      className={`inline-flex cursor-pointer items-center justify-center gap-2 rounded-md font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 disabled:cursor-not-allowed disabled:opacity-50 ${variantClasses[variant]} ${sizeClasses[size]} ${className}`}
+      className={`inline-flex cursor-pointer items-center justify-center gap-2 rounded-md font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] disabled:cursor-not-allowed disabled:opacity-50 ${variantClasses[variant]} ${sizeClasses[size]} ${className}`}
       {...props}
     >
       {children}

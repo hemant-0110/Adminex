@@ -67,7 +67,7 @@ export function OverviewPage() {
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
           <div className="flex flex-wrap items-center gap-2.5">
-            <h1 className="text-xl font-semibold tracking-tight text-slate-900 dark:text-white">
+            <h1 className="text-xl font-semibold tracking-tight text-[var(--text-primary)]">
               {activeWorkspace?.name ?? "Workspace"} Overview
             </h1>
             {activeWorkspace ? (
@@ -76,7 +76,7 @@ export function OverviewPage() {
               </Badge>
             ) : null}
           </div>
-          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+          <p className="mt-1 text-sm text-[var(--text-secondary)]">
             Genuine operational summary for your active Adminex workspace.
           </p>
         </div>
@@ -147,21 +147,24 @@ export function OverviewPage() {
         <Card>
           <CardBody>
             <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+              <span className="text-xs font-medium text-[var(--text-secondary)]">
                 Registered Applications
               </span>
-              <AppWindow className="h-4 w-4 text-blue-500" />
+              <AppWindow className="h-4 w-4 text-[var(--accent-primary)] dark:text-[var(--accent-highlight)]" />
             </div>
             <div className="mt-3 flex items-baseline justify-between">
-              <span className="text-2xl font-semibold text-slate-900 dark:text-white">
+              <span className="text-2xl font-semibold text-[var(--text-primary)]">
                 {overviewQuery.isLoading ? "—" : (overview?.stats.connectedApplicationsCount ?? 0)}
               </span>
               <Badge variant="accent">
                 {overview?.stats.archivedApplicationsCount ?? 0} archived
               </Badge>
             </div>
-            <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
-              <Link to="/applications" className="text-blue-600 hover:underline dark:text-blue-400">
+            <p className="mt-2 text-xs text-[var(--text-secondary)]">
+              <Link
+                to="/applications"
+                className="text-[var(--accent-primary)] hover:underline dark:text-[var(--accent-highlight)]"
+              >
                 Manage applications &amp; credentials
               </Link>
             </p>
@@ -171,13 +174,13 @@ export function OverviewPage() {
         <Card>
           <CardBody>
             <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+              <span className="text-xs font-medium text-[var(--text-secondary)]">
                 SDK Connectivity
               </span>
-              <Activity className="h-4 w-4 text-blue-500" />
+              <Activity className="h-4 w-4 text-[var(--accent-primary)] dark:text-[var(--accent-highlight)]" />
             </div>
             <div className="mt-3 flex items-baseline justify-between">
-              <span className="text-2xl font-semibold text-slate-900 dark:text-white">
+              <span className="text-2xl font-semibold text-[var(--text-primary)]">
                 {overviewQuery.isLoading
                   ? "—"
                   : (overview?.stats.sdkConnectedApplicationsCount ?? 0)}
@@ -186,8 +189,11 @@ export function OverviewPage() {
                 API {health?.status === "ok" ? "Online" : "Checking"}
               </Badge>
             </div>
-            <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
-              <Link to="/monitoring" className="text-blue-600 hover:underline dark:text-blue-400">
+            <p className="mt-2 text-xs text-[var(--text-secondary)]">
+              <Link
+                to="/monitoring"
+                className="text-[var(--accent-primary)] hover:underline dark:text-[var(--accent-highlight)]"
+              >
                 View health probes &amp; API metrics
               </Link>
             </p>
@@ -197,21 +203,24 @@ export function OverviewPage() {
         <Card>
           <CardBody>
             <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+              <span className="text-xs font-medium text-[var(--text-secondary)]">
                 Workspace Members
               </span>
-              <Users className="h-4 w-4 text-blue-500" />
+              <Users className="h-4 w-4 text-[var(--accent-primary)] dark:text-[var(--accent-highlight)]" />
             </div>
             <div className="mt-3 flex items-baseline justify-between">
-              <span className="text-2xl font-semibold text-slate-900 dark:text-white">
+              <span className="text-2xl font-semibold text-[var(--text-primary)]">
                 {overviewQuery.isLoading ? "—" : (overview?.stats.memberCount ?? 0)}
               </span>
               <Badge variant="accent">
                 {overview?.stats.pendingInvitationsCount ?? 0} pending
               </Badge>
             </div>
-            <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
-              <Link to="/users" className="text-blue-600 hover:underline dark:text-blue-400">
+            <p className="mt-2 text-xs text-[var(--text-secondary)]">
+              <Link
+                to="/users"
+                className="text-[var(--accent-primary)] hover:underline dark:text-[var(--accent-highlight)]"
+              >
                 Manage members & invitations
               </Link>
             </p>
@@ -221,13 +230,13 @@ export function OverviewPage() {
         <Card>
           <CardBody>
             <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+              <span className="text-xs font-medium text-[var(--text-secondary)]">
                 Active Incidents
               </span>
-              <ShieldAlert className="h-4 w-4 text-blue-500" />
+              <ShieldAlert className="h-4 w-4 text-[var(--accent-primary)] dark:text-[var(--accent-highlight)]" />
             </div>
             <div className="mt-3 flex items-baseline justify-between">
-              <span className="text-2xl font-semibold text-slate-900 dark:text-white">
+              <span className="text-2xl font-semibold text-[var(--text-primary)]">
                 {overviewQuery.isLoading ? "—" : (overview?.stats.activeIncidentsCount ?? 0)}
               </span>
               <Badge
@@ -236,8 +245,11 @@ export function OverviewPage() {
                 {(overview?.stats.activeIncidentsCount ?? 0) > 0 ? "Action Needed" : "All Clear"}
               </Badge>
             </div>
-            <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
-              <Link to="/incidents" className="text-blue-600 hover:underline dark:text-blue-400">
+            <p className="mt-2 text-xs text-[var(--text-secondary)]">
+              <Link
+                to="/incidents"
+                className="text-[var(--accent-primary)] hover:underline dark:text-[var(--accent-highlight)]"
+              >
                 Manage incidents &amp; alerts
               </Link>
             </p>
@@ -254,25 +266,25 @@ export function OverviewPage() {
           />
           {overviewQuery.isLoading ? (
             <CardBody className="space-y-3">
-              <div className="h-10 animate-pulse rounded bg-slate-100 dark:bg-[#10203d]" />
-              <div className="h-10 animate-pulse rounded bg-slate-100 dark:bg-[#10203d]" />
+              <div className="h-10 animate-pulse rounded bg-[var(--bg-surface-elevated)]" />
+              <div className="h-10 animate-pulse rounded bg-[var(--bg-surface-elevated)]" />
             </CardBody>
           ) : overview && overview.recentActivity.length > 0 ? (
-            <div className="divide-y divide-slate-100 dark:divide-[#182949]">
+            <div className="divide-y divide-[var(--border-divider)]">
               {overview.recentActivity.map((item) => (
                 <div key={item.id} className="flex items-start justify-between gap-4 px-5 py-3.5">
                   <div className="flex min-w-0 items-start gap-3">
-                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-blue-500" />
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent-primary)] dark:text-[var(--accent-highlight)]" />
                     <div className="min-w-0">
-                      <div className="text-sm text-slate-900 dark:text-slate-100">
+                      <div className="text-sm text-[var(--text-primary)]">
                         {item.summary}
                       </div>
-                      <div className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                      <div className="mt-0.5 text-xs text-[var(--text-secondary)]">
                         Actor: {item.actorName} · <code>{item.action}</code>
                       </div>
                     </div>
                   </div>
-                  <div className="flex shrink-0 items-center gap-1 text-xs text-slate-400">
+                  <div className="flex shrink-0 items-center gap-1 text-xs text-[var(--text-muted)]">
                     <Clock className="h-3 w-3" />
                     <span>{new Date(item.createdAt).toLocaleString()}</span>
                   </div>
@@ -295,9 +307,9 @@ export function OverviewPage() {
               {(["owner", "admin", "member", "viewer"] as const).map((role) => (
                 <div
                   key={role}
-                  className="flex items-center justify-between rounded-md border border-slate-100 px-3 py-2 text-xs dark:border-[#182949]"
+                  className="flex items-center justify-between rounded-md border border-[var(--border-divider)] px-3 py-2 text-xs"
                 >
-                  <span className="font-medium capitalize text-slate-700 dark:text-slate-300">
+                  <span className="font-medium capitalize text-[var(--text-secondary)]">
                     {role}
                   </span>
                   <Badge variant="neutral">
@@ -331,19 +343,19 @@ export function OverviewPage() {
             />
             {notificationsQuery.isLoading ? (
               <CardBody className="space-y-2.5">
-                <div className="h-10 animate-pulse rounded bg-slate-100 dark:bg-[#10203d]" />
-                <div className="h-10 animate-pulse rounded bg-slate-100 dark:bg-[#10203d]" />
+                <div className="h-10 animate-pulse rounded bg-[var(--bg-surface-elevated)]" />
+                <div className="h-10 animate-pulse rounded bg-[var(--bg-surface-elevated)]" />
               </CardBody>
             ) : notificationsQuery.data && notificationsQuery.data.notifications.length > 0 ? (
-              <div className="divide-y divide-slate-100 dark:divide-[#182949]">
+              <div className="divide-y divide-[var(--border-divider)]">
                 {notificationsQuery.data.notifications.slice(0, 4).map((note) => (
                   <Link
                     key={note.id}
                     to="/incidents?tab=notifications"
-                    className="block px-5 py-3 transition-colors hover:bg-slate-50 dark:hover:bg-[#0f1d38]"
+                    className="block px-5 py-3 transition-colors hover:bg-[var(--bg-surface-hover)]"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="truncate text-xs font-semibold text-slate-900 dark:text-slate-100">
+                      <span className="truncate text-xs font-semibold text-[var(--text-primary)]">
                         {note.title}
                       </span>
                       <Badge
@@ -358,7 +370,7 @@ export function OverviewPage() {
                         {note.severity}
                       </Badge>
                     </div>
-                    <p className="mt-1 line-clamp-2 text-xs text-slate-500 dark:text-slate-400">
+                    <p className="mt-1 line-clamp-2 text-xs text-[var(--text-secondary)]">
                       {note.message}
                     </p>
                   </Link>

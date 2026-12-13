@@ -35,6 +35,16 @@ Adminex is structured as a **Modular Monolith** with strict separation between t
   - No business rules or secret tokens in `localStorage`.
   - Communicates exclusively with `/api/v1/*` via a centralized HTTP client configured with `credentials: 'include'`.
 
+### Design System & Theme Architecture (**Graphite + Electric Indigo**)
+Adminex uses a centralized Tailwind CSS v4 CSS-first design-token architecture in [index.css](file:///c:/Users/darkl/Documents/Adminex/frontend/src/styles/index.css) paired with [chartTheme.ts](file:///c:/Users/darkl/Documents/Adminex/frontend/src/styles/chartTheme.ts) and [ThemeContext.tsx](file:///c:/Users/darkl/Documents/Adminex/frontend/src/context/ThemeContext.tsx) (defaulting new users to dark mode, persisted under `"adminex.theme"`).
+
+- **Palette Tokens:**
+  - **Dark Theme (`.dark` — default):** Canvas `#090B10`, Surface `#151821`, Elevated `#1C202B`, Hover `#242938`, Border `#2A2F3B`, Text Primary `#F1F2F6`, Secondary `#A1A6B5`, Muted `#747B8C`, Primary Accent `#6366F1`, Accent Hover `#4F46E5`, Accent Soft `#27264B`, Accent Highlight `#A5B4FC`, Focus Ring `#818CF8`.
+  - **Light Theme (`:root`):** Canvas `#F7F7FA`, Surface `#FFFFFF`, Elevated `#F0F0F5`, Hover `#E9EAF2`, Border `#E2E3EB`, Text Primary `#171923`, Secondary `#565B6B`, Muted `#777D8C`, Primary Accent `#4F46E5`, Accent Hover `#4338CA`, Accent Soft `#E9E9FF`, Accent Highlight `#6366F1`, Focus Ring `#6366F1`.
+- **Token Consumption:** Components should reference semantic CSS variables (`bg-[var(--bg-surface)]`, `border-[var(--border-subtle)]`, `text-[var(--text-primary)]`, `text-[var(--text-secondary)]`, `bg-[var(--bg-surface-elevated)]`, `hover:bg-[var(--bg-surface-hover)]`, `bg-[var(--accent-primary)]`, `bg-[var(--accent-soft)]`) and use `.adx-input` for standardized inputs, selects, and textareas. Recharts visualizations must import `CHART_COLORS`, `CHART_TOOLTIP_STYLE`, and `CHART_AXIS_TICK` from `src/styles/chartTheme.ts`.
+- **Semantic Status Colors:** Never collapse operational indicators into accent indigo. Preserve semantic meanings across components: Emerald (`--status-success`) = healthy / operational / verified; Amber (`--status-warning`) = degraded / pending / warning; Rose (`--status-danger`) = critical / failed / destructive; Neutral graphite (`--bg-surface-elevated` + `--text-secondary`) = inactive / unknown / disabled; Indigo (`--accent-primary`) = active selection, links, and primary interactive controls.
+- **Adding New Components:** Always consume existing UI primitives (`Card`, `Button`, `Badge`, `StatePanel`) and CSS variables rather than hardcoding hex colors or arbitrary palette classes.
+
 ### Backend (`backend/`)
 - **Layered Structure:**
   - `config/` — Validated environment variables (`zod`), database connector, logger configuration.

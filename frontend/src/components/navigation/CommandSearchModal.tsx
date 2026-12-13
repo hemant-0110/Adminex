@@ -47,31 +47,31 @@ export function CommandSearchModal({ open, onClose }: CommandSearchModalProps) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center bg-slate-950/65 px-4 pt-20 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 flex items-start justify-center bg-[var(--bg-overlay)] px-4 pt-20 backdrop-blur-[2px]"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-label="Global workspace search"
     >
       <div
-        className="w-full max-w-xl overflow-hidden rounded-lg border border-slate-200 bg-white shadow-xl dark:border-[#233a63] dark:bg-[#0b162c]"
+        className="w-full max-w-xl overflow-hidden rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[var(--shadow-lg)]"
         onClick={(event) => event.stopPropagation()}
       >
-        <div className="flex items-center gap-2.5 border-b border-slate-200 px-4 py-3 dark:border-[#182949]">
-          <Search className="h-4 w-4 text-slate-400" />
+        <div className="flex items-center gap-2.5 border-b border-[var(--border-divider)] px-4 py-3">
+          <Search className="h-4 w-4 text-[var(--text-muted)]" />
           <input
             type="text"
             autoFocus
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Jump to workspace module or phase..."
-            className="w-full bg-transparent text-sm text-slate-900 placeholder-slate-400 focus:outline-none dark:text-slate-100"
+            className="w-full bg-transparent text-sm text-[var(--text-primary)] placeholder-[var(--input-placeholder)] focus:outline-none"
           />
           <button
             type="button"
             onClick={onClose}
             aria-label="Close search"
-            className="cursor-pointer rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-[#10203d] dark:hover:text-slate-200"
+            className="cursor-pointer rounded p-1 text-[var(--text-muted)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)]"
           >
             <X className="h-4 w-4" />
           </button>
@@ -79,7 +79,7 @@ export function CommandSearchModal({ open, onClose }: CommandSearchModalProps) {
 
         <div className="max-h-80 overflow-y-auto p-2">
           {results.length === 0 ? (
-            <div className="px-4 py-8 text-center text-xs text-slate-500 dark:text-slate-400">
+            <div className="px-4 py-8 text-center text-xs text-[var(--text-secondary)]">
               No matching Adminex modules found for &ldquo;{query}&rdquo;.
             </div>
           ) : (
@@ -94,15 +94,15 @@ export function CommandSearchModal({ open, onClose }: CommandSearchModalProps) {
                         navigate(mod.path);
                         onClose();
                       }}
-                      className="flex w-full cursor-pointer items-center justify-between gap-3 rounded-md px-3 py-2.5 text-left transition-colors hover:bg-slate-100 dark:hover:bg-[#10203d]"
+                      className="flex w-full cursor-pointer items-center justify-between gap-3 rounded-md px-3 py-2.5 text-left transition-colors hover:bg-[var(--bg-surface-hover)]"
                     >
                       <div className="flex min-w-0 items-center gap-3">
-                        <Icon className="h-4 w-4 shrink-0 text-blue-500" />
+                        <Icon className="h-4 w-4 shrink-0 text-[var(--accent-primary)] dark:text-[var(--accent-highlight)]" />
                         <div className="min-w-0">
-                          <div className="text-sm font-medium text-slate-900 dark:text-slate-100">
+                          <div className="text-sm font-medium text-[var(--text-primary)]">
                             {mod.label}
                           </div>
-                          <div className="truncate text-xs text-slate-500 dark:text-slate-400">
+                          <div className="truncate text-xs text-[var(--text-secondary)]">
                             {mod.description}
                           </div>
                         </div>
@@ -111,7 +111,7 @@ export function CommandSearchModal({ open, onClose }: CommandSearchModalProps) {
                         <Badge variant={mod.implemented ? "accent" : "neutral"}>
                           {mod.implemented ? "Active" : `Phase ${mod.phase}`}
                         </Badge>
-                        <ArrowRight className="h-3.5 w-3.5 text-slate-400" />
+                        <ArrowRight className="h-3.5 w-3.5 text-[var(--text-muted)]" />
                       </div>
                     </button>
                   </li>
@@ -121,9 +121,9 @@ export function CommandSearchModal({ open, onClose }: CommandSearchModalProps) {
           )}
         </div>
 
-        <div className="flex items-center justify-between border-t border-slate-100 bg-slate-50 px-4 py-2 text-[11px] text-slate-500 dark:border-[#182949] dark:bg-[#081020] dark:text-slate-400">
+        <div className="flex items-center justify-between border-t border-[var(--border-divider)] bg-[var(--bg-surface-elevated)] px-4 py-2 text-[11px] text-[var(--text-secondary)]">
           <span>Workspace entity search (apps, users, incidents) activates in Phase 1–2</span>
-          <kbd className="rounded border border-slate-300 px-1.5 py-0.5 text-[10px] dark:border-[#233a63]">
+          <kbd className="rounded border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-1.5 py-0.5 text-[10px] text-[var(--text-muted)]">
             ESC
           </kbd>
         </div>

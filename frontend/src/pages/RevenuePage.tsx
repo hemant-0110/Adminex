@@ -25,6 +25,7 @@ import { Badge } from "../components/ui/Badge";
 import { Button } from "../components/ui/Button";
 import { Card, CardBody, CardHeader } from "../components/ui/Card";
 import { StatePanel } from "../components/ui/StatePanel";
+import { CHART_AXIS_TICK, CHART_COLORS, CHART_TOOLTIP_STYLE } from "../styles/chartTheme";
 import { useAuth } from "../context/AuthContext";
 import { ApiClientError } from "../services/apiClient";
 import {
@@ -129,12 +130,12 @@ export function RevenuePage() {
       <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
         <div>
           <div className="flex items-center gap-2.5">
-            <h1 className="text-xl font-semibold tracking-tight text-slate-900 dark:text-white">
+            <h1 className="text-xl font-semibold tracking-tight text-[var(--text-primary)]">
               Revenue &amp; Subscription Analytics
             </h1>
             <Badge variant="accent">Phase 7 · Verified Webhooks</Badge>
           </div>
-          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+          <p className="mt-1 text-sm text-[var(--text-secondary)]">
             Track MRR, ARR, subscription lifecycle, payment failures, and provider-confirmed vs
             app-reported revenue.
           </p>
@@ -145,7 +146,7 @@ export function RevenuePage() {
             aria-label="Filter by application"
             value={selectedAppId}
             onChange={(e) => setSelectedAppId(e.target.value)}
-            className="rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-700 dark:border-[#233a63] dark:bg-[#0b162c] dark:text-slate-200"
+            className="adx-input !w-auto !px-2.5 !py-1.5 text-xs"
           >
             <option value="">All Applications</option>
             {(data?.applications ?? []).map((a) => (
@@ -155,16 +156,16 @@ export function RevenuePage() {
             ))}
           </select>
 
-          <div className="flex items-center rounded-md border border-slate-200 bg-white p-0.5 dark:border-[#233a63] dark:bg-[#0b162c]">
+          <div className="flex items-center rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-0.5">
             {(["7d", "30d", "90d"] as const).map((r) => (
               <button
                 key={r}
                 type="button"
                 onClick={() => setRange(r)}
-                className={`cursor-pointer rounded px-2.5 py-1 text-xs font-medium ${
+                className={`cursor-pointer rounded px-2.5 py-1 text-xs font-medium transition-colors ${
                   range === r
-                    ? "bg-[#2563eb] text-white"
-                    : "text-slate-600 dark:text-slate-400"
+                    ? "bg-[var(--accent-primary)] text-white"
+                    : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                 }`}
               >
                 {r}
@@ -187,7 +188,7 @@ export function RevenuePage() {
       </div>
 
       {feedback ? (
-        <div className="rounded-md border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs text-slate-700 dark:border-[#233a63] dark:bg-[#0b162c] dark:text-slate-200">
+        <div className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] px-3.5 py-2 text-xs text-[var(--text-primary)]">
           {feedback}
         </div>
       ) : null}
@@ -197,15 +198,15 @@ export function RevenuePage() {
         <Card>
           <CardBody>
             <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+              <span className="text-xs font-medium text-[var(--text-secondary)]">
                 Gross Revenue ({range})
               </span>
-              <DollarSign className="h-4 w-4 text-blue-500" />
+              <DollarSign className="h-4 w-4 text-[var(--accent-primary)] dark:text-[var(--accent-highlight)]" />
             </div>
-            <div className="mt-2.5 text-2xl font-semibold text-slate-900 dark:text-white">
+            <div className="mt-2.5 text-2xl font-semibold text-[var(--text-primary)]">
               ${(data?.summary.totalRevenueUsd ?? 0).toFixed(2)}
             </div>
-            <p className="mt-1.5 text-[11px] text-slate-500 dark:text-slate-400">
+            <p className="mt-1.5 text-[11px] text-[var(--text-secondary)]">
               Confirmed: ${(data?.summary.providerConfirmedUsd ?? 0).toFixed(2)} · App: $
               {(data?.summary.appReportedUsd ?? 0).toFixed(2)} · Est: $
               {(data?.summary.estimatedUsd ?? 0).toFixed(2)}
@@ -216,18 +217,18 @@ export function RevenuePage() {
         <Card>
           <CardBody>
             <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+              <span className="text-xs font-medium text-[var(--text-secondary)]">
                 MRR &amp; ARR
               </span>
-              <TrendingUp className="h-4 w-4 text-blue-500" />
+              <TrendingUp className="h-4 w-4 text-[var(--accent-primary)] dark:text-[var(--accent-highlight)]" />
             </div>
             <div className="mt-2.5 flex items-baseline justify-between">
-              <span className="text-2xl font-semibold text-slate-900 dark:text-white">
+              <span className="text-2xl font-semibold text-[var(--text-primary)]">
                 ${(data?.summary.mrrUsd ?? 0).toFixed(2)}
               </span>
               <Badge variant="accent">ARR: ${(data?.summary.arrUsd ?? 0).toFixed(0)}</Badge>
             </div>
-            <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
+            <p className="mt-1.5 text-xs text-[var(--text-secondary)]">
               {data?.summary.estimatedLtvUsd !== null &&
               data?.summary.estimatedLtvUsd !== undefined
                 ? `Est. LTV: $${data.summary.estimatedLtvUsd.toFixed(2)}`
@@ -239,20 +240,20 @@ export function RevenuePage() {
         <Card>
           <CardBody>
             <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+              <span className="text-xs font-medium text-[var(--text-secondary)]">
                 Subscriptions
               </span>
-              <CreditCard className="h-4 w-4 text-blue-500" />
+              <CreditCard className="h-4 w-4 text-[var(--accent-primary)] dark:text-[var(--accent-highlight)]" />
             </div>
             <div className="mt-2.5 flex items-baseline justify-between">
-              <span className="text-2xl font-semibold text-slate-900 dark:text-white">
+              <span className="text-2xl font-semibold text-[var(--text-primary)]">
                 {data?.summary.activeSubscriptions ?? 0} active
               </span>
               <Badge variant="neutral">
                 {data?.summary.cancelledSubscriptions ?? 0} cancelled
               </Badge>
             </div>
-            <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
+            <p className="mt-1.5 text-xs text-[var(--text-secondary)]">
               Past due: {data?.summary.pastDueSubscriptions ?? 0}
             </p>
           </CardBody>
@@ -261,13 +262,13 @@ export function RevenuePage() {
         <Card>
           <CardBody>
             <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+              <span className="text-xs font-medium text-[var(--text-secondary)]">
                 Payment Failures ({range})
               </span>
-              <AlertTriangle className="h-4 w-4 text-blue-500" />
+              <AlertTriangle className="h-4 w-4 text-[var(--accent-primary)] dark:text-[var(--accent-highlight)]" />
             </div>
             <div className="mt-2.5 flex items-baseline justify-between">
-              <span className="text-2xl font-semibold text-slate-900 dark:text-white">
+              <span className="text-2xl font-semibold text-[var(--text-primary)]">
                 {data?.summary.paymentFailuresCount ?? 0}
               </span>
               <Badge
@@ -276,7 +277,7 @@ export function RevenuePage() {
                 {(data?.summary.paymentFailuresCount ?? 0) > 0 ? "Attention" : "Healthy"}
               </Badge>
             </div>
-            <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
+            <p className="mt-1.5 text-xs text-[var(--text-secondary)]">
               Refunds: ${(data?.summary.refundsUsd ?? 0).toFixed(2)}
             </p>
           </CardBody>
@@ -301,27 +302,27 @@ export function RevenuePage() {
               <div className="h-64 w-full">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={data.dailyTrend}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" opacity={0.35} />
-                    <XAxis dataKey="date" tick={{ fontSize: 11, fill: "#94a3b8" }} />
-                    <YAxis tick={{ fontSize: 11, fill: "#94a3b8" }} unit="$" />
-                    <Tooltip />
+                    <CartesianGrid strokeDasharray="3 3" stroke={CHART_COLORS.grid} />
+                    <XAxis dataKey="date" tick={CHART_AXIS_TICK} />
+                    <YAxis tick={CHART_AXIS_TICK} unit="$" />
+                    <Tooltip contentStyle={CHART_TOOLTIP_STYLE} />
                     <Bar
                       dataKey="confirmedUsd"
                       stackId="rev"
                       name="Provider Confirmed"
-                      fill="#10b981"
+                      fill={CHART_COLORS.success}
                     />
                     <Bar
                       dataKey="appReportedUsd"
                       stackId="rev"
                       name="App Reported"
-                      fill="#3b82f6"
+                      fill={CHART_COLORS.primary}
                     />
                     <Bar
                       dataKey="estimatedUsd"
                       stackId="rev"
                       name="Estimated"
-                      fill="#f59e0b"
+                      fill={CHART_COLORS.warning}
                     />
                   </BarChart>
                 </ResponsiveContainer>
@@ -357,17 +358,17 @@ export function RevenuePage() {
                   return (
                     <div
                       key={intg.id}
-                      className="rounded-md border border-slate-200 p-3 text-xs dark:border-[#182949]"
+                      className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] p-3 text-xs"
                     >
                       <div className="flex items-center justify-between gap-2">
                         <div className="flex items-center gap-2">
                           <Badge variant="accent" className="uppercase">
                             {intg.provider}
                           </Badge>
-                          <span className="font-semibold text-slate-900 dark:text-white">
+                          <span className="font-semibold text-[var(--text-primary)]">
                             {intg.label}
                           </span>
-                          <span className="text-[11px] text-slate-500">
+                          <span className="text-[11px] text-[var(--text-secondary)]">
                             ({intg.applicationName})
                           </span>
                         </div>
@@ -375,21 +376,21 @@ export function RevenuePage() {
                           <button
                             type="button"
                             onClick={() => deleteIntgMutation.mutate(intg.id)}
-                            className="cursor-pointer rounded p-1 text-rose-600 hover:bg-rose-50 dark:text-rose-400"
+                            className="cursor-pointer rounded p-1 text-rose-600 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-500/10"
                             title="Delete integration"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                           </button>
                         ) : null}
                       </div>
-                      <div className="mt-2 flex items-center justify-between gap-2 rounded bg-slate-50 px-2.5 py-1.5 dark:bg-[#060d1b]">
-                        <code className="truncate text-[11px] text-slate-600 dark:text-slate-300">
+                      <div className="mt-2 flex items-center justify-between gap-2 rounded border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1.5">
+                        <code className="truncate text-[11px] text-[var(--text-secondary)]">
                           {fullUrl}
                         </code>
                         <button
                           type="button"
                           onClick={() => void handleCopy(fullUrl, intg.id)}
-                          className="cursor-pointer rounded p-1 text-slate-400 hover:text-blue-500"
+                          className="cursor-pointer rounded p-1 text-[var(--text-muted)] hover:text-[var(--accent-primary)] dark:hover:text-[var(--accent-highlight)]"
                         >
                           {copiedId === intg.id ? (
                             <Check className="h-3.5 w-3.5 text-emerald-500" />
@@ -412,13 +413,13 @@ export function RevenuePage() {
         <Card>
           <CardHeader title="Subscriptions" description="Normalized subscription lifecycle states" />
           {(data?.subscriptions ?? []).length === 0 ? (
-            <div className="px-5 py-8 text-center text-xs text-slate-500">
+            <div className="px-5 py-8 text-center text-xs text-[var(--text-secondary)]">
               No subscriptions recorded yet.
             </div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="border-b border-slate-100 text-[11px] text-slate-500 uppercase dark:border-[#182949]">
+                <thead className="border-b border-[var(--border-subtle)] bg-[var(--table-header-bg)] text-[11px] text-[var(--text-muted)] uppercase">
                   <tr>
                     <th className="px-4 py-2.5">Plan / App</th>
                     <th className="px-4 py-2.5">Status</th>
@@ -426,14 +427,14 @@ export function RevenuePage() {
                     <th className="px-4 py-2.5">Verification</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-[#182949]">
+                <tbody className="divide-y divide-[var(--border-divider)]">
                   {data!.subscriptions.map((sub) => (
-                    <tr key={sub.id}>
+                    <tr key={sub.id} className="hover:bg-[var(--table-row-hover)]">
                       <td className="px-4 py-2.5">
-                        <div className="font-medium text-slate-900 dark:text-white">
+                        <div className="font-medium text-[var(--text-primary)]">
                           {sub.planName}
                         </div>
-                        <div className="text-[11px] text-slate-500">
+                        <div className="text-[11px] text-[var(--text-secondary)]">
                           {sub.applicationName} · {sub.billingInterval}
                         </div>
                       </td>
@@ -463,29 +464,29 @@ export function RevenuePage() {
         <Card>
           <CardHeader title="Recent Revenue Ledger" description="Deduplicated transaction events" />
           {(data?.recentEvents ?? []).length === 0 ? (
-            <div className="px-5 py-8 text-center text-xs text-slate-500">
+            <div className="px-5 py-8 text-center text-xs text-[var(--text-secondary)]">
               No payment or billing events received yet.
             </div>
           ) : (
-            <div className="divide-y divide-slate-100 text-xs dark:divide-[#182949]">
+            <div className="divide-y divide-[var(--border-divider)] text-xs">
               {data!.recentEvents.map((ev) => (
                 <div key={ev.id} className="flex items-center justify-between gap-3 px-5 py-3">
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
-                      <span className="font-semibold text-slate-900 dark:text-white">
+                      <span className="font-semibold text-[var(--text-primary)]">
                         {ev.eventType.replace("_", " ")}
                       </span>
                       {verificationBadge(ev.verificationLevel)}
                     </div>
-                    <div className="mt-0.5 truncate text-[11px] text-slate-500">
+                    <div className="mt-0.5 truncate text-[11px] text-[var(--text-secondary)]">
                       {ev.applicationName} · {ev.provider} · <code>{ev.externalEventId}</code>
                     </div>
                   </div>
                   <div className="shrink-0 text-right">
-                    <div className="font-semibold text-slate-900 dark:text-white">
+                    <div className="font-semibold text-[var(--text-primary)]">
                       ${ev.amountUsd.toFixed(2)} {ev.currency}
                     </div>
-                    <div className="text-[10px] text-slate-400">
+                    <div className="text-[10px] text-[var(--text-muted)]">
                       {new Date(ev.recordedAt).toLocaleDateString()}
                     </div>
                   </div>
@@ -499,23 +500,23 @@ export function RevenuePage() {
       {/* Connect Payment Webhook Modal */}
       {modalOpen ? (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/65 px-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--bg-overlay)] px-4 backdrop-blur-[2px]"
           onClick={() => setModalOpen(false)}
           role="dialog"
           aria-modal="true"
         >
           <div
-            className="w-full max-w-md rounded-lg border border-slate-200 bg-white p-6 shadow-xl dark:border-[#233a63] dark:bg-[#0b162c]"
+            className="w-full max-w-md rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-[var(--shadow-lg)]"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between">
-              <h2 className="text-base font-semibold text-slate-900 dark:text-white">
+              <h2 className="text-base font-semibold text-[var(--text-primary)]">
                 Connect Payment Webhook
               </h2>
               <button
                 type="button"
                 onClick={() => setModalOpen(false)}
-                className="cursor-pointer rounded p-1 text-slate-400 hover:bg-slate-100 dark:hover:bg-[#10203d]"
+                className="cursor-pointer rounded p-1 text-[var(--text-muted)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)]"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -523,14 +524,14 @@ export function RevenuePage() {
 
             <form onSubmit={handleCreateIntegration} className="mt-4 space-y-4">
               <div>
-                <label className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
+                <label className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">
                   Application
                 </label>
                 <select
                   required
                   value={appId}
                   onChange={(e) => setAppId(e.target.value)}
-                  className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm dark:border-[#233a63] dark:bg-[#071124] dark:text-white"
+                  className="adx-input"
                 >
                   <option value="">Select application</option>
                   {(data?.applications ?? []).map((a) => (
@@ -543,20 +544,20 @@ export function RevenuePage() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
+                  <label className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">
                     Provider
                   </label>
                   <select
                     value={provider}
                     onChange={(e) => setProvider(e.target.value as PaymentProviderName)}
-                    className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm dark:border-[#233a63] dark:bg-[#071124] dark:text-white"
+                    className="adx-input"
                   >
                     <option value="stripe">Stripe</option>
                     <option value="razorpay">Razorpay</option>
                   </select>
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
+                  <label className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">
                     Label
                   </label>
                   <input
@@ -566,13 +567,13 @@ export function RevenuePage() {
                     value={label}
                     onChange={(e) => setLabel(e.target.value)}
                     placeholder="Production Billing"
-                    className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm dark:border-[#233a63] dark:bg-[#071124] dark:text-white"
+                    className="adx-input"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
+                <label className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">
                   Webhook Signing Secret (whsec_... / Razorpay secret)
                 </label>
                 <input
@@ -582,7 +583,7 @@ export function RevenuePage() {
                   value={webhookSecret}
                   onChange={(e) => setWebhookSecret(e.target.value)}
                   placeholder="Enter provider webhook secret"
-                  className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm dark:border-[#233a63] dark:bg-[#071124] dark:text-white"
+                  className="adx-input"
                 />
               </div>
 

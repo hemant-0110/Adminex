@@ -209,7 +209,7 @@ async function executeSingleAction(
           .lean();
         const users = await User.find({
           _id: { $in: members.map((m) => m.userId) },
-          status: "active",
+          status: { $ne: "suspended" },
         })
           .select("email")
           .lean();

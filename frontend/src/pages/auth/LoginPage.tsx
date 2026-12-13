@@ -42,7 +42,10 @@ export function LoginPage() {
       footer={
         <>
           Don&apos;t have an account?{" "}
-          <Link to="/register" className="font-medium text-blue-600 hover:underline dark:text-blue-400">
+          <Link
+            to="/register"
+            className="font-medium text-[var(--accent-primary)] hover:underline dark:text-[var(--accent-highlight)]"
+          >
             Create an Adminex account
           </Link>
         </>
@@ -57,7 +60,7 @@ export function LoginPage() {
         ) : null}
 
         <div>
-          <label className="mb-1.5 block text-xs font-medium text-slate-700 dark:text-slate-300">
+          <label className="mb-1.5 block text-xs font-medium text-[var(--text-secondary)]">
             Email address
           </label>
           <input
@@ -67,18 +70,18 @@ export function LoginPage() {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="you@company.com"
-            className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder-slate-400 focus:border-blue-500 focus:outline-none dark:border-[#233a63] dark:bg-[#071124] dark:text-white"
+            className="adx-input"
           />
         </div>
 
         <div>
           <div className="mb-1.5 flex items-center justify-between">
-            <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
+            <label className="text-xs font-medium text-[var(--text-secondary)]">
               Password
             </label>
             <Link
               to="/forgot-password"
-              className="text-xs font-medium text-blue-600 hover:underline dark:text-blue-400"
+              className="text-xs font-medium text-[var(--accent-primary)] hover:underline dark:text-[var(--accent-highlight)]"
             >
               Forgot password?
             </Link>
@@ -90,7 +93,7 @@ export function LoginPage() {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             placeholder="••••••••"
-            className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder-slate-400 focus:border-blue-500 focus:outline-none dark:border-[#233a63] dark:bg-[#071124] dark:text-white"
+            className="adx-input"
           />
         </div>
 

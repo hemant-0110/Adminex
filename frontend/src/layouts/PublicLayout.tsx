@@ -19,8 +19,8 @@ export function PublicLayout() {
   const { theme, toggleTheme } = useTheme();
 
   return (
-    <div className="flex min-h-screen flex-col bg-slate-50 text-slate-900 dark:bg-[#050d1c] dark:text-slate-100">
-      <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/90 backdrop-blur-md dark:border-[#162745] dark:bg-[#071124]/90">
+    <div className="flex min-h-screen flex-col bg-[var(--bg-canvas)] text-[var(--text-primary)]">
+      <header className="sticky top-0 z-40 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/90 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
           <Link to={isAuthenticated ? "/welcome" : "/"} className="flex items-center gap-2.5">
             <BrandMark />
@@ -34,8 +34,8 @@ export function PublicLayout() {
                 className={({ isActive }) =>
                   `text-xs font-medium transition-colors ${
                     isActive
-                      ? "text-blue-600 dark:text-blue-400"
-                      : "text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white"
+                      ? "text-[var(--accent-primary)] dark:text-[var(--accent-highlight)]"
+                      : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                   }`
                 }
               >
@@ -49,7 +49,7 @@ export function PublicLayout() {
               type="button"
               onClick={toggleTheme}
               aria-label="Toggle color theme"
-              className="cursor-pointer rounded-md p-2 text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-[#10203d]"
+              className="cursor-pointer rounded-md p-2 text-[var(--text-secondary)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)]"
             >
               {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
             </button>
@@ -82,26 +82,26 @@ export function PublicLayout() {
         <Outlet />
       </main>
 
-      <footer className="border-t border-slate-200 bg-white py-10 text-xs text-slate-500 dark:border-[#162745] dark:bg-[#071124] dark:text-slate-400">
+      <footer className="border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] py-10 text-xs text-[var(--text-secondary)]">
         <div className="mx-auto flex max-w-7xl flex-col justify-between gap-6 px-4 sm:flex-row sm:items-center sm:px-6 lg:px-8">
           <div>
-            <div className="font-semibold text-slate-900 dark:text-white">Adminex</div>
+            <div className="font-semibold text-[var(--text-primary)]">Adminex</div>
             <p className="mt-1">Your entire digital ecosystem. One control center.</p>
           </div>
           <div className="flex flex-wrap gap-5">
-            <Link to="/features" className="hover:underline">
+            <Link to="/features" className="hover:text-[var(--text-primary)] hover:underline">
               Features
             </Link>
-            <Link to="/integrations-catalog" className="hover:underline">
+            <Link to="/integrations-catalog" className="hover:text-[var(--text-primary)] hover:underline">
               Integrations
             </Link>
-            <Link to="/pricing" className="hover:underline">
+            <Link to="/pricing" className="hover:text-[var(--text-primary)] hover:underline">
               Pricing
             </Link>
-            <Link to="/docs" className="hover:underline">
+            <Link to="/docs" className="hover:text-[var(--text-primary)] hover:underline">
               Documentation
             </Link>
-            <Link to="/contact" className="hover:underline">
+            <Link to="/contact" className="hover:text-[var(--text-primary)] hover:underline">
               Contact
             </Link>
           </div>

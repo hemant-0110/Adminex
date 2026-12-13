@@ -224,10 +224,10 @@ export function IntegrationsPage() {
       {/* Header */}
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight text-slate-900 dark:text-white">
+          <h1 className="text-xl font-semibold tracking-tight text-[var(--text-primary)]">
             Integrations &amp; Automation
           </h1>
-          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+          <p className="mt-1 text-sm text-[var(--text-secondary)]">
             Verify and connect external developer/cloud platforms with AES-256-GCM secret storage,
             and automate incident, alert, and audit workflows without custom code execution.
           </p>
@@ -237,6 +237,7 @@ export function IntegrationsPage() {
           <Button
             variant="primary"
             size="sm"
+            className="shrink-0 whitespace-nowrap"
             onClick={() => {
               setTab("automations");
               setRuleModalOpen(true);
@@ -252,12 +253,12 @@ export function IntegrationsPage() {
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Card>
           <CardBody>
-            <div className="flex items-center justify-between text-xs font-medium text-slate-500 dark:text-slate-400">
+            <div className="flex items-center justify-between text-xs font-medium text-[var(--text-secondary)]">
               <span>Connected Integrations</span>
-              <Plug className="h-4 w-4 text-blue-500" />
+              <Plug className="h-4 w-4 text-[var(--accent-primary)] dark:text-[var(--accent-highlight)]" />
             </div>
             <div className="mt-2 flex items-baseline justify-between">
-              <span className="text-2xl font-semibold text-slate-900 dark:text-white">
+              <span className="text-2xl font-semibold text-[var(--text-primary)]">
                 {connectedCount}
               </span>
               <Badge variant={connectedCount > 0 ? "success" : "neutral"}>
@@ -269,12 +270,12 @@ export function IntegrationsPage() {
 
         <Card>
           <CardBody>
-            <div className="flex items-center justify-between text-xs font-medium text-slate-500 dark:text-slate-400">
+            <div className="flex items-center justify-between text-xs font-medium text-[var(--text-secondary)]">
               <span>Active Automation Rules</span>
-              <Workflow className="h-4 w-4 text-blue-500" />
+              <Workflow className="h-4 w-4 text-[var(--accent-primary)] dark:text-[var(--accent-highlight)]" />
             </div>
             <div className="mt-2 flex items-baseline justify-between">
-              <span className="text-2xl font-semibold text-slate-900 dark:text-white">
+              <span className="text-2xl font-semibold text-[var(--text-primary)]">
                 {rules.filter((r) => r.enabled).length}
               </span>
               <Badge variant="neutral">{rules.length} total rules</Badge>
@@ -284,12 +285,12 @@ export function IntegrationsPage() {
 
         <Card>
           <CardBody>
-            <div className="flex items-center justify-between text-xs font-medium text-slate-500 dark:text-slate-400">
+            <div className="flex items-center justify-between text-xs font-medium text-[var(--text-secondary)]">
               <span>Recent Executions</span>
-              <Activity className="h-4 w-4 text-blue-500" />
+              <Activity className="h-4 w-4 text-[var(--accent-primary)] dark:text-[var(--accent-highlight)]" />
             </div>
             <div className="mt-2 flex items-baseline justify-between">
-              <span className="text-2xl font-semibold text-slate-900 dark:text-white">
+              <span className="text-2xl font-semibold text-[var(--text-primary)]">
                 {executions.length}
               </span>
               <Badge variant="success">
@@ -301,12 +302,12 @@ export function IntegrationsPage() {
 
         <Card>
           <CardBody>
-            <div className="flex items-center justify-between text-xs font-medium text-slate-500 dark:text-slate-400">
+            <div className="flex items-center justify-between text-xs font-medium text-[var(--text-secondary)]">
               <span>Execution Errors</span>
               <CheckCircle2 className="h-4 w-4 text-emerald-500" />
             </div>
             <div className="mt-2 flex items-baseline justify-between">
-              <span className="text-2xl font-semibold text-slate-900 dark:text-white">
+              <span className="text-2xl font-semibold text-[var(--text-primary)]">
                 {executions.filter((e) => e.status !== "succeeded").length}
               </span>
               <Badge
@@ -322,14 +323,14 @@ export function IntegrationsPage() {
       </div>
 
       {/* Tabs */}
-      <div className="flex items-center gap-2 border-b border-slate-200 dark:border-[#182949]">
+      <div className="flex items-center gap-2 border-b border-[var(--border-subtle)]">
         <button
           type="button"
           onClick={() => setTab("integrations")}
           className={`cursor-pointer border-b-2 px-3 py-2 text-xs font-semibold transition-colors ${
             tab === "integrations"
-              ? "border-blue-600 text-blue-600 dark:border-blue-400 dark:text-blue-400"
-              : "border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200"
+              ? "border-[var(--accent-primary)] text-[var(--accent-primary)] dark:text-[var(--accent-highlight)]"
+              : "border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
           }`}
         >
           Integration Registry ({connectedList.length})
@@ -339,8 +340,8 @@ export function IntegrationsPage() {
           onClick={() => setTab("automations")}
           className={`cursor-pointer border-b-2 px-3 py-2 text-xs font-semibold transition-colors ${
             tab === "automations"
-              ? "border-blue-600 text-blue-600 dark:border-blue-400 dark:text-blue-400"
-              : "border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200"
+              ? "border-[var(--accent-primary)] text-[var(--accent-primary)] dark:text-[var(--accent-highlight)]"
+              : "border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
           }`}
         >
           Automation Workflows &amp; History ({rules.length})
@@ -356,7 +357,7 @@ export function IntegrationsPage() {
                 title="Verified Connections"
                 description="Integrations are advertised as connected only after live verification succeeds"
               />
-              <div className="divide-y divide-slate-100 dark:divide-[#182949]">
+              <div className="divide-y divide-[var(--border-divider)]">
                 {connectedList.map((conn) => (
                   <div
                     key={conn.id}
@@ -364,7 +365,7 @@ export function IntegrationsPage() {
                   >
                     <div className="space-y-1 text-xs">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-sm font-semibold text-slate-900 dark:text-white">
+                        <span className="text-sm font-semibold text-[var(--text-primary)]">
                           {conn.name}
                         </span>
                         <Badge variant="neutral" className="uppercase">
@@ -374,14 +375,14 @@ export function IntegrationsPage() {
                           {conn.status}
                         </Badge>
                       </div>
-                      <div className="text-slate-600 dark:text-slate-300">
+                      <div className="text-[var(--text-secondary)]">
                         Secret: <code>{conn.credentialHint}</code> · {conn.verificationSummary}
                       </div>
                       {conn.lastError ? (
                         <div className="text-rose-500">Error: {conn.lastError}</div>
                       ) : null}
                       {conn.lastVerifiedAt ? (
-                        <div className="text-[11px] text-slate-400">
+                        <div className="text-[11px] text-[var(--text-muted)]">
                           Last verified {new Date(conn.lastVerifiedAt).toLocaleString()}
                         </div>
                       ) : null}
@@ -431,11 +432,11 @@ export function IntegrationsPage() {
                   return (
                     <div
                       key={item.provider}
-                      className="flex flex-col justify-between rounded-lg border border-slate-200 p-4 dark:border-[#182949] dark:bg-[#071124]/60"
+                      className="flex flex-col justify-between rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] p-4"
                     >
                       <div>
                         <div className="flex items-center justify-between gap-2">
-                          <span className="text-sm font-semibold text-slate-900 dark:text-white">
+                          <span className="text-sm font-semibold text-[var(--text-primary)]">
                             {item.name}
                           </span>
                           <div className="flex items-center gap-1.5">
@@ -447,7 +448,7 @@ export function IntegrationsPage() {
                             ) : null}
                           </div>
                         </div>
-                        <p className="mt-2 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+                        <p className="mt-2 text-xs leading-relaxed text-[var(--text-secondary)]">
                           {item.description}
                         </p>
                       </div>
@@ -501,12 +502,12 @@ export function IntegrationsPage() {
                 }
               />
             ) : (
-              <div className="divide-y divide-slate-100 dark:divide-[#182949]">
+              <div className="divide-y divide-[var(--border-divider)]">
                 {rules.map((rule) => (
                   <div key={rule.id} className="space-y-2 px-5 py-4 text-xs">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex items-center gap-2">
-                        <span className="text-sm font-semibold text-slate-900 dark:text-white">
+                        <span className="text-sm font-semibold text-[var(--text-primary)]">
                           {rule.name}
                         </span>
                         <Badge variant={rule.enabled ? "success" : "neutral"}>
@@ -565,7 +566,7 @@ export function IntegrationsPage() {
                     </div>
 
                     {rule.description ? (
-                      <p className="text-slate-500 dark:text-slate-400">{rule.description}</p>
+                      <p className="text-[var(--text-secondary)]">{rule.description}</p>
                     ) : null}
 
                     <div className="flex flex-wrap items-center gap-2 text-[11px]">
@@ -582,7 +583,7 @@ export function IntegrationsPage() {
                       ))}
                     </div>
 
-                    <div className="text-[11px] text-slate-400">
+                    <div className="text-[11px] text-[var(--text-muted)]">
                       Executions: {rule.executionCount}
                       {rule.lastExecutedAt
                         ? ` · Last run ${new Date(rule.lastExecutedAt).toLocaleString()}`
@@ -607,11 +608,11 @@ export function IntegrationsPage() {
                 description="Trigger an event or click Run Test on any rule to inspect execution logs."
               />
             ) : (
-              <div className="divide-y divide-slate-100 dark:divide-[#182949]">
+              <div className="divide-y divide-[var(--border-divider)]">
                 {executions.map((ex) => (
                   <div key={ex.id} className="space-y-2 px-5 py-3.5 text-xs">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-semibold text-slate-900 dark:text-white">
+                      <span className="font-semibold text-[var(--text-primary)]">
                         {ex.ruleName}
                       </span>
                       <div className="flex items-center gap-1.5">
@@ -626,7 +627,7 @@ export function IntegrationsPage() {
                         >
                           {ex.status}
                         </Badge>
-                        <span className="text-[11px] text-slate-400">{ex.durationMs}ms</span>
+                        <span className="text-[11px] text-[var(--text-muted)]">{ex.durationMs}ms</span>
                       </div>
                     </div>
 
@@ -634,21 +635,21 @@ export function IntegrationsPage() {
                       {ex.actionResults.map((res, idx) => (
                         <div
                           key={idx}
-                          className="rounded border border-slate-100 bg-slate-50 px-2.5 py-1.5 text-[11px] dark:border-[#182949] dark:bg-[#071124]"
+                          className="rounded border border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] px-2.5 py-1.5 text-[11px]"
                         >
                           <div className="flex items-center justify-between">
-                            <span className="font-medium text-slate-700 dark:text-slate-200">
+                            <span className="font-medium text-[var(--text-primary)]">
                               {ACTION_LABELS[res.actionType] ?? res.actionType}
                             </span>
                             <span
                               className={
-                                res.status === "succeeded" ? "text-emerald-600" : "text-rose-500"
+                                res.status === "succeeded" ? "text-emerald-600 dark:text-emerald-400" : "text-rose-500"
                               }
                             >
                               {res.status}
                             </span>
                           </div>
-                          <div className="text-slate-500 dark:text-slate-400">{res.detail}</div>
+                          <div className="text-[var(--text-secondary)]">{res.detail}</div>
                           {res.error ? (
                             <div className="text-rose-500">Error: {res.error}</div>
                           ) : null}
@@ -656,7 +657,7 @@ export function IntegrationsPage() {
                       ))}
                     </div>
 
-                    <div className="text-[10px] text-slate-400">
+                    <div className="text-[10px] text-[var(--text-muted)]">
                       {new Date(ex.executedAt).toLocaleString()} · Trigger: {ex.triggerType}
                     </div>
                   </div>
@@ -669,16 +670,25 @@ export function IntegrationsPage() {
 
       {/* Connect Integration Modal */}
       {selectedProvider ? (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-lg rounded-lg border border-slate-200 bg-white p-5 shadow-xl dark:border-[#233a63] dark:bg-[#0b162c]">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3 dark:border-[#182949]">
-              <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Connect ${selectedProvider.name}`}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--bg-overlay)] p-4 backdrop-blur-[2px]"
+          onClick={() => setSelectedProvider(null)}
+        >
+          <div
+            className="w-full max-w-lg rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-[var(--shadow-lg)]"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between border-b border-[var(--border-divider)] pb-3">
+              <h2 className="text-sm font-semibold text-[var(--text-primary)]">
                 Connect {selectedProvider.name}
               </h2>
               <button
                 type="button"
                 onClick={() => setSelectedProvider(null)}
-                className="cursor-pointer rounded p-1 text-slate-400 hover:bg-slate-100 dark:hover:bg-[#10203d]"
+                className="cursor-pointer rounded p-1 text-[var(--text-muted)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)]"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -696,25 +706,25 @@ export function IntegrationsPage() {
               }}
               className="mt-4 space-y-3 text-xs"
             >
-              <p className="text-slate-500 dark:text-slate-400">
+              <p className="text-[var(--text-secondary)]">
                 Credentials are verified against the provider immediately before marking this
                 integration connected and are encrypted at rest with AES-256-GCM.
               </p>
 
               <div>
-                <label className="block font-medium text-slate-700 dark:text-slate-300">
+                <label className="block font-medium text-[var(--text-secondary)]">
                   Connection Label
                 </label>
                 <input
                   type="text"
                   value={connName}
                   onChange={(e) => setConnName(e.target.value)}
-                  className="mt-1 h-9 w-full rounded-md border border-slate-200 bg-white px-3 text-slate-900 dark:border-[#233a63] dark:bg-[#071124] dark:text-slate-100"
+                  className="adx-input mt-1 text-xs"
                 />
               </div>
 
               <div>
-                <label className="block font-medium text-slate-700 dark:text-slate-300">
+                <label className="block font-medium text-[var(--text-secondary)]">
                   {selectedProvider.credentialLabel}
                 </label>
                 <input
@@ -722,13 +732,13 @@ export function IntegrationsPage() {
                   value={connCredential}
                   onChange={(e) => setConnCredential(e.target.value)}
                   placeholder={selectedProvider.credentialPlaceholder}
-                  className="mt-1 h-9 w-full rounded-md border border-slate-200 bg-white px-3 text-slate-900 dark:border-[#233a63] dark:bg-[#071124] dark:text-slate-100"
+                  className="adx-input mt-1 text-xs"
                 />
               </div>
 
               {selectedProvider.configFields.map((field) => (
                 <div key={field.key}>
-                  <label className="block font-medium text-slate-700 dark:text-slate-300">
+                  <label className="block font-medium text-[var(--text-secondary)]">
                     {field.label}
                   </label>
                   <input
@@ -738,13 +748,13 @@ export function IntegrationsPage() {
                       setConnConfig((prev) => ({ ...prev, [field.key]: e.target.value }))
                     }
                     placeholder={field.placeholder}
-                    className="mt-1 h-9 w-full rounded-md border border-slate-200 bg-white px-3 text-slate-900 dark:border-[#233a63] dark:bg-[#071124] dark:text-slate-100"
+                    className="adx-input mt-1 text-xs"
                   />
                 </div>
               ))}
 
               {connError ? (
-                <p className="rounded bg-rose-50 px-2.5 py-2 text-rose-600 dark:bg-rose-500/10 dark:text-rose-400">
+                <p className="rounded border border-rose-200 bg-rose-50 px-2.5 py-2 text-rose-600 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-400">
                   {connError}
                 </p>
               ) : null}
@@ -769,16 +779,25 @@ export function IntegrationsPage() {
 
       {/* Create Automation Rule Modal */}
       {ruleModalOpen ? (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs">
-          <div className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-lg border border-slate-200 bg-white p-5 shadow-xl dark:border-[#233a63] dark:bg-[#0b162c]">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3 dark:border-[#182949]">
-              <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Create Event-Driven Automation Rule"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--bg-overlay)] p-4 backdrop-blur-[2px]"
+          onClick={() => setRuleModalOpen(false)}
+        >
+          <div
+            className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-[var(--shadow-lg)]"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between border-b border-[var(--border-divider)] pb-3">
+              <h2 className="text-sm font-semibold text-[var(--text-primary)]">
                 Create Event-Driven Automation Rule
               </h2>
               <button
                 type="button"
                 onClick={() => setRuleModalOpen(false)}
-                className="cursor-pointer rounded p-1 text-slate-400 hover:bg-slate-100 dark:hover:bg-[#10203d]"
+                className="cursor-pointer rounded p-1 text-[var(--text-muted)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)]"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -806,7 +825,7 @@ export function IntegrationsPage() {
               className="mt-4 space-y-3 text-xs"
             >
               <div>
-                <label className="block font-medium text-slate-700 dark:text-slate-300">
+                <label className="block font-medium text-[var(--text-secondary)]">
                   Rule Name
                 </label>
                 <input
@@ -814,18 +833,18 @@ export function IntegrationsPage() {
                   value={ruleName}
                   onChange={(e) => setRuleName(e.target.value)}
                   placeholder="e.g. Auto-escalate production outages"
-                  className="mt-1 h-9 w-full rounded-md border border-slate-200 bg-white px-3 text-slate-900 dark:border-[#233a63] dark:bg-[#071124] dark:text-slate-100"
+                  className="adx-input mt-1 text-xs"
                 />
               </div>
 
               <div>
-                <label className="block font-medium text-slate-700 dark:text-slate-300">
+                <label className="block font-medium text-[var(--text-secondary)]">
                   WHEN Trigger
                 </label>
                 <select
                   value={ruleTrigger}
                   onChange={(e) => setRuleTrigger(e.target.value as AutomationTriggerType)}
-                  className="mt-1 h-9 w-full rounded-md border border-slate-200 bg-white px-2.5 text-slate-900 dark:border-[#233a63] dark:bg-[#071124] dark:text-slate-100"
+                  className="adx-input mt-1 text-xs"
                 >
                   {(Object.keys(TRIGGER_LABELS) as AutomationTriggerType[]).map((key) => (
                     <option key={key} value={key}>
@@ -836,9 +855,9 @@ export function IntegrationsPage() {
               </div>
 
               {/* Conditions */}
-              <div className="space-y-2 rounded-md border border-slate-100 p-3 dark:border-[#182949]">
+              <div className="space-y-2 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] p-3">
                 <div className="flex items-center justify-between">
-                  <span className="font-semibold text-slate-700 dark:text-slate-200">
+                  <span className="font-semibold text-[var(--text-primary)]">
                     IF Conditions (Optional)
                   </span>
                   <Button
@@ -868,7 +887,7 @@ export function IntegrationsPage() {
                         )
                       }
                       placeholder="field (e.g. pctUsed)"
-                      className="col-span-5 h-8 rounded border border-slate-200 bg-white px-2 dark:border-[#233a63] dark:bg-[#071124]"
+                      className="adx-input col-span-5 !h-8 !px-2 !py-0 text-xs"
                     />
                     <select
                       value={cond.operator}
@@ -881,7 +900,7 @@ export function IntegrationsPage() {
                           )
                         )
                       }
-                      className="col-span-3 h-8 rounded border border-slate-200 bg-white px-1 dark:border-[#233a63] dark:bg-[#071124]"
+                      className="adx-input col-span-3 !h-8 !px-1 !py-0 text-xs"
                     >
                       <option value="eq">eq</option>
                       <option value="neq">neq</option>
@@ -898,7 +917,7 @@ export function IntegrationsPage() {
                         )
                       }
                       placeholder="value"
-                      className="col-span-3 h-8 rounded border border-slate-200 bg-white px-2 dark:border-[#233a63] dark:bg-[#071124]"
+                      className="adx-input col-span-3 !h-8 !px-2 !py-0 text-xs"
                     />
                     <button
                       type="button"
@@ -912,9 +931,9 @@ export function IntegrationsPage() {
               </div>
 
               {/* Actions */}
-              <div className="space-y-2 rounded-md border border-slate-100 p-3 dark:border-[#182949]">
+              <div className="space-y-2 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] p-3">
                 <div className="flex items-center justify-between">
-                  <span className="font-semibold text-slate-700 dark:text-slate-200">
+                  <span className="font-semibold text-[var(--text-primary)]">
                     THEN Actions
                   </span>
                   <Button
@@ -931,54 +950,93 @@ export function IntegrationsPage() {
                 </div>
 
                 {actions.map((act, idx) => (
-                  <div key={idx} className="grid grid-cols-12 gap-2">
-                    <select
-                      value={act.type}
-                      onChange={(e) =>
-                        setActions((prev) =>
-                          prev.map((a, i) =>
-                            i === idx
-                              ? { ...a, type: e.target.value as AutomationActionType }
-                              : a
+                  <div key={idx} className="space-y-2 rounded border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2">
+                    <div className="grid grid-cols-12 gap-2">
+                      <select
+                        value={act.type}
+                        onChange={(e) => {
+                          const nextType = e.target.value as AutomationActionType;
+                          const firstDispatchable = connectedList.find(
+                            (c) =>
+                              c.status === "connected" &&
+                              (c.provider === "slack" || c.provider === "discord")
+                          );
+                          setActions((prev) =>
+                            prev.map((a, i) =>
+                              i === idx
+                                ? {
+                                    ...a,
+                                    type: nextType,
+                                    ...(nextType === "dispatch_integration" && !a.integrationId
+                                      ? { integrationId: firstDispatchable?.id ?? "" }
+                                      : {}),
+                                  }
+                                : a
+                            )
+                          );
+                        }}
+                        className="adx-input col-span-7 !h-8 !px-2 !py-0 text-xs"
+                      >
+                        {(Object.keys(ACTION_LABELS) as AutomationActionType[]).map((key) => (
+                          <option key={key} value={key}>
+                            {ACTION_LABELS[key]}
+                          </option>
+                        ))}
+                      </select>
+                      <select
+                        value={act.severity ?? "warning"}
+                        onChange={(e) =>
+                          setActions((prev) =>
+                            prev.map((a, i) =>
+                              i === idx
+                                ? {
+                                    ...a,
+                                    severity: e.target.value as AutomationAction["severity"],
+                                  }
+                                : a
+                            )
                           )
-                        )
-                      }
-                      className="col-span-7 h-8 rounded border border-slate-200 bg-white px-2 dark:border-[#233a63] dark:bg-[#071124]"
-                    >
-                      {(Object.keys(ACTION_LABELS) as AutomationActionType[]).map((key) => (
-                        <option key={key} value={key}>
-                          {ACTION_LABELS[key]}
-                        </option>
-                      ))}
-                    </select>
-                    <select
-                      value={act.severity ?? "warning"}
-                      onChange={(e) =>
-                        setActions((prev) =>
-                          prev.map((a, i) =>
-                            i === idx
-                              ? {
-                                  ...a,
-                                  severity: e.target.value as AutomationAction["severity"],
-                                }
-                              : a
-                          )
-                        )
-                      }
-                      className="col-span-4 h-8 rounded border border-slate-200 bg-white px-2 dark:border-[#233a63] dark:bg-[#071124]"
-                    >
-                      <option value="info">info</option>
-                      <option value="warning">warning</option>
-                      <option value="critical">critical</option>
-                    </select>
-                    <button
-                      type="button"
-                      disabled={actions.length <= 1}
-                      onClick={() => setActions((prev) => prev.filter((_, i) => i !== idx))}
-                      className="col-span-1 flex cursor-pointer items-center justify-center text-rose-500 disabled:opacity-40"
-                    >
-                      <X className="h-3.5 w-3.5" />
-                    </button>
+                        }
+                        className="adx-input col-span-4 !h-8 !px-2 !py-0 text-xs"
+                      >
+                        <option value="info">info</option>
+                        <option value="warning">warning</option>
+                        <option value="critical">critical</option>
+                      </select>
+                      <button
+                        type="button"
+                        disabled={actions.length <= 1}
+                        onClick={() => setActions((prev) => prev.filter((_, i) => i !== idx))}
+                        className="col-span-1 flex cursor-pointer items-center justify-center text-rose-500 disabled:opacity-40"
+                      >
+                        <X className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+
+                    {act.type === "dispatch_integration" ? (
+                      <div>
+                        <select
+                          value={act.integrationId ?? ""}
+                          onChange={(e) =>
+                            setActions((prev) =>
+                              prev.map((a, i) =>
+                                i === idx ? { ...a, integrationId: e.target.value } : a
+                              )
+                            )
+                          }
+                          className="adx-input !h-8 !px-2 !py-0 text-xs"
+                        >
+                          <option value="">Select connected Slack or Discord integration...</option>
+                          {connectedList
+                            .filter((c) => c.provider === "slack" || c.provider === "discord")
+                            .map((c) => (
+                              <option key={c.id} value={c.id}>
+                                {c.name} ({c.provider}) — {c.status}
+                              </option>
+                            ))}
+                        </select>
+                      </div>
+                    ) : null}
                   </div>
                 ))}
               </div>

@@ -25,17 +25,17 @@ function MeterBar({
   const pct = limit === null ? 0 : Math.min(100, Math.round((current / Math.max(1, limit)) * 100));
   const isNearCap = limit !== null && pct >= 85;
   return (
-    <div className="space-y-1.5 rounded-md border border-slate-100 p-3 text-xs dark:border-[#182949]">
+    <div className="space-y-1.5 rounded-md border border-[var(--border-divider)] bg-[var(--bg-surface-elevated)] p-3 text-xs">
       <div className="flex items-center justify-between">
-        <span className="font-medium text-slate-700 dark:text-slate-200">{label}</span>
-        <span className="font-semibold text-slate-900 dark:text-white">
+        <span className="font-medium text-[var(--text-secondary)]">{label}</span>
+        <span className="font-semibold text-[var(--text-primary)]">
           {current} / {limit === null ? "Unlimited" : limit}
         </span>
       </div>
       {limit !== null ? (
-        <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-[#10203d]">
+        <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--bg-surface-hover)]">
           <div
-            className={`h-full rounded-full ${isNearCap ? "bg-amber-500" : "bg-blue-500"}`}
+            className={`h-full rounded-full ${isNearCap ? "bg-amber-500" : "bg-[var(--accent-primary)]"}`}
             style={{ width: `${pct}%` }}
           />
         </div>
@@ -129,7 +129,7 @@ export function BillingPortalPanel() {
         />
         <CardBody className="space-y-5">
           {billingQuery.isLoading || !data ? (
-            <div className="h-24 animate-pulse rounded bg-slate-100 dark:bg-[#10203d]" />
+            <div className="h-24 animate-pulse rounded bg-[var(--bg-surface-elevated)]" />
           ) : (
             <>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -155,15 +155,15 @@ export function BillingPortalPanel() {
                 />
               </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-slate-100 bg-slate-50 px-4 py-3 text-xs dark:border-[#182949] dark:bg-[#071124]">
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] px-4 py-3 text-xs text-[var(--text-secondary)]">
                 <div>
-                  <span className="font-semibold text-slate-900 dark:text-slate-100">
+                  <span className="font-semibold text-[var(--text-primary)]">
                     Period {data.usage.periodKey}:
                   </span>{" "}
                   {data.usage.monthlyEventsCount.toLocaleString("en-US")} metered telemetry records ·{" "}
                   {data.usage.retentionDays}-day data retention window
                   {data.subscription.trialEndsAt ? (
-                    <span className="ml-2 text-blue-600 dark:text-blue-400">
+                    <span className="ml-2 text-[var(--accent-primary)] dark:text-[var(--accent-highlight)]">
                       · Trial ends {new Date(data.subscription.trialEndsAt).toLocaleDateString()}
                     </span>
                   ) : null}
@@ -175,14 +175,14 @@ export function BillingPortalPanel() {
                   ) : null}
                 </div>
 
-                <div className="inline-flex rounded border border-slate-200 bg-white p-0.5 dark:border-[#233a63] dark:bg-[#0b162c]">
+                <div className="inline-flex rounded border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-0.5">
                   <button
                     type="button"
                     onClick={() => setCycle("monthly")}
-                    className={`cursor-pointer rounded px-2 py-1 text-[11px] font-medium ${
+                    className={`cursor-pointer rounded px-2 py-1 text-[11px] font-medium transition-colors ${
                       cycle === "monthly"
-                        ? "bg-blue-600 text-white"
-                        : "text-slate-600 dark:text-slate-300"
+                        ? "bg-[var(--accent-primary)] text-white"
+                        : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                     }`}
                   >
                     Monthly
@@ -190,10 +190,10 @@ export function BillingPortalPanel() {
                   <button
                     type="button"
                     onClick={() => setCycle("yearly")}
-                    className={`cursor-pointer rounded px-2 py-1 text-[11px] font-medium ${
+                    className={`cursor-pointer rounded px-2 py-1 text-[11px] font-medium transition-colors ${
                       cycle === "yearly"
-                        ? "bg-blue-600 text-white"
-                        : "text-slate-600 dark:text-slate-300"
+                        ? "bg-[var(--accent-primary)] text-white"
+                        : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                     }`}
                   >
                     Yearly
@@ -202,7 +202,7 @@ export function BillingPortalPanel() {
               </div>
 
               {notice ? (
-                <div className="rounded-md border border-blue-200 bg-blue-50 px-3 py-2 text-xs text-blue-800 dark:border-blue-500/30 dark:bg-blue-500/10 dark:text-blue-200">
+                <div className="rounded-md border border-[var(--accent-primary)]/30 bg-[var(--accent-soft)] px-3 py-2 text-xs text-[var(--accent-primary)] dark:text-[var(--accent-highlight)]">
                   {notice}
                 </div>
               ) : null}
@@ -217,24 +217,24 @@ export function BillingPortalPanel() {
                       key={plan.id}
                       className={`flex flex-col justify-between rounded-lg border p-4 text-xs ${
                         isCurrent
-                          ? "border-blue-500 bg-blue-50/40 dark:border-blue-400 dark:bg-blue-500/10"
-                          : "border-slate-200 dark:border-[#182949]"
+                          ? "border-[var(--accent-primary)] bg-[var(--accent-soft)]/50"
+                          : "border-[var(--border-subtle)] bg-[var(--bg-surface)]"
                       }`}
                     >
                       <div className="space-y-2">
                         <div className="flex items-center justify-between">
-                          <span className="text-sm font-semibold text-slate-900 dark:text-white">
+                          <span className="text-sm font-semibold text-[var(--text-primary)]">
                             {plan.name}
                           </span>
                           {isCurrent ? <Badge variant="accent">Current</Badge> : null}
                         </div>
-                        <div className="text-xl font-bold text-slate-900 dark:text-white">
+                        <div className="text-xl font-bold text-[var(--text-primary)]">
                           ${price ?? 0}
-                          <span className="text-xs font-normal text-slate-500">
+                          <span className="text-xs font-normal text-[var(--text-muted)]">
                             /{cycle === "yearly" ? "yr" : "mo"}
                           </span>
                         </div>
-                        <ul className="space-y-1.5 pt-2 text-[11px] text-slate-600 dark:text-slate-300">
+                        <ul className="space-y-1.5 pt-2 text-[11px] text-[var(--text-secondary)]">
                           {plan.highlights.map((hl) => (
                             <li key={hl} className="flex items-start gap-1.5">
                               <Check className="mt-0.5 h-3 w-3 shrink-0 text-emerald-500" />
@@ -268,7 +268,7 @@ export function BillingPortalPanel() {
                                 changePlanMutation.mutate({ planTier: plan.id, startTrial: true })
                               }
                             >
-                              <Sparkles className="h-3.5 w-3.5 text-blue-500" />
+                              <Sparkles className="h-3.5 w-3.5 text-[var(--accent-primary)] dark:text-[var(--accent-highlight)]" />
                               Start {plan.trialDays}-Day Free Trial
                             </Button>
                           ) : null}
@@ -281,8 +281,8 @@ export function BillingPortalPanel() {
 
               {canManage &&
               (data.subscription.planTier !== "free" || data.subscription.status === "trialing") ? (
-                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4 text-xs dark:border-[#182949]">
-                  <span className="text-slate-500 dark:text-slate-400">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-divider)] pt-4 text-xs">
+                  <span className="text-[var(--text-secondary)]">
                     Cancel your paid plan or revert immediately to the Free tier.
                   </span>
                   <div className="flex gap-2">
@@ -311,20 +311,20 @@ export function BillingPortalPanel() {
 
               {/* Billing History */}
               {data.subscription.history.length > 0 ? (
-                <div className="border-t border-slate-100 pt-4 dark:border-[#182949]">
-                  <div className="mb-2 text-xs font-semibold text-slate-900 dark:text-slate-100">
+                <div className="border-t border-[var(--border-divider)] pt-4">
+                  <div className="mb-2 text-xs font-semibold text-[var(--text-primary)]">
                     Subscription Activity
                   </div>
-                  <div className="space-y-1.5 text-[11px] text-slate-500 dark:text-slate-400">
+                  <div className="space-y-1.5 text-[11px] text-[var(--text-secondary)]">
                     {data.subscription.history.slice(0, 5).map((item, idx) => (
                       <div key={idx} className="flex items-center justify-between gap-2">
                         <span>
-                          <strong className="text-slate-700 dark:text-slate-200">
+                          <strong className="text-[var(--text-primary)]">
                             {item.actorName}
                           </strong>{" "}
                           — {item.note}
                         </span>
-                        <span className="shrink-0">
+                        <span className="shrink-0 text-[var(--text-muted)]">
                           {new Date(item.createdAt).toLocaleString()}
                         </span>
                       </div>

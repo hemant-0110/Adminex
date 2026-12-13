@@ -63,7 +63,7 @@ export function AcceptInvitePage() {
           ) : null}
 
           <div>
-            <label className="mb-1.5 block text-xs font-medium text-slate-700 dark:text-slate-300">
+            <label className="mb-1.5 block text-xs font-medium text-[var(--text-secondary)]">
               Invitation token
             </label>
             <input
@@ -72,7 +72,7 @@ export function AcceptInvitePage() {
               value={token}
               onChange={(e) => setToken(e.target.value)}
               placeholder="Paste invitation token"
-              className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder-slate-400 focus:border-blue-500 focus:outline-none dark:border-[#233a63] dark:bg-[#071124] dark:text-white"
+              className="adx-input"
             />
           </div>
 
