@@ -1,11 +1,3 @@
-<div align="center">
-
-<br />
-
-<img src="docs/screenshots/hero.png" alt="AdminEx — Universal Application & Operations Platform" width="100%" style="border-radius: 10px; border: 1px solid #2A2F3B;" />
-
-<br />
-<br />
 
 # AdminEx
 
