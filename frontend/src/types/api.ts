@@ -936,6 +936,8 @@ export interface PlanDefinition {
     members: number | null;
     integrations: number | null;
     automations: number | null;
+    monthlyApiEvents: number | null;
+    apiRequestsPerMinute: number;
     retentionDays: number;
   };
   features: {
@@ -979,7 +981,10 @@ export interface WorkspaceBillingData {
     members: { current: number; limit: number | null };
     integrations: { current: number; limit: number | null };
     automations: { current: number; limit: number | null };
+    monthlyApiEvents: { current: number; limit: number | null };
     monthlyEventsCount: number;
+    apiCallsCount: number;
+    apiRequestsPerMinute: number;
     retentionDays: number;
   };
   usageHistory: Array<{
@@ -989,6 +994,7 @@ export interface WorkspaceBillingData {
     integrationsCount: number;
     automationsCount: number;
     monthlyEventsCount: number;
+    apiCallsCount?: number;
   }>;
   billingPortal: {
     provider: string;

@@ -14,41 +14,48 @@ interface SendEmailInput {
 }
 
 async function sendEmail(input: SendEmailInput): Promise<EmailDispatchResult> {
-  if (env.RESEND_API_KEY) {
-    const response = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${env.RESEND_API_KEY}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        from: env.EMAIL_FROM,
-        to: [input.to],
-        subject: input.subject,
-        html: input.html,
-      }),
-    });
+  if (env.RESEND_API_KEY && !env.isTest) {
+    try {
+      const response = await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${env.RESEND_API_KEY}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          from: env.EMAIL_FROM,
+          to: [input.to],
+          subject: input.subject,
+          html: input.html,
+        }),
+      });
 
-    if (!response.ok) {
+      if (response.ok) {
+        return { delivered: true, mode: "resend" };
+      }
+
       const errorText = await response.text();
-      logger.error("Resend email dispatch failed", {
+      logger.error("Resend email dispatch failed; falling back gracefully", {
         status: response.status,
         errorText,
+        to: input.to,
       });
-      throw new Error("Failed to send transactional email via Resend");
+    } catch (error) {
+      logger.error("Resend email request threw; falling back gracefully", {
+        error: error instanceof Error ? error.message : String(error),
+        to: input.to,
+      });
     }
-
-    return { delivered: true, mode: "resend" };
   }
 
   if (!env.isProduction) {
-    logger.info("Email preview (RESEND_API_KEY not configured)", {
+    logger.info("Email preview", {
       to: input.to,
       subject: input.subject,
       preview: input.previewText,
     });
   } else {
-    logger.warn("Email skipped in production because RESEND_API_KEY is not configured", {
+    logger.warn("Email skipped or fallback triggered in production", {
       subject: input.subject,
     });
   }

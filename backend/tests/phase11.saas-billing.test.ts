@@ -7,7 +7,10 @@ import mongoose from "mongoose";
 import request from "supertest";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { createApp } from "../src/app.js";
+import { resetPlanRateLimiterForTests } from "../src/middleware/planApiLimit.js";
+import { UsageRecord } from "../src/models/UsageRecord.js";
 import { WorkspaceInvitation } from "../src/models/WorkspaceInvitation.js";
+import { getCurrentPeriodKey } from "../src/services/billing.service.js";
 import { generateRandomToken, hashToken } from "../src/utils/crypto.js";
 
 const app = createApp();
@@ -28,6 +31,7 @@ afterAll(async () => {
 });
 
 beforeEach(async () => {
+  resetPlanRateLimiterForTests();
   const collections = await mongoose.connection.db?.collections();
   if (collections) {
     await Promise.all(collections.map((c) => c.deleteMany({})));
@@ -183,5 +187,92 @@ describe("Phase 11: Multi-Tenant SaaS Commercialization & Entitlements", () => {
     const actions = auditRes.body.data.logs.map((l: { action: string }) => l.action);
     expect(actions).toContain("billing.plan_changed");
     expect(actions).toContain("billing.subscription_cancelled");
+  });
+
+  it("enforces Free-tier minimum per-minute API rate limit (60 req/min) and 10,000 monthly API/event quota", async () => {
+    const ownerAgent = request.agent(app);
+    const regRes = await ownerAgent.post("/api/v1/auth/register").send({
+      name: "Quota Tester",
+      email: "quota-free@adminex.dev",
+      password: "Password123!",
+    });
+    expect(regRes.status).toBe(201);
+    const workspaceId = regRes.body.data.workspaces[0].id as string;
+
+    const appRes = await ownerAgent
+      .post(`/api/v1/workspaces/${workspaceId}/applications`)
+      .send({ name: "Quota App", type: "backend_api" });
+    expect(appRes.status).toBe(201);
+    const publicAppId = appRes.body.data.application.publicAppId as string;
+    const prodCred = (
+      appRes.body.data.initialCredentials as Array<{
+        environmentName: string;
+        secretKey: string;
+      }>
+    ).find((c) => c.environmentName === "production")!;
+    const apiKey = prodCred.secretKey;
+
+    // 1) Billing overview reflects Free-tier minimum API usage limits
+    const billingRes = await ownerAgent.get(`/api/v1/workspaces/${workspaceId}/billing`);
+    expect(billingRes.status).toBe(200);
+    expect(billingRes.body.data.usage.monthlyApiEvents.limit).toBe(10_000);
+    expect(billingRes.body.data.usage.apiRequestsPerMinute).toBe(60);
+
+    // 2) Per-minute Free-tier rate cap (60 req/min) blocks the 61st workspace API request
+    for (let i = 1; i <= 60; i += 1) {
+      const okRes = await ownerAgent
+        .get(`/api/v1/workspaces/${workspaceId}/overview`)
+        .set("x-test-enforce-rate-limit", "1");
+      expect(okRes.status).toBe(200);
+      expect(okRes.headers["x-ratelimit-limit"]).toBe("60");
+      expect(okRes.headers["x-adminex-plan"]).toBe("free");
+    }
+
+    const blockedBurst = await ownerAgent
+      .get(`/api/v1/workspaces/${workspaceId}/overview`)
+      .set("x-test-enforce-rate-limit", "1");
+    expect(blockedBurst.status).toBe(429);
+    expect(blockedBurst.body.error.code).toBe("RATE_LIMIT_EXCEEDED");
+
+    // Billing route stays reachable even while rate-blocked so users can upgrade
+    const billingWhileThrottled = await ownerAgent
+      .get(`/api/v1/workspaces/${workspaceId}/billing`)
+      .set("x-test-enforce-rate-limit", "1");
+    expect(billingWhileThrottled.status).toBe(200);
+
+    // 3) Simulate reaching 10,000 monthly API calls/events on Free tier -> SDK ingestion blocked
+    await UsageRecord.updateOne(
+      { workspaceId: new mongoose.Types.ObjectId(workspaceId), periodKey: getCurrentPeriodKey() },
+      { $set: { apiCallsCount: 10_000 } },
+      { upsert: true }
+    );
+
+    const quotaBlockedIngest = await request(app)
+      .post("/api/v1/ingest/events")
+      .set("x-adminex-app-id", publicAppId)
+      .set("x-adminex-api-key", apiKey)
+      .set("x-adminex-environment", "production")
+      .send({ name: "quota_exceeded_check" });
+    expect(quotaBlockedIngest.status).toBe(429);
+    expect(quotaBlockedIngest.body.error.code).toBe("PLAN_LIMIT_EXCEEDED");
+
+    // 4) Upgrade to Pro -> monthly limit jumps to 250,000 and per-minute cap to 300
+    const upgradeRes = await ownerAgent
+      .post(`/api/v1/workspaces/${workspaceId}/billing/plan`)
+      .send({ planTier: "pro", billingCycle: "monthly" });
+    expect(upgradeRes.status).toBe(200);
+    expect(upgradeRes.body.data.usage.monthlyApiEvents.limit).toBe(250_000);
+    expect(upgradeRes.body.data.usage.apiRequestsPerMinute).toBe(300);
+
+    const unlockedIngest = await request(app)
+      .post("/api/v1/ingest/events")
+      .set("x-adminex-app-id", publicAppId)
+      .set("x-adminex-api-key", apiKey)
+      .set("x-adminex-environment", "production")
+      .set("x-test-enforce-rate-limit", "1")
+      .send({ name: "quota_unlocked_after_upgrade" });
+    expect(unlockedIngest.status).toBe(202);
+    expect(unlockedIngest.headers["x-ratelimit-limit"]).toBe("300");
+    expect(unlockedIngest.headers["x-adminex-plan"]).toBe("pro");
   });
 });

@@ -24,7 +24,7 @@ import { AppError, BadRequestError } from "../utils/AppError.js";
 import { recordAuditEvent } from "./audit.service.js";
 import { emitWorkspaceNotification } from "./notification.service.js";
 
-function getCurrentPeriodKey(now = new Date()): string {
+export function getCurrentPeriodKey(now = new Date()): string {
   const year = now.getUTCFullYear();
   const month = String(now.getUTCMonth() + 1).padStart(2, "0");
   return `${year}-${month}`;
@@ -32,6 +32,32 @@ function getCurrentPeriodKey(now = new Date()): string {
 
 function getStartOfMonthUtc(now = new Date()): Date {
   return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1, 0, 0, 0, 0));
+}
+
+export function getEffectivePlanTier(sub: Pick<SubscriptionDocument, "planTier" | "status" | "cancelAtPeriodEnd">): PlanTier {
+  return sub.status === "cancelled" && !sub.cancelAtPeriodEnd ? "free" : sub.planTier;
+}
+
+export async function resolveWorkspaceEffectiveTier(
+  workspaceId: mongoose.Types.ObjectId
+): Promise<PlanTier> {
+  const sub = await ensureWorkspaceSubscription(workspaceId);
+  return getEffectivePlanTier(sub);
+}
+
+export async function incrementWorkspaceApiCalls(
+  workspaceId: mongoose.Types.ObjectId,
+  delta = 1
+): Promise<void> {
+  const now = new Date();
+  await UsageRecord.updateOne(
+    { workspaceId, periodKey: getCurrentPeriodKey(now) },
+    {
+      $inc: { apiCallsCount: delta },
+      $set: { syncedAt: now },
+    },
+    { upsert: true }
+  );
 }
 
 export async function ensureWorkspaceSubscription(
@@ -101,6 +127,7 @@ export async function measureWorkspaceUsage(workspaceId: mongoose.Types.ObjectId
     eventsCount,
     metricsCount,
     aiCount,
+    existingRecord,
   ] = await Promise.all([
     Application.countDocuments({ workspaceId, status: "active" }),
     WorkspaceMember.countDocuments({ workspaceId }),
@@ -115,10 +142,13 @@ export async function measureWorkspaceUsage(workspaceId: mongoose.Types.ObjectId
     ApplicationEvent.countDocuments({ workspaceId, recordedAt: { $gte: monthStart } }),
     ApiMetric.countDocuments({ workspaceId, recordedAt: { $gte: monthStart } }),
     AiUsageRecord.countDocuments({ workspaceId, recordedAt: { $gte: monthStart } }),
+    UsageRecord.findOne({ workspaceId, periodKey }).select("apiCallsCount").lean(),
   ]);
 
   const membersAndInvites = memberCount + pendingInvites;
   const monthlyEventsCount = eventsCount + metricsCount + aiCount;
+  const apiCallsCount = existingRecord?.apiCallsCount ?? 0;
+  const monthlyApiUsage = monthlyEventsCount + apiCallsCount;
 
   await UsageRecord.findOneAndUpdate(
     { workspaceId, periodKey },
@@ -142,7 +172,44 @@ export async function measureWorkspaceUsage(workspaceId: mongoose.Types.ObjectId
     integrationsCount,
     automationsCount,
     monthlyEventsCount,
+    apiCallsCount,
+    monthlyApiUsage,
   };
+}
+
+export async function assertMonthlyApiQuota(
+  workspaceId: mongoose.Types.ObjectId,
+  additionalUnits = 1
+): Promise<{ current: number; limit: number | null }> {
+  const [sub, usage] = await Promise.all([
+    ensureWorkspaceSubscription(workspaceId),
+    measureWorkspaceUsage(workspaceId),
+  ]);
+
+  const effectiveTier = getEffectivePlanTier(sub);
+  const plan = PLAN_CATALOG[effectiveTier];
+  const limit = plan.limits.monthlyApiEvents;
+
+  if (limit === null) {
+    return { current: usage.monthlyApiUsage, limit: null };
+  }
+
+  if (additionalUnits > 0 && usage.monthlyApiUsage + additionalUnits > limit) {
+    throw new AppError(
+      `Your ${plan.name} plan monthly API & telemetry limit (${limit.toLocaleString("en-US")} events/calls) has been reached (${usage.monthlyApiUsage.toLocaleString("en-US")}/${limit.toLocaleString("en-US")}). Upgrade your workspace subscription to continue ingesting telemetry.`,
+      429,
+      "PLAN_LIMIT_EXCEEDED",
+      {
+        resource: "monthlyApiEvents",
+        current: usage.monthlyApiUsage,
+        limit,
+        requested: additionalUnits,
+        planTier: effectiveTier,
+      }
+    );
+  }
+
+  return { current: usage.monthlyApiUsage, limit };
 }
 
 export async function assertWorkspaceEntitlement(
@@ -154,8 +221,7 @@ export async function assertWorkspaceEntitlement(
     measureWorkspaceUsage(workspaceId),
   ]);
 
-  const effectiveTier: PlanTier =
-    sub.status === "cancelled" && !sub.cancelAtPeriodEnd ? "free" : sub.planTier;
+  const effectiveTier = getEffectivePlanTier(sub);
   const plan = PLAN_CATALOG[effectiveTier];
   const limit = plan.limits[resource];
 
@@ -193,8 +259,7 @@ export async function getWorkspaceBillingOverview(workspaceId: mongoose.Types.Ob
     UsageRecord.find({ workspaceId }).sort({ periodKey: -1 }).limit(6).lean(),
   ]);
 
-  const effectiveTier: PlanTier =
-    sub.status === "cancelled" && !sub.cancelAtPeriodEnd ? "free" : sub.planTier;
+  const effectiveTier = getEffectivePlanTier(sub);
   const currentPlan = PLAN_CATALOG[effectiveTier];
 
   return {
@@ -220,7 +285,13 @@ export async function getWorkspaceBillingOverview(workspaceId: mongoose.Types.Ob
       members: { current: usage.membersCount, limit: currentPlan.limits.members },
       integrations: { current: usage.integrationsCount, limit: currentPlan.limits.integrations },
       automations: { current: usage.automationsCount, limit: currentPlan.limits.automations },
+      monthlyApiEvents: {
+        current: usage.monthlyApiUsage,
+        limit: currentPlan.limits.monthlyApiEvents,
+      },
       monthlyEventsCount: usage.monthlyEventsCount,
+      apiCallsCount: usage.apiCallsCount,
+      apiRequestsPerMinute: currentPlan.limits.apiRequestsPerMinute,
       retentionDays: currentPlan.limits.retentionDays,
     },
     usageHistory: usageHistory.map((u) => ({
@@ -230,6 +301,7 @@ export async function getWorkspaceBillingOverview(workspaceId: mongoose.Types.Ob
       integrationsCount: u.integrationsCount,
       automationsCount: u.automationsCount,
       monthlyEventsCount: u.monthlyEventsCount,
+      apiCallsCount: u.apiCallsCount ?? 0,
     })),
     billingPortal: {
       provider: "built_in",

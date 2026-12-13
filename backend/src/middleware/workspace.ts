@@ -11,6 +11,7 @@ import {
   type WorkspaceMemberDocument,
 } from "../models/WorkspaceMember.js";
 import { recordAuditEvent } from "../services/audit.service.js";
+import { applyWorkspacePlanRateLimit } from "./planApiLimit.js";
 import { BadRequestError, ForbiddenError, NotFoundError, UnauthorizedError } from "../utils/AppError.js";
 
 declare global {
@@ -24,7 +25,7 @@ declare global {
 
 export async function requireWorkspaceMember(
   req: Request,
-  _res: Response,
+  res: Response,
   next: NextFunction
 ): Promise<void> {
   try {
@@ -70,6 +71,7 @@ export async function requireWorkspaceMember(
 
     req.workspace = workspace;
     req.workspaceMembership = membership;
+    await applyWorkspacePlanRateLimit(req, res);
     next();
   } catch (error) {
     next(error);

@@ -9,6 +9,7 @@ export interface UsageRecordDocument extends Document {
   integrationsCount: number;
   automationsCount: number;
   monthlyEventsCount: number;
+  apiCallsCount: number;
   syncedAt: Date;
   createdAt: Date;
   updatedAt: Date;
@@ -31,6 +32,7 @@ const usageRecordSchema = new Schema<UsageRecordDocument>(
     integrationsCount: { type: Number, default: 0, min: 0 },
     automationsCount: { type: Number, default: 0, min: 0 },
     monthlyEventsCount: { type: Number, default: 0, min: 0 },
+    apiCallsCount: { type: Number, default: 0, min: 0 },
     syncedAt: { type: Date, default: Date.now },
   },
   {

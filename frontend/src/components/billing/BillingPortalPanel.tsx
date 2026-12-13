@@ -132,7 +132,7 @@ export function BillingPortalPanel() {
             <div className="h-24 animate-pulse rounded bg-[var(--bg-surface-elevated)]" />
           ) : (
             <>
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
                 <MeterBar
                   label="Applications"
                   current={data.usage.applications.current}
@@ -153,6 +153,11 @@ export function BillingPortalPanel() {
                   current={data.usage.automations.current}
                   limit={data.usage.automations.limit}
                 />
+                <MeterBar
+                  label="Monthly API & Events"
+                  current={data.usage.monthlyApiEvents.current}
+                  limit={data.usage.monthlyApiEvents.limit}
+                />
               </div>
 
               <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] px-4 py-3 text-xs text-[var(--text-secondary)]">
@@ -160,7 +165,9 @@ export function BillingPortalPanel() {
                   <span className="font-semibold text-[var(--text-primary)]">
                     Period {data.usage.periodKey}:
                   </span>{" "}
-                  {data.usage.monthlyEventsCount.toLocaleString("en-US")} metered telemetry records ·{" "}
+                  {data.usage.monthlyEventsCount.toLocaleString("en-US")} telemetry events ·{" "}
+                  {data.usage.apiCallsCount.toLocaleString("en-US")} API calls ·{" "}
+                  {data.usage.apiRequestsPerMinute.toLocaleString("en-US")} req/min cap ·{" "}
                   {data.usage.retentionDays}-day data retention window
                   {data.subscription.trialEndsAt ? (
                     <span className="ml-2 text-[var(--accent-primary)] dark:text-[var(--accent-highlight)]">

@@ -1,5 +1,6 @@
 import { Router } from "express";
 import * as ingestController from "../controllers/ingest.controller.js";
+import { enforceIngestPlanLimit } from "../middleware/planApiLimit.js";
 import { ingestRateLimiter } from "../middleware/rateLimiter.js";
 import { requireDatabaseMiddleware } from "../middleware/requireDatabase.js";
 import { requireSdkAuth } from "../middleware/sdkAuth.js";
@@ -7,7 +8,12 @@ import { asyncHandler } from "../utils/asyncHandler.js";
 
 const router = Router();
 
-router.use(requireDatabaseMiddleware, ingestRateLimiter, requireSdkAuth);
+router.use(
+  requireDatabaseMiddleware,
+  ingestRateLimiter,
+  requireSdkAuth,
+  enforceIngestPlanLimit
+);
 
 router.get("/metadata", asyncHandler(ingestController.getApplicationMetadata));
 router.get("/stats", asyncHandler(ingestController.getSdkStats));
