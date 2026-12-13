@@ -21,6 +21,7 @@ const envSchema = z.object({
   JWT_ACCESS_EXPIRES_IN: z.string().default("15m"),
   JWT_REFRESH_EXPIRES_IN: z.string().default("7d"),
   COOKIE_DOMAIN: z.string().optional().default(""),
+  COOKIE_SAME_SITE: z.enum(["lax", "strict", "none"]).optional().default("lax"),
   COOKIE_SECURE: z
     .enum(["true", "false"])
     .optional()

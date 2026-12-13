@@ -6,10 +6,11 @@ export const ACCESS_TOKEN_COOKIE = "adminex_access_token";
 export const REFRESH_TOKEN_COOKIE = "adminex_refresh_token";
 
 function baseCookieOptions(): CookieOptions {
+  const secure = env.isProduction || env.COOKIE_SECURE || env.COOKIE_SAME_SITE === "none";
   return {
     httpOnly: true,
-    sameSite: "lax",
-    secure: env.isProduction || env.COOKIE_SECURE,
+    sameSite: env.COOKIE_SAME_SITE,
+    secure,
     path: "/",
     ...(env.COOKIE_DOMAIN ? { domain: env.COOKIE_DOMAIN } : {}),
   };

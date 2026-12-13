@@ -10,6 +10,7 @@ Copy `.env.example` and provide strong production secrets (minimum 32 random cha
 - `INTEGRATION_ENCRYPTION_KEY` — 32+ char random secret for AES-256-GCM integration credential encryption
 - `CORS_ORIGIN` & `APP_BASE_URL` — Exact frontend origin(s), e.g. `https://app.adminex.io`
 - `COOKIE_SECURE=true` — Required under HTTPS
+- `COOKIE_SAME_SITE=none` — Set to `none` (requires `COOKIE_SECURE=true`) when Frontend (e.g. `*.vercel.app`) and Backend (e.g. `*.onrender.com`) are hosted on separate domains; keep default `lax` when sharing a root domain or Nginx proxy
 - `RESEND_API_KEY` & `EMAIL_FROM` — Required for live email verification, password resets, invitations, and alert emails
 
 ---
