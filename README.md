@@ -1,3 +1,4 @@
+<div align="center">
 
 # AdminEx
 
@@ -15,7 +16,7 @@ A multi-tenant, API-first SaaS platform for engineering teams, startups, and ope
 
 <br />
 
-[Live App](https://adminex-psi.vercel.app/) · [Plans & Pricing](https://adminex-psi.vercel.app/pricing) · [SDK Docs](https://adminex-psi.vercel.app/docs) · [API Reference](./API_DOCUMENTATION.md) · [Architecture](./ARCHITECTURE.md) · [Security](./SECURITY.md)
+[**Live Demo**](https://adminex-psi.vercel.app/) · [**GitHub Repository**](https://github.com/hemant-0110/Adminex) · [Plans & Pricing](https://adminex-psi.vercel.app/pricing) · [SDK Docs](https://adminex-psi.vercel.app/docs) · [API Reference](./API_DOCUMENTATION.md) · [Architecture](./ARCHITECTURE.md) · [Security](./SECURITY.md)
 
 </div>
 
@@ -60,10 +61,10 @@ Modern digital products rarely live in a single repository: a SaaS team might op
 ## Product Preview
 
 <div align="center">
-  <a href="https://adminex-psi.vercel.app/" target="_blank">
-    <img src="docs/screenshots/pricing.png" alt="AdminEx Live SaaS Plans & Pricing on adminex-psi.vercel.app" width="100%" style="border-radius: 8px; border: 1px solid #2A2F3B;" />
+  <a href="https://adminex-psi.vercel.app/features" target="_blank">
+    <img src="docs/screenshots/features.png" alt="AdminEx Platform Capabilities Overview on adminex-psi.vercel.app" width="840" />
   </a>
-  <p><em>Live deployment on <a href="https://adminex-psi.vercel.app/pricing">adminex-psi.vercel.app/pricing</a> fetching centralized Free, Pro, Team, and Enterprise entitlements from the Render backend.</em></p>
+  <p><em>AdminEx operational overview on <a href="https://adminex-psi.vercel.app/features">adminex-psi.vercel.app/features</a> showcasing all eight control-plane capabilities in the Graphite &amp; Electric Indigo theme.</em></p>
 </div>
 
 ---
@@ -107,19 +108,23 @@ All screenshots below were captured directly from the live Vercel deployment (`h
 
 <table>
   <tr>
-    <td align="center" width="50%">
+    <td align="center" valign="top" width="50%">
       <a href="docs/screenshots/hero.png">
-        <img src="docs/screenshots/hero.png" alt="AdminEx Landing Hero" width="100%" />
+        <img src="docs/screenshots/hero.png" alt="AdminEx Landing Hero" width="420" />
       </a>
       <br />
-      <strong>Landing Page (<code>/</code>)</strong> — Graphite &amp; Electric Indigo hero and core capability overview
+      <strong>Landing Page (<code>/</code>)</strong>
+      <br />
+      <sub>Graphite &amp; Electric Indigo hero and core capability overview</sub>
     </td>
-    <td align="center" width="50%">
+    <td align="center" valign="top" width="50%">
       <a href="docs/screenshots/features.png">
-        <img src="docs/screenshots/features.png" alt="AdminEx Platform Capabilities" width="100%" />
+        <img src="docs/screenshots/features.png" alt="AdminEx Platform Capabilities" width="420" />
       </a>
       <br />
-      <strong>Platform Capabilities (<code>/features</code>)</strong> — All 8 operational control-plane pillars
+      <strong>Platform Capabilities (<code>/features</code>)</strong>
+      <br />
+      <sub>All 8 operational control-plane pillars</sub>
     </td>
   </tr>
 </table>
@@ -128,35 +133,43 @@ All screenshots below were captured directly from the live Vercel deployment (`h
 
 <table>
   <tr>
-    <td align="center" width="50%">
+    <td align="center" valign="top" width="50%">
       <a href="docs/screenshots/pricing.png">
-        <img src="docs/screenshots/pricing.png" alt="AdminEx Pricing Tiers" width="100%" />
+        <img src="docs/screenshots/pricing.png" alt="AdminEx Pricing Tiers" width="420" />
       </a>
       <br />
-      <strong>SaaS Plans (<code>/pricing</code>)</strong> — Live tier definitions and API limits served from Render
+      <strong>SaaS Plans (<code>/pricing</code>)</strong>
+      <br />
+      <sub>Live tier definitions and API limits served from Render</sub>
     </td>
-    <td align="center" width="50%">
+    <td align="center" valign="top" width="50%">
       <a href="docs/screenshots/integrations.png">
-        <img src="docs/screenshots/integrations.png" alt="AdminEx Integrations Catalog" width="100%" />
+        <img src="docs/screenshots/integrations.png" alt="AdminEx Integrations Catalog" width="420" />
       </a>
       <br />
-      <strong>Integrations Catalog (<code>/integrations-catalog</code>)</strong> — 11 supported SCM, cloud, DB, alerting &amp; payment providers
+      <strong>Integrations Catalog (<code>/integrations-catalog</code>)</strong>
+      <br />
+      <sub>11 supported SCM, cloud, DB, alerting &amp; payment providers</sub>
     </td>
   </tr>
   <tr>
-    <td align="center" width="50%">
+    <td align="center" valign="top" width="50%">
       <a href="docs/screenshots/docs-quickstart.png">
-        <img src="docs/screenshots/docs-quickstart.png" alt="AdminEx SDK Quickstart" width="100%" />
+        <img src="docs/screenshots/docs-quickstart.png" alt="AdminEx SDK Quickstart" width="420" />
       </a>
       <br />
-      <strong>Developer Quickstart (<code>/docs</code>)</strong> — Interactive code usage for <code>@adminex/sdk</code> and REST namespaces
+      <strong>Developer Quickstart (<code>/docs</code>)</strong>
+      <br />
+      <sub>Interactive code usage for <code>@adminex/sdk</code> and REST namespaces</sub>
     </td>
-    <td align="center" width="50%">
+    <td align="center" valign="top" width="50%">
       <a href="docs/screenshots/contact.png">
-        <img src="docs/screenshots/contact.png" alt="AdminEx Contact Form" width="100%" />
+        <img src="docs/screenshots/contact.png" alt="AdminEx Contact Form" width="420" />
       </a>
       <br />
-      <strong>Commercial Contact (<code>/contact</code>)</strong> — Rate-limited enterprise inquiry workflow
+      <strong>Commercial Contact (<code>/contact</code>)</strong>
+      <br />
+      <sub>Rate-limited enterprise inquiry workflow</sub>
     </td>
   </tr>
 </table>
@@ -165,19 +178,23 @@ All screenshots below were captured directly from the live Vercel deployment (`h
 
 <table>
   <tr>
-    <td align="center" width="50%">
+    <td align="center" valign="top" width="50%">
       <a href="docs/screenshots/login.png">
-        <img src="docs/screenshots/login.png" alt="AdminEx Sign In" width="100%" />
+        <img src="docs/screenshots/login.png" alt="AdminEx Sign In" width="420" />
       </a>
       <br />
-      <strong>Sign In (<code>/login</code>)</strong> — Cookie-backed JWT authentication flow
+      <strong>Sign In (<code>/login</code>)</strong>
+      <br />
+      <sub>Cookie-backed JWT authentication flow</sub>
     </td>
-    <td align="center" width="50%">
+    <td align="center" valign="top" width="50%">
       <a href="docs/screenshots/register.png">
-        <img src="docs/screenshots/register.png" alt="AdminEx Registration" width="100%" />
+        <img src="docs/screenshots/register.png" alt="AdminEx Registration" width="420" />
       </a>
       <br />
-      <strong>Account &amp; Workspace Signup (<code>/register</code>)</strong> — Auto-provisions initial personal workspace
+      <strong>Account &amp; Workspace Signup (<code>/register</code>)</strong>
+      <br />
+      <sub>Auto-provisions initial personal workspace</sub>
     </td>
   </tr>
 </table>
