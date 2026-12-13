@@ -17,7 +17,9 @@ export class AppError extends Error {
     this.code = code;
     this.details = details;
     this.isOperational = isOperational;
-    Error.captureStackTrace(this, new.target);
+    if (typeof Error.captureStackTrace === "function") {
+      Error.captureStackTrace(this, new.target);
+    }
   }
 }
 

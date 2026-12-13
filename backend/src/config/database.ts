@@ -4,6 +4,17 @@ import { logger } from "./logger.js";
 
 export type DatabaseHealthStatus = "connected" | "connecting" | "disconnected" | "not_configured" | "error";
 
+interface EphemeralMongoInstance {
+  getUri(): string;
+  stop(): Promise<void>;
+}
+
+interface EphemeralMongoModule {
+  MongoMemoryServer: {
+    create(options?: { binary?: { version?: string } }): Promise<EphemeralMongoInstance>;
+  };
+}
+
 let lastConnectionError: string | null = null;
 let memoryServerStopper: (() => Promise<void>) | null = null;
 let usingInMemoryDb = false;
@@ -17,7 +28,9 @@ export async function connectDatabase(): Promise<void> {
 
   if (!uri && !env.isProduction && env.USE_IN_MEMORY_DB) {
     try {
-      const { MongoMemoryServer } = await import("mongodb-memory-server");
+      // Dynamic variable specifier keeps production builds free of devDependency mongodb-memory-server.
+      const memoryServerModule = "mongodb-memory-server";
+      const { MongoMemoryServer } = (await import(memoryServerModule)) as EphemeralMongoModule;
       const instance = await MongoMemoryServer.create({
         binary: { version: "7.0.24" },
       });
@@ -41,9 +54,10 @@ export async function connectDatabase(): Promise<void> {
 
   try {
     lastConnectionError = null;
-    await mongoose.connect(uri, {
+    const connectOptions: mongoose.ConnectOptions = {
       serverSelectionTimeoutMS: 5000,
-    });
+    };
+    await mongoose.connect(uri, connectOptions);
     logger.info("Connected to MongoDB", { inMemory: usingInMemoryDb });
   } catch (error) {
     lastConnectionError = error instanceof Error ? error.message : "Unknown database connection error";
